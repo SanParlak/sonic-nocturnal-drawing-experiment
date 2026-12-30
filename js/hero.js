@@ -13,7 +13,7 @@ function heroShoe(g,x,y,r,back){g.save();g.translate(x,y);g.rotate(r);
 function heroGlove(g,x,y,k,back,a=0){const w=back?HC.g:HC.w;E(g,w,x,y,3.3);if(k==='open'){E(g,w,x+2.5,y-1.8,1.6,1.2);E(g,w,x+2.6,y+1.2,1.6,1.2)}
  if(k==='point'){g.strokeStyle=w;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+sin(a)*6,y+cos(a)*6);g.stroke()}
  if(!back)E(g,HC.g,x-.8,y+1.8,1.8,.8)}
-function heroHead(g,x,y,rot,o){g.save();g.translate(x,y);g.rotate(rot);const q=o.q||0;
+function heroHead(g,x,y,rot,o){g.save();g.translate(x,y);g.rotate(rot);const q=(o.q||0)+(HC.up||0);
  // quills
  P(g,HC.b,g=>{g.moveTo(3,-9.6);g.quadraticCurveTo(-9,-13-q,-22,-8-q*2);g.quadraticCurveTo(-15,-5,-11,0);g.quadraticCurveTo(-17,0,-22,4-q);g.quadraticCurveTo(-13,5,-8,6);g.quadraticCurveTo(-12,9,-15,13-q*.5);g.quadraticCurveTo(-5,13,2,9);g.closePath()});
  P(g,HC.d,g=>{g.moveTo(-22,-8-q*2);g.quadraticCurveTo(-12,-8,-7,-1);g.lineTo(-11,0);g.quadraticCurveTo(-15,-5,-22,-8-q*2);g.moveTo(-22,4-q);g.quadraticCurveTo(-12,2,-5,4);g.lineTo(-8,6);g.quadraticCurveTo(-14,5,-22,4-q);g.moveTo(-15,13-q*.5);g.quadraticCurveTo(-6,10,1,8);g.lineTo(0,10.4);g.quadraticCurveTo(-8,13,-15,13-q*.5)});

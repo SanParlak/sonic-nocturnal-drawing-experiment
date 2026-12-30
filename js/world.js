@@ -15,7 +15,7 @@ class World{
   for(const L of this.loops)if(L.x+300>x0&&L.x-60<x0+W)for(let s=0;s<L.len;s+=.5){const q=L.at(s),nx=-sin(q[2]),ny=cos(q[2]);if(s<30||s>L.len-30)continue;for(let t=0;t<17;t+=.7){const xx=floor(q[0]+nx*t)-x0,yy=floor(q[1]+ny*t);if(xx>=0&&xx<W&&yy>=0&&yy<H&&yy<L.y-1)p.d[yy*W+xx]=t>15?L0.seam:t<9?m(s|0,t|0,t|0):((s>>4)&1?L0.l0:L0.l1)}}
   return this.chunks[i]=p.canvas()}
  bakeSome(cx){const n=ceil(this.w/128),c=floor(cx/128);for(let d=0;d<n;d++)for(const i of[c+d,c-d])if(i>=0&&i<n&&!this.chunks[i]){this.chunk(i);return}}
- surfaceArt(s){if(s.art)return s.art;const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
+ surfaceArt(s){if(s.art)return s.art;if(s.cloud)return cloudArt(s);const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
   for(let x=0;x<w;x++){const f=s.at(s.x0+x)-s.dy-t+6,e=min(x,w-1-x),tp=min(1,sqrt(e/34)),bot=f+10+(th-8)*tp+vnoise(x*.13,s.x0&255)*9*tp;if(e<2)continue;for(let y=floor(f);y<bot;y++)p.set(x,y,y>bot-2?L0.seam:m(x+floor(s.x0),y+floor(t),y-floor(f)));if(L0.fuzz){const bl=floor(hash(x+s.x0,7)*(L0.fuzz-1));for(let k=1;k<=bl;k++)p.set(x,f-k,L0.f1)}if(L0.tas&&(x&15)===8&&tp>.9){for(let k=0;k<6;k++)p.set(x,bot+k,L0.rim);p.ell(x+.5,bot+7,2,2,L0.f1)}}
   return s.art=p.canvas()}
 }
@@ -97,7 +97,7 @@ const LEVELS={
   // the orrery
   b.curve(t=>[80+t*840,-70-sin(t*PI*3)*70],24);b.gap(1000);for(let i=0;i<4;i++)b.plat(-900+i*220,10,130,{mv:[i&1?0:56,i&1?74:26,.016+i*.002],ph:i*1.6});b.plat(-700,-230,170);b.plat(-380,-290,190);b.star(-280,-400,'THE HAND',HAND);b.ent('moth',-600,-110);b.ent('moth',-300,-130);b.ent('owl',-640,-230);
   b.flat(260).lamp(-190).slope(300,-120).flat(200);b.ent('snail',-80,0,{r:60});b.ent('owl',-240,0);
-  b.demo(-120,220,'IT WANTS FOREVER',null).flat(260).wall(-46,{kind:'seal',glyph:'infinity',h:300,w:44}).flat(60).slope(420,260);b.line(-380,-250,-40,-50,10).loop(86).flat(40).wall(-20).loop(86).wall(0).flat(60).slope(260,-90);
+  b.demo(-120,220,'IT WANTS FOREVER',null).flat(260).wall(-46,{kind:'seal',glyph:'infinity',h:300,w:44}).flat(60).slope(420,260);b.line(-380,-250,-40,-50,10).loop(86).flat(40).wall(-20).loop(86).wall(0).flat(60).slope(260,-90);b.flat(300);b.W.trig.push({x:b.x-120,k:'road',cfg:'well',to:b.x+80});b.flat(300).lamp(-60);
   b.curve(t=>[20+t*620,-90-sin(t*PI)*170],18);b.pit(660,300);b.ent('pillow',-620,300,{p:15});b.ent('pillow',-26,300,{p:15});b.plat(-520,60,140);b.plat(-300,-60,140,{mv:[0,60,.018]});b.star(-320,-330,'THE CROWN',CROWN);for(let i=0;i<4;i++)b.ent('sheep',-520+i*120,160+(i&1)*60,{n:i+10});b.ent('owl',-230,-60);
   b.flat(300).lamp(-180).slope(260,60);b.demo(-40,240,'QUIETLY NOW',null).flat(260).wall(-46,{kind:'seal',glyph:'spiral',h:300,w:44}).flat(420);b.ent('door',-190,0,{go:'blot'});
   const W=b.done();W.start=[90,1300];return W},

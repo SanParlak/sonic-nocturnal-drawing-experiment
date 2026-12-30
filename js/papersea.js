@@ -39,18 +39,18 @@ Object.assign(LEVELS,{
   b.demo(-240,330,'TAP, TAP, TAP TO SWIM',null);b.curve(t=>[t*600,-90-sin(t*PI*2)*70],16);b.pit(620,260);b.ent('moth',-420,60);b.ent('moth',-200,20);b.ent('pillow',-26,260,{p:9});b.ent('pillow',-590,260,{p:9});b.line(-460,230,-160,230,7);b.ent('jar',-310,236);
   b.flat(260).lamp(-160);
   // one line lights the bulbs
-  {const p=[[60,-60],[140,-140],[230,-70]],c=b.bulbs(p);b.demo(-160,300,'JOIN THE BULBS. ONE LINE',p,{fix:1});b.flat(400);c.gate=b.gate(-70,800)}
+  {const p=[[60,-60],[140,-140],[230,-70]],c=b.bulbs(p);b.demo(-160,300,'JOIN THE BULBS. ONE LINE',p,{fix:1});b.flat(400);c.gate=b.gate(-70,1100)}
   b.flat(120);b.ferris(330,40,150,6,.007);b.curve(t=>{const a=t*TAU*.95;return[330+cos(a)*90,40+sin(a)*90]},14);b.pit(660,330);b.ent('pillow',-630,330,{p:10});b.ent('pillow',-26,330,{p:10});b.ent('moth',-330,-190);b.star(-330,-330,'THE BIG TOP',TENT);
   b.flat(240).lamp(-140);
   // the lights are out
-  {const p=[[250,-60],[370,-170],[500,-90],[620,-190]],c=b.bulbs(p);b.darkness(1240,c);b.demo(-80,190,'YOUR LINES GIVE LIGHT',[[30,-30],[120,-110],[230,-30]]);b.demo(260,1130,'FOUR BULBS. ONE LINE',p,{fix:1});b.flat(180);b.ent('owl',330,0);b.hill(300,60).flat(80).step(50).flat(220).slope(200,-90);b.ent('snail',-240,60,{r:60});b.ent('moth',-120,-60);b.flat(260);b.line(-900,-120,-60,-60,14);c.gate=b.gate(-50,800)}
-  b.flat(260).lamp(-190);
+  {const p=[[250,-60],[370,-170],[500,-90],[620,-190]],c=b.bulbs(p);b.darkness(1240,c);b.demo(-80,190,'YOUR LINES GIVE LIGHT',[[30,-30],[120,-110],[230,-30]]);b.demo(260,1130,'FOUR BULBS. ONE LINE',p,{fix:1});b.flat(180);b.ent('owl',330,0);b.hill(300,60).flat(80).step(50).flat(220).slope(200,-90);b.ent('snail',-240,60,{r:60});b.ent('moth',-120,-60);b.flat(260);b.line(-900,-120,-60,-60,14);c.gate=b.gate(-50,1100)}
+  b.flat(260).lamp(-190);b.flat(200);b.W.trig.push({x:b.x-100,k:'road',cfg:'drain',to:b.x+90});b.flat(260).lamp(-60);
   // the drop, then the shaft
   b.demo(-60,60,'DRAW DOWN. DIVE',[[110,-40],[112,60],[111,200],[112,360]]);b.line(112,40,112,400,8);b.flat(24).step(460).flat(520);b.star(-330,-250,'THE SEAHORSE',HORSEP);b.ent('owl',-90,0);b.ent('jar',-420,-60);b.lamp(-260);
   b.demo(-120,120,'SPIN A SPIRAL TO RISE',Array.from({length:44},(_,i)=>{const t=i/43,a=t*TAU*2.2;return[60+cos(a)*(10+t*48),-90+sin(a)*(10+t*48)]}));b.line(150,-60,150,-420,10);b.flat(220).step(-420).flat(220).lamp(-140);
   b.demo(-80,240,'GATHER THEM IN A CIRCLE',ringPts(210,-100,84),{fix:1});for(let i=0;i<6;i++){const a=i/6*TAU;b.ent('moth',210+cos(a)*42,-100+sin(a)*40,{r:8})}b.flat(420);b.ferris(300,30,130,5,-.009);b.ferris(640,-60,150,6,.007);b.pit(960,360);b.ent('pillow',-930,360,{p:10.4});b.ent('pillow',-480,360,{p:10.4});b.ent('pillow',-26,360,{p:10.4});b.curve(t=>[-900+t*840,-120-sin(t*PI*3)*80],24);b.ent('owl',-480,330);b.flat(220).lamp(-140);
   // the whole carnival
-  {const p=Array.from({length:7},(_,i)=>[190+i*70,-70-(i&1?100:0)-sin(i/6*PI)*50]),c=b.bulbs(p,{big:1});b.darkness(1000,c);b.demo(-40,760,'LIGHT THE WHOLE CARNIVAL',p,{fix:1});b.flat(820);b.ent('snail',-360,0,{r:80});c.gate=b.gate(-40,800)}
+  {const p=Array.from({length:7},(_,i)=>[190+i*70,-70-(i&1?100:0)-sin(i/6*PI)*50]),c=b.bulbs(p,{big:1});b.darkness(1000,c);b.demo(-40,760,'LIGHT THE WHOLE CARNIVAL',p,{fix:1});b.flat(820);b.ent('snail',-360,0,{r:80});c.gate=b.gate(-40,1100)}
   b.line(20,-24,260,-24,8);b.slope(300,60).loop(88).flat(420);b.ent('door',-190,0,{go:'storm'});
   const W=b.done();W.start=[90,1000];W.swim=1;W.phys={air_gravity_strength:.1,jump_velocity:4.6,fall_cap:4.2};return W},
  storm(){const b=new Build('storm',2500,2100);
@@ -89,7 +89,7 @@ function bolt(x,y){G.bolt={x,y,t:16,s:Math.random()*999};Snd.sfx('thunder');G.sh
 function updateSea(W,a,h,run){
  // ferris gondolas carry him
  for(const s of W.surfaces)if(s.orb){const[cx,cy,r,sp,ph]=s.orb,t=G.wt*sp+ph,ox=s.x0,oy=s.dy,L=s.x1-s.x0;s.x0=cx+cos(t)*r-L/2;s.x1=s.x0+L;s.dy=sin(t)*r;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
- if(W.swim){const i=floor(a.x/8);let m=1e9;for(let k=max(0,i-40);k<min(W.fl.length,i+40);k++)m=min(m,W.fl[k]);if(a.y<m-430){a.y=max(a.y,m-470);a.vy=max(a.vy,.5);if(run)G.sk.end(true)}}
+ if(W.swim){const i=floor(a.x/8);let m=1e9;for(let k=max(0,i-40);k<min(W.fl.length,i+40);k++)m=min(m,W.fl[k]);if(a.y<m-1000){a.y=max(a.y,m-1040);a.vy=max(a.vy,.5);if(run)G.sk.end(true)}}
  a.wade=0;let under=null;for(const s of W.water||[])if(a.x>=s.x0&&a.x<=s.x1)under=s;
  if(under&&!run){const y=under.at(a.x);if(a.lane===under){const v=abs(a.speed);if(v<4.4){a.wade=1;a.speed=clamp(a.speed,-3.1,3.1);G.skips=0;if(G.wt%22===0&&v>.4)splash(a.x,a.y,2)}else if(G.wt%3===0)spark(a.x-a.dir*6,a.y,2,['#fff','#bff0e4'],2.2,{vy:-1.6,vx:-a.speed*.2,g:.14})}
   else if(a.y>y+8){if(a.ground){a.launch(a.speed*.5,-4,false)}a.vy=toward(a.vy,-5.4,1.1);a.speed*=.97;if(a.y+a.vy<y+8){a.y=y;a.vy=0;a.ground=true;a.lane=under;a.speed*=.6;splash(a.x,y,14)}else if(G.wt%5===0)spark(a.x,a.y-20,1,['#fff'],.6,{g:-.05})}}
@@ -125,7 +125,7 @@ function seaFront(g,cx,cy,w,h){const W=G.W,T=G.T;
  if(G.bolt){const b=G.bolt;drawBolt(g,b.x-cx+30,-20,b.x-cx,b.y-cy,b.s+(b.t>>2),4)}
  if(W.storm)for(let i=0;i<70;i++){const u=(hash(i,5)+T*.021*(1+hash(i,8)*.5))%1,x=((hash(i,6)*w*1.4-u*60-cx*.6)%(w+40)+w+40)%(w+40);g.fillStyle='rgba(190,214,210,.45)';g.fillRect(round(x),round(u*(h+20))-10,1,8)}
  if(W.swim)for(let i=0;i<26;i++){const u=(hash(i,5)+T*.0016*(1+hash(i,8)))%1,x=((hash(i,6)*w*1.6-cx*(.6+hash(i,3)*.5)+sin(T*.03+i)*6)%(w+20)+w+20)%(w+20);g.fillStyle=i%3?'rgba(200,240,255,.5)':'rgba(255,170,226,.6)';const s=1+(i%3);g.fillRect(round(x),round(h-u*(h+10)),s,s)}
- let k=0;for(const d of W.dark||[]){const e=clamp(min(G.hero.x-d.x0+60,d.x1+60-G.hero.x)/120,0,1);k=max(k,e*d.k)}if(k>.02){dkC=dkC||mkCanvas(334,300);const q=dkC.getContext('2d');A.hole=A.hole||(()=>{const c=mkCanvas(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,6,64,64,64);r.addColorStop(0,'#000');r.addColorStop(.55,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
+ let k=0;for(const d of W.dark||[]){const e=clamp(min(G.hero.x-d.x0+60,d.x1+60-G.hero.x)/120,0,1);k=max(k,e*d.k)}if(k>.02){dkC=dkC||mkCanvas(500,434);const q=dkC.getContext('2d');A.hole=A.hole||(()=>{const c=mkCanvas(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,6,64,64,64);r.addColorStop(0,'#000');r.addColorStop(.55,'rgba(0,0,0,.75)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return c})();
   q.setTransform(1/3,0,0,1/3,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);q.fillStyle=`rgba(5,4,30,${.93*k})`;q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-out';const hole=(x,y,r)=>q.drawImage(A.hole,round(x-cx-r),round(y-cy-r),r*2,r*2);const H=heroC();hole(H[0],H[1],78);
   for(const l of G.lights||[]){q.globalAlpha=min(1,l.t/90);for(let i=0;i<l.p.length;i+=2)hole(...l.p[i],74);q.globalAlpha=1}if(Pad.pen)for(let i=0;i<Pad.pen.w.length;i+=6)hole(...Pad.pen.w[i],78);
   for(const c of W.circuits||[])c.nodes.forEach(n=>hole(...n,c.done?90:22));for(const e of W.ents)if(!e.dead&&e.k==='owl')hole(e.x-8,e.y-40,34);for(const r of W.rings)if(!r.got&&abs(r.x-H[0])<500)hole(r.x,r.y,12);g.imageSmoothingEnabled=true;g.drawImage(dkC,0,0,w/3,h/3,0,0,w,h);g.imageSmoothingEnabled=false}}

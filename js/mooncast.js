@@ -35,7 +35,7 @@ class MoonCastActor{
   this.activate_ability('_pre_physics');let normal=true;for(const a of this.abilities)if(a.active&&!a._custom_state(this))normal=false;
   if(normal)this.solve(axis,down,tap,T);this.airT=this.ground?0:this.airT+1;this.activate_ability('_post_physics')}
  solve(axis,down,tap,T){const W=this.world;if(this.hurt)this.hurt--;if(this.lock){this.lock--;axis=0}
-  this.cap=toward(this.cap,12,.05);if(abs(axis)>.15&&!this.winding&&!(this.ground&&this.rolling))this.dir=sign(axis);
+  this.cap=toward(this.cap,T.cap||12,.05);if(abs(axis)>.15&&!this.winding&&!(this.ground&&this.rolling))this.dir=sign(axis);
   if(this.ground&&!this.loop&&down&&tap&&abs(this.speed)<1.3){this.winding=min(42,this.winding+13);tap=false;this.activate_ability('_wind')}
   if(this.winding){if(down){this.speed=0;return}this.speed=this.dir*(7.2+this.winding/12);this.rolling=true;this.winding=0;this.activate_ability('_release')}
   if(tap)this.queue=7;if(this.ground)this.grace=6;else if(this.grace)this.grace--;
