@@ -12,10 +12,10 @@ class Sketch extends MoonCastAbility{
  read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;s.near=hypot(raw[0][0]-h[0],raw[0][1]-h[1])<95;
   s.hits=[];if(!['circle','spiral','infinity','zigzag'].includes(s.kind)){for(let i=0;i<s.p.length;i++)for(const r of W.rings)if(!r.got&&!r.hid&&!s.hits.includes(r)&&hypot(r.x-s.p[i][0],r.y-s.p[i][1])<24)s.hits.push(r)}
   if(s.hits.length>=7&&s.hits.length*46>s.L*.55)s.kind='rings';
-  s.mode='move';
+  s.mode='move';const Q=Pad.pen||G.lastPen,quick=Q&&performance.now()-Q.t<300;s.flick=s.kind==='rings'?null:readFlick(s,quick);
   for(const f of W.surfaces)if(f.phantom&&f.off){let n=0;for(let i=0;i<=12;i++){const x=lerp(f.x0+16,f.x1-16,i/12);if(distTo(s.p,x,f.at(x))<40)n++}if(n>=8){s.mode='real';s.phantom=f;return s}}
   if(s.kind==='circle')s.mode=inside(s.p,h[0],h[1])?'shield':'lasso';
-  else if(!s.near&&!['rings','spiral','infinity','zigzag'].includes(s.kind)&&s.w>56&&s.w>s.h*.7)s.mode='rail';
+  else if(!s.near&&!s.flick&&!['rings','spiral','infinity','zigzag'].includes(s.kind)&&s.w>56&&s.w>s.h*.7)s.mode='rail';
   return s}
  cast(raw){const a=this.a,W=G.W,s=this.read(raw),h=heroC();
   if(s.kind==='tap')return this.tap(raw[0]);
@@ -26,6 +26,7 @@ class Sketch extends MoonCastAbility{
   for(const d of W.solids)if(d.kind==='seal'&&!d.off&&abs(d.x-h[0])<460){if(d.glyph===kind)openSeal(d);else{d.no=30;if(['infinity','spiral','zigzag','circle'].includes(kind))Snd.sfx('deny')}}
   if(G.boss&&G.boss.claim&&G.boss.claim(s,raw))return;
   const sea=castSea(s),used=G.boss&&G.boss.onStroke?G.boss.onStroke(s,raw):sea;if(sea)word=sea;
+  if(s.flick&&s.mode==='move'&&!(sea&&s.flick!=='bounce'&&0))return this.flick(s);
   if(s.mode==='real'){const f=s.phantom;f.off=false;f.age=0;word='MADE REAL';Snd.sfx('magic');for(let x=f.x0;x<f.x1;x+=10)spark(x,f.at(x),2,INKC,1.6);G.shake=4}
   else if(s.mode==='rail'){this.rail(s);word=MOVES.rail;Snd.sfx('magic')}
   else if(s.mode==='shield'){G.shield=1;Snd.sfx('shield');this.lasso(s)}
@@ -47,7 +48,7 @@ class Sketch extends MoonCastAbility{
   for(const r of G.W.rings)if(!r.got&&inside(s.p,r.x,r.y))r.mag=1;for(const e of G.W.ents)if(e.k==='jar'&&!e.dead&&inside(s.p,e.x,e.y))e.mag=1;if(n>2)pop((s.x0+s.x1)/2,(s.y0+s.y1)/2-30,n+' IN ONE LINE','#8ff6ff')}
  tap(){const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
   if(a.ground||a.grace||a.winding||a.speed===0&&G.stick[1]>.5&&a.ground){G.tapQ=1;return}
-  const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
+  const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
   if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});this.run.target=best;return}
   if(!this.flut||G.W.swim){this.flut=true;a.vy=G.W.swim?-3.1:-4.4;a.rolling=false;Snd.sfx('hop');spark(a.x,a.y,8,INKC,1.6,{vy:1})}}
  end(cut){const a=this.a,r=this.run;if(!r)return;this.run=null;const n=r.p.length,i=min(n-1,max(1,floor(r.d/3))),A=r.p[max(0,i-5)],B=r.p[i],l=hypot(B[0]-A[0],B[1]-A[1])||1,v=min(r.v*.86,G.super?16:12);let vx=(B[0]-A[0])/l*v,vy=(B[1]-A[1])/l*v;
@@ -58,7 +59,7 @@ class Sketch extends MoonCastAbility{
   if(r.kind==='rings')G.ink=min(100,G.ink+25);
   a.launch(vx,max(-10,vy),['arc','zigzag','homing','circle','spiral'].includes(r.kind));this.flut=false;
   if(r.kind==='stomp'&&!cut){a.speed=0;a.vy=12;a.rolling=true;this.drop=true}else if(G.W.floorAt(a.x)-a.y<5&&vy>-1){a.vy=max(a.vy,.5)}}
- _ground_contact(a,v){this.flut=false;if(a.lane&&a.lane.water){this.drop=false;return landWater(a,v)}G.skips=0;G.sky=0;if(this.drop){this.drop=false;Snd.sfx('boom');G.shake=12;spark(a.x,a.y,26,['#fff','#ffe27a','#8ff6ff'],5,{vy:-1.5});for(const e of G.W.ents)if(FOES[e.k]&&!e.dead&&hypot(e.x-a.x,e.y-a.y)<100)killFoe(e);G.wave={x:a.x,y:a.y,r:4};if(G.boss&&G.boss.onStomp)G.boss.onStomp(a)}else if(v>4){spark(a.x,a.y,6,['#cdbdf5','#8d7bd0'],1.6,{vy:-.6})}
+ _ground_contact(a,v){this.flut=false;if(a.lane&&a.lane.water){this.drop=false;return landWater(a,v)}G.skips=0;G.sky=0;if(this.drop)return this.impact(a);if(v>4){spark(a.x,a.y,6,['#cdbdf5','#8d7bd0'],1.6,{vy:-.6})}
   if(a.lane&&a.lane.trap&&v>=11.9)breakTrap(a.lane)}
  _jump(){Snd.sfx('jump')} _wind(a){Snd.sfx('spin',a.winding/13)} _release(){Snd.sfx('release')} _loop(){G.score+=50} _rail(a,b){if(b.rail){Snd.sfx('ring',3)}}
  _wall_contact(a){}
@@ -114,8 +115,8 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
   case'boost':{const y=W.floorAt(e.x);e.y=y;if(a.ground&&abs(a.x-e.x)<20&&abs(a.y-y)<8&&!e.cd){a.speed=12;a.cap=13.5;a.dir=1;e.cd=40;Snd.sfx('boost');G.shake=4;spark(a.x,a.y-8,16,INKC,3,{vx:-3})}if(e.cd)e.cd--;break}
   case'jar':if(e.mag){e.x+=dx*.16;e.y+=dy*.16}if(d<30){e.dead=true;G.ink=100;G.score+=200;Snd.sfx('magic');pop(e.x,e.y-14,'INK','#8ff6ff');spark(e.x,e.y,18,INKC,3)}break;
   case'door':if(a.x>e.x-20&&abs(a.y-e.y)<60&&!e.used&&!run){e.used=1;finishAct(e.go)}break}
-  if(FOES[e.k]&&!e.dead){const y=e.k==='owl'?e.y-20:e.y;if(hypot(h[0]-e.x,h[1]-y)<(run?36:26)){const top=e.k==='snail'&&!run&&!G.over&&!G.super&&a.vy>0;if(atk&&!top){killFoe(e);if(run&&run.kind==='homing'){G.sk.run=null;a.launch(a.dir*(e.k==='ray'?1.2:3.4),(W.swim?-4:-6.2-min(1.4,(G.sky||0)*.12)),true);G.sk.flut=false}else if(!run&&!a.ground)a.vy=-max(4.5,abs(a.vy)*.8)}else hurt(e.x)}}}
- updateSea(W,a,h,run);updateSky(W,a);
+  if(FOES[e.k]&&!e.dead){const y=e.k==='owl'?e.y-20:e.y;if(hypot(h[0]-e.x,h[1]-y)<(run?36:26)){const top=e.k==='snail'&&!run&&!G.over&&!G.super&&a.vy>0;if(atk&&!top){killFoe(e);if(run&&run.kind==='homing'){G.sk.run=null;a.launch(a.dir*(e.k==='ray'?1.2:3.4),(W.swim?-4:-6.2-min(1.4,(G.sky||0)*.12)),true);G.sk.flut=false}else if(G.sk.drop)G.sk.impact(a);else if(!run&&!a.ground)a.vy=-max(4.5,abs(a.vy)*.8)}else hurt(e.x)}}}
+ updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
  for(const t of W.trig)if(!t.used&&a.x>t.x&&!run&&!(a.lane&&a.lane.head)){t.used=1;if(t.k==='road')startRoad(t.cfg,()=>{const far=a.x>t.to+240;if(far)a.vy=-3;else{a.place(t.to,W.floorAt(t.to));a.ground=true}a.speed=9;G.mode='play';snapCam()})}

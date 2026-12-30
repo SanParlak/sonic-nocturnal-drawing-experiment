@@ -15,7 +15,7 @@ class World{
   for(const L of this.loops)if(L.x+300>x0&&L.x-60<x0+W)for(let s=0;s<L.len;s+=.5){const q=L.at(s),nx=-sin(q[2]),ny=cos(q[2]);if(s<30||s>L.len-30)continue;for(let t=0;t<17;t+=.7){const xx=floor(q[0]+nx*t)-x0,yy=floor(q[1]+ny*t);if(xx>=0&&xx<W&&yy>=0&&yy<H&&yy<L.y-1)p.d[yy*W+xx]=t>15?L0.seam:t<9?m(s|0,t|0,t|0):((s>>4)&1?L0.l0:L0.l1)}}
   return this.chunks[i]=p.canvas()}
  bakeSome(cx){const n=ceil(this.w/128),c=floor(cx/128);for(let d=0;d<n;d++)for(const i of[c+d,c-d])if(i>=0&&i<n&&!this.chunks[i]){this.chunk(i);return}}
- surfaceArt(s){if(s.art)return s.art;if(s.cloud)return cloudArt(s);const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
+ surfaceArt(s){if(s.art)return s.art;if(s.cloud)return cloudArt(s);if(s.drum||s.fall)return climbArt(s);const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
   for(let x=0;x<w;x++){const f=s.at(s.x0+x)-s.dy-t+6,e=min(x,w-1-x),tp=min(1,sqrt(e/34)),bot=f+10+(th-8)*tp+vnoise(x*.13,s.x0&255)*9*tp;if(e<2)continue;for(let y=floor(f);y<bot;y++)p.set(x,y,y>bot-2?L0.seam:m(x+floor(s.x0),y+floor(t),y-floor(f)));if(L0.fuzz){const bl=floor(hash(x+s.x0,7)*(L0.fuzz-1));for(let k=1;k<=bl;k++)p.set(x,f-k,L0.f1)}if(L0.tas&&(x&15)===8&&tp>.9){for(let k=0;k<6;k++)p.set(x,bot+k,L0.rim);p.ell(x+.5,bot+7,2,2,L0.f1)}}
   return s.art=p.canvas()}
 }

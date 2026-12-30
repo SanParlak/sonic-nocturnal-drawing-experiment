@@ -15,7 +15,7 @@ const ringPts=(x,y,r,n=30)=>Array.from({length:n},(_,i)=>{const a=-PI/2+i/(n-1)*
 const BOATP=[[-60,10],[-34,40],[34,40],[60,10],[0,10],[0,-54],[-40,0]],CRANEP=[[-80,10],[-34,-4],[-16,-56],[6,-6],[46,-44],[72,-30],[40,0],[4,26],[-34,-4]],HORSEP=[[14,60],[34,40],[14,24],[24,-4],[8,-28],[-10,-50],[-34,-36],[-12,-24],[-20,6],[-4,30]],TENT=[[-60,40],[-44,-10],[0,-52],[44,-10],[60,40],[16,40],[0,4],[-16,40]],LIGHTP=[[-22,56],[-12,-24],[-22,-34],[0,-60],[22,-34],[12,-24],[22,56]];
 
 Object.assign(LEVELS,{
- tide(){const b=new Build('tide',1500,1000);
+ tide(){const b=new Build('tide',1900,1400);
   b.flat(400).lamp(-310);b.line(-210,-24,-60,-24,5);
   // the sea holds you, if you are quick
   b.demo(-190,40,'DRAW LOW AND FLAT. SKIP THE SEA',[[20,-22],[120,-46],[220,-40],[320,-20]]);
@@ -31,9 +31,11 @@ Object.assign(LEVELS,{
   b.flat(260);b.W.trig.push({x:b.x-100,k:'road',cfg:'wave',to:b.x+80});b.flat(320).lamp(-60);
   // the kite field: wind to wind
   b.demo(-40,190,'WIND THEM UP, THEN LEAN',ringPts(150,-70,50),{fix:1});b.wheelAt(150,-70,400);b.line(150,-140,150,-350,7);b.flat(250);b.sea(980,240);b.plat(-900,-290,130);b.plat(-660,-120,150);b.wheelAt(-585,-190,330);b.line(-585,-250,-585,-440,6);b.plat(-400,-330,150);b.star(-585,-600,'THE BOAT',BOATP);b.ent('moth',-760,-260);b.ent('moth',-470,-260);b.ent('jar',-325,-354);b.plat(-170,-190,120);b.line(-960,-24,-60,-24,22);
+  // the sea cliff: hop, bounce, strike
+  b.flat(200).lamp(-90).zone(760);b.teach(-60,330,20,-230,'FLICK UP TO JUMP',[0,-110]);b.teach(330,720,20,-420,'FLICK DOWN TO BOUNCE',[0,110]);b.teach(60,720,-231,-560,'FLICK AT A BUD TO STRIKE',[90,-60]);b.lift(120,-150,150);b.lift(300,-290,130,{fall:1});b.drum(430,-40,120);b.bud(430,-470);b.bud(600,-510);b.lift(130,-430,130);b.ent('moth',380,-170);b.line(490,-110,490,-330,6);b.ent('jar',190,-456);b.flat(720).step(-560);
   b.flat(220).lamp(-130);b.ent('snail',-40,0,{r:40}).dir=1;b.demo(-120,50,'DRAW AWAY FROM HIM. THE LINE STAYS',Array.from({length:20},(_,i)=>{const t=i/19;return[90+t*430,-4-t*90+sin(t*PI)*34]}),{rail:1});b.curve(t=>[80+t*430,-30-t*88+sin(t*PI)*32],10);b.sea(520,220);b.step(-100).flat(260);b.ent('moth',-120,-80);b.ent('moth',-60,-110);
-  b.hill(420,70).slope(420,210);b.ent('boost',-300,-120,{hid:1});b.loop(88).flat(100).loop(88).flat(80);b.curve(t=>[t*600,-24-abs(sin(t*PI*3))*60],16);b.sea(620,200);b.flat(420);b.ent('door',-190,0,{go:'deep'});
-  const W=b.done();W.start=[90,1000];return W},
+  b.slope(480,300).hill(420,70).slope(420,210);b.ent('boost',-300,-120,{hid:1});b.loop(88).flat(100).loop(88).flat(80);b.curve(t=>[t*600,-24-abs(sin(t*PI*3))*60],16);b.sea(620,200);b.flat(420);b.ent('door',-190,0,{go:'deep'});
+  const W=b.done();W.start=[90,1400];return W},
  deep(){const b=new Build('deep',1900,1000);
   b.flat(420).lamp(-320);b.line(-200,-24,-60,-24,5);
   b.demo(-240,330,'TAP, TAP, TAP TO SWIM',null);b.curve(t=>[t*600,-90-sin(t*PI*2)*70],16);b.pit(620,260);b.ent('moth',-420,60);b.ent('moth',-200,20);b.ent('pillow',-26,260,{p:9});b.ent('pillow',-590,260,{p:9});b.line(-460,230,-160,230,7);b.ent('jar',-310,236);
@@ -53,7 +55,7 @@ Object.assign(LEVELS,{
   {const p=Array.from({length:7},(_,i)=>[190+i*70,-70-(i&1?100:0)-sin(i/6*PI)*50]),c=b.bulbs(p,{big:1});b.darkness(1000,c);b.demo(-40,760,'LIGHT THE WHOLE CARNIVAL',p,{fix:1});b.flat(820);b.ent('snail',-360,0,{r:80});c.gate=b.gate(-40,1100)}
   b.line(20,-24,260,-24,8);b.slope(300,60).loop(88).flat(420);b.ent('door',-190,0,{go:'storm'});
   const W=b.done();W.start=[90,1000];W.swim=1;W.phys={air_gravity_strength:.1,jump_velocity:4.6,fall_cap:4.2};return W},
- storm(){const b=new Build('storm',2500,2100);
+ storm(){const b=new Build('storm',3100,2700);
   b.flat(460).lamp(-370);b.line(-240,-24,-80,-24,5);
   b.demo(-200,60,'SKIP THE HARBOUR',[[20,-22],[120,-46],[220,-40],[320,-20]]);b.sea(560,200);b.plat(-420,-120,130,{mv:[0,30,.03]});b.plat(-210,-150,130,{mv:[0,30,.026]});b.ent('moth',-300,-60);b.curve(t=>[-520+t*480,-24-abs(sin(t*PI*3))*46],14);
   b.flat(240).lamp(-140);
@@ -66,11 +68,13 @@ Object.assign(LEVELS,{
   // the tower: tier on tier
   {const p=Array.from({length:16},(_,i)=>{const t=i/15;return[60+t*250,-70-t*120+sin(t*PI)*20]});b.demo(-120,60,'JOIN THE RODS. YOUR LINE IS THE WIRE',p,{fix:1});const r=b.rods(60,0,310,-120);b.flat(200);b.plat(60,-120,130);b.flat(260);r.gate=b.gate(-40,420)}
   b.flat(80);b.plat(20,-130,140);b.plat(200,-240,140);b.ent('moth',180,-180);b.demo(-60,260,'SPIN A SPIRAL TO RISE',Array.from({length:44},(_,i)=>{const t=i/43,a=t*TAU*2.2;return[60+cos(a)*(10+t*48),-90+sin(a)*(10+t*48)]}));b.line(290,-60,290,-320,8);b.flat(380).step(-340).flat(240).lamp(-170);b.ent('snail',-60,0,{r:40});
+  // the broken stair: the storm took the steps, not the footholds
+  b.zone(820);b.teach(-60,790,20,-260,'FLICK UP TO JUMP',[0,-110]);b.teach(-60,790,-261,-640,'FLICK AT A BUD TO STRIKE',[90,-60]);b.lift(120,-140,120);b.lift(330,-250,120,{mv:[70,0,.022]});b.drum(620,-20,120);b.ent('ray',560,-330,{r:14});b.bud(640,-430);b.bud(730,-540);b.lift(180,-390,140,{fall:1});b.lift(400,-510,140);b.line(680,-90,680,-300,6);b.flat(780).step(-620).flat(200).lamp(-120);
   b.wheelAt(120,-74,440);b.demo(-60,150,'WIND IT UP',ringPts(120,-74,52),{fix:1});b.line(120,-150,120,-400,8);b.flat(200).step(-330).flat(220).lamp(-150);b.ent('jar',-60,-60);
   for(let i=0;i<5;i++)b.ent('sheep',95+i*80,i&1?-26:-96,{n:i+1});b.demo(-60,330,'SHATTER THE STORM',[[20,-20],[90,-96],[170,-26],[250,-96],[330,-26],[410,-90]]);b.flat(520);
   {const p=Array.from({length:20},(_,i)=>{const t=i/19;return[80+t*420,-70-sin(t*PI)*70]});b.demo(-60,480,'ONE LAST WIRE',p,{fix:1});const r=b.rods(80,0,500,0);b.flat(620);r.gate=b.gate(-50,420)}
-  b.slope(260,-90).flat(420);b.ent('door',-190,0,{go:'blank'});
-  const W=b.done();W.start=[90,2100];W.storm=1;return W},
+  b.slope(260,-90).flat(420);b.ent('door',-190,0,{go:'bean'});
+  const W=b.done();W.start=[90,2700];W.storm=1;return W},
  blank(){const b=new Build('blank',900,700);b.flat(900);const W=b.done();W.start=[150,700];W.arena=1;return W}
 });
 
