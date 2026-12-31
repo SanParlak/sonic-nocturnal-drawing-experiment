@@ -1,9 +1,9 @@
 """The view over Vice Coast and everything there that moves.
-   python viceview.py out_dir far|town|yacht|raft|gator|cradle|load|airboat|ball0|ball1|palm|isle|barrier|car0|car1|car2      then   python viceview.py out_dir finish assets/vice"""
+   python viceview.py out_dir far|town|keys|yacht|raft|turtle|dolphin|whale|reef|cradle|ball0|ball1|palm|isle|barrier|car0|car1|car2      then   python viceview.py out_dir finish assets/vice"""
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));OUT,WHAT=sys.argv[1:3];os.makedirs(OUT,exist_ok=True)
 # name: width, height, where the origin sits
-SPR={'yacht':(208,172,104,150),'raft':(128,80,64,60),'gator':(184,84,92,64),'cradle':(156,150,78,122),'load':(156,290,78,240),'airboat':(176,112,88,100),'ball0':(60,50,30,44),'ball1':(60,50,30,44),'palm':(120,170,60,164),'isle':(240,130,120,110),'barrier':(84,150,42,144),'car0':(88,70,44,66),'car1':(88,70,44,66),'car2':(88,70,44,66)}
+SPR={'yacht':(208,172,104,150),'raft':(128,80,64,60),'turtle':(200,96,100,60),'dolphin':(112,56,56,28),'whale':(340,150,170,84),'reef':(1024,136,512,130),'cradle':(156,150,78,122),'ball0':(60,50,30,44),'ball1':(60,50,30,44),'palm':(120,170,60,164),'isle':(240,130,120,110),'barrier':(84,150,42,144),'car0':(88,70,44,66),'car1':(88,70,44,66),'car2':(88,70,44,66)}
 if WHAT=='finish':
     sys.path.insert(0,HERE);dst=sys.argv[3];os.makedirs(dst,exist_ok=True)
     import numpy as np
@@ -17,7 +17,7 @@ if WHAT=='finish':
     F=nz(160,26,1)*.6+nz(70,12,2)*.4+nz(26,6,3)*.22;band=np.exp(-((Y/H-.56)/.24)**2);C=np.clip((F*1.5+band*.62-.42)*2.1,0,1)   # long flat clouds, lit from below
     lit=np.clip(.5+(F-np.roll(F,-7,0))*1.7+(Y/H-.45)*.7,0,1)[...,None];c=np.array([112,52,140])*(1-lit)+np.array([255,150,126])*lit;a=a*(1-C[...,None]*.86)+c*C[...,None]*.86
     pal(crunch(Image.fromarray(np.clip(a,0,255).astype('uint8')).convert('RGBA'),W,H,sharp=0,dith=1),96).save(f'{dst}/sky.png',optimize=True)
-    for f,w,h,s_,c_,p in(('far',1400,330,1.15,1.1,140),('town',2000,620,1.2,1.12,180)):
+    for f,w,h,s_,c_,p in(('far',1400,330,1.15,1.1,140),('keys',1400,330,1.15,1.1,140),('town',2000,620,1.2,1.12,180)):
         im=crunch(grade(Image.open(f'{OUT}/{f}.png').convert('RGBA'),s_,c_),w,h);b=np.asarray(im).astype(float).copy()
         if f=='town':
             k=np.clip((np.arange(h)-h*.45)/(h*.5),0,1)[:,None]**1.2;t=np.tile(B,(h//4+1,w//4+1))[:h,:w];k=np.clip(np.round((k+t*.12)*12)/12,0,1)[...,None];b[...,:3]=b[...,:3]*(1-k)+np.array([0x2a,0x20,0x50])*k
@@ -51,9 +51,20 @@ def tower(x,y,w,d,h,c,k,z=0):       # five ways to sell a view
             if R.random()<.24:u=x+.3+j*(w-.4)/4;box('hot' if R.random()<.12 else 'lit',R.choice(['#ffc070','#ffdca0','#ff9fc0','#a0f0e8']),u,u+(w-.4)/4-.3,y-.42,y-.36,z+i*3.1+.8,z+i*3.1+2.4)
     if R.random()<.3:tube('metal','#c8c0d8',(x+w/2,y+1,z+h),(x+w/2,y+1,z+h+7+R.random()*5),.14,4);blob('hot','#ff3040',x+w/2,y+1,z+h+8,.35,1,R,5)
     if R.random()<.3:box('neon',R.choice(NEON),x-.2,x+w+.2,y-.5,y,z+h-.4,z+h+.1)
-if WHAT in('far','town'):
-    F=WHAT=='far';W=280. if F else 200.;per=lambda x,a:sin((x/W)*2*pi*a)
+if WHAT in('far','town','keys'):
+    F=WHAT!='town';W=280. if F else 200.;per=lambda x,a:sin((x/W)*2*pi*a)
     rows=((30,0),(16,1),(0,2)) if F else ((36,0),(24,1),(12,2),(0,3))
+    if WHAT=='keys':        # islands, all the way out
+        rows=();LEAF2=['#4a7a58','#6a9a5a','#3a6a54','#88aa5c']
+        for y,n,s_ in((34,9,.75),(16,7,1),(0,4,1.35)):
+            for i in range(n):
+                c=-W/2+(i+.5)*W/n+(R.random()-.5)*W/n*.4;w=(6+R.random()*9)*s_
+                if abs(c)+w>W/2-2:continue
+                for j in range(int(w*2.2)):u=(R.random()*2-1);blob('leaf',R.choice(LEAF2),c+u*w,y,.4+(1-u*u)*w*.2*R.random(),(1+R.random()*1.1)*s_,.75,R,7)
+                [blob('sand','#ffdcb0',c-w*1.05+j*w*.21,y-1.4,.0,w*.16,.2,R,7) for j in range(11)];[palm(c+(R.random()*2-1)*w*.9,y-1.2,.4,(4.5+R.random()*4)*s_,int(c*9)+j) for j in range(int(w*.7))]
+                if i%3==1:box('stucco','#fff0e4',c-1,c+1.6,y-2,y,.6,2.6);prism('trim','#ff8a70',[(c-1.4,2.6),(c+2,2.6),(c+.3,3.8)],y-2.2,y);box('hot','#ffc070',c-.2,c+.5,y-2.05,y-2,1.1,1.9)
+        c=38;[cyl('trim',['#fff6ee','#ff6a70'][k%2],c,8,1+k*2.6,3.6+k*2.6,1.5-k*.17,1.33-k*.17,12) for k in range(5)];cyl('glass','#ffe0a0',c,8,14,15.6,.6,.6,10);cyl('trim','#ff6a70',c,8,15.6,16.8,.9,.05,10);blob('hot','#ffe0a0',c,7.2,14.8,.5,1,R,6);[blob('sand','#c89a80',c-5+j,7,.1,1.6,.5,R,7) for j in range(11)]
+        for x,q in((-96,1),(-30,.7),(66,1.2),(104,.8)):prism('sail','#fff2e4',[(x,1),(x,7*q+1),(x+3.4*q,1.3)],4,4.1);prism('sail','#ff9ab0',[(x-.3,1.2),(x-.3,6*q+1),(x-2.4*q,1.2)],4,4.1);prism('car','#fff6f0',[(x-2.6*q,1),(x-2*q,.2),(x+2.6*q,.2),(x+3.6*q,1.1)],3.6,4.6)
     for y,l in rows:
         x=-W/2
         while x<W/2-1:
@@ -61,7 +72,7 @@ if WHAT in('far','town'):
             h=(6+max(0,m)**2.2*36*(1-.22*l)+R.random()*8) if F else (15+m*17+R.random()*9-l*5)
             if w>2.6:tower(x,y,w-.4,5,h,HOT[int(R.random()*8)],R.randrange(5),0 if F else -16)
             x+=w+(R.random()*2.4 if R.random()<.35 else .2)
-        if F and l==2 or not F and l==3:
+        if WHAT=='far' and l==2 or not F and l==3:
             for i in range(90 if F else 46):X=-W/2+1.6+i*(W-3)/(90 if F else 46)+R.random();(palm(X,y-1.5,-9,11+R.random()*7,i+l*99) if not F else blob('leaf',R.choice(LEAF),X,y-1.2,.4 if F else -1-l*1.5,1.2 if F else 2,.7,R,6))
     F and box('stucco','#e8c8c0',-W/2-3,W/2+3,-3,34,-1,.25);F or box('stucco','#3a2f60',-W/2-3,W/2+3,40,41,-30,6)
     flush();haze(900 if F else 1500,(.62,.24,.36));lights();w,h=(1400,330) if F else (2000,620);camera(0,0,w,h,SPP);o=bpy.data.objects['c'];ca=o.data;ca.ortho_scale=W;p=radians(3 if F else 9);zc=(232/1400*W-165/1400*W) if F else 8;o.location=(0,-150*cos(p),zc+150*sin(p));o.rotation_euler=(pi/2-p,0,0);ca.clip_end=900;sc.view_settings.exposure=.35 if F else .1;SCL=1.4;sc.render.resolution_x=int(w*1.4);sc.render.resolution_y=int(h*1.4);[setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
@@ -72,29 +83,55 @@ else:
         prism('car','#fff6ee',[(-3.2,3),(-3.2,4.6),(.6,4.6),(1.7,3)],.5,1.5);prism('glass','#2f4a78',[(-2.9,3.5),(-2.9,4.3),(.5,4.3),(1.05,3.5)],.44,.52);box('car','#fff6ee',-3.4,-.2,.3,1.5,4.6,4.8);[tube('metal','#e8e8f0',(o,1.2,4.8),(o+.3,1.2,6.2),.05) for o in(-2.6,-1.2)];box('car','#fff6ee',-2.6,-.7,.9,1.5,6.1,6.25);neon([(-3.7,-1.66,1.35),(3.6,-1.66,1.35)],'#30e8e0',.07);tube('metal','#e8e8f0',(2.4,1.2,3),(2.4,1.2,3.8),.04);tube('metal','#e8e8f0',(4.4,1.0,3),(4.4,1.0,3.8),.04);tube('metal','#e8e8f0',(2.4,1.2,3.8),(4.4,1.0,3.8),.04)
     elif WHAT=='raft':
         box('timber','#c89a70',-2.8,2.8,-1.4,1.4,.86,1.1);[box('timber',['#d8ac80','#b88a60'][i%2],-2.8+i*.4,-2.44+i*.4,-1.44,1.4,1.0,1.12) for i in range(14)];[cyl('car',['#ff7a90','#38b8c0'][i%2],-2.2+i*1.46,-1,-.1,.86,.56,.56,12) for i in range(4)];blob('hot','#ffc060',2.6,1.1,1.6,.16,1,R,6);cyl('metal','#e8e8f0',2.6,1.1,1.1,1.5,.05)
-    elif WHAT=='gator':
-        c='#6a9a58';d='#48743f';e='#e8e0a8'
-        for i in range(22):t=i/21;x=-4.4+t*6.4;q=.12+.62*sin(min(1,t*1.12)*pi*.52)**1.3;blob('plain',c,x,0,.62,q*1.05,.62,R,9)
-        for i in range(16):x=-3.9+i*.36;s=.12+.2*min(1,i/7);[prism('car',d,[(x-.16,.62+s*1.5+.12),(x,.62+s*1.5+.44+s*.3),(x+.16,.62+s*1.5+.12)],o-.1,o+.1) for o in(-.28,.2)]
-        blob('plain',c,2.3,0,.75,.75,.72,R,10);prism('plain',c,[(2.2,.52),(4.3,.5),(4.4,.72),(4.1,.95),(2.7,1.15)],-.5,.5);prism('plain','#5a8a4c',[(2.2,.14),(4.2,.26),(4.3,.5),(2.2,.5)],-.46,.46)
-        for i in range(8):prism('trim','#fffaf0',[(2.7+i*.2,.52),(2.8+i*.2,.34),(2.9+i*.2,.52)],-.54,-.5)
-        for o in(-.4,.4):blob('plain',c,2.55,o,1.32,.27,1,R,8);blob('trim','#ffe88a',2.66,o-.16,1.38,.17,1,R,8);blob('plain','#161018',2.72,o-.3,1.4,.08,1.3,R,6)
-        blob('plain',d,4.2,-.2,.98,.12,.7,R,6)
-        for x in(-1.4,1.1):blob('plain',d,x,-.8,.3,.34,.7,R,7)
+    elif WHAT=='turtle':    # somebody's great-grandmother; her back is a table
+        for i in range(15):
+            for j in range(10):
+                t,u=i/15*2*pi,(i+1)/15*2*pi;a,b=j/10*pi/2,(j+1)/10*pi/2;P=lambda t,a:(-.1+cos(t)*3.7*cos(a)**.8,sin(t)*1.75*cos(a)**.8,.35+1.35*sin(a)**.8);face('car',['#3f8a5a','#6fae5c','#2f7450'][(i//2*3+j//3*2)%3] if (i%2 or j%3) else '#d8c878',[P(t,a),P(u,a),P(u,b),P(t,b)])
+        prism('trim','#e8d890',[(-3.9,.3),(3.7,.3),(3.5,.62),(-3.7,.62)],-1.82,-1.7);[face('trim','#d8c878',[(-2.6+i*1.5,-1.78+.0,.62),(-2.5+i*1.5,-1.78,.62),(-2.2+i*1.4,-1.1,1.5),(-2.3+i*1.4,-1.1,1.5)]) for i in range(5)]
+        c='#8ab87a';blob('plain',c,4.1,-.2,.75,.85,.72,R,12);blob('plain',c,3.4,0,.5,.6,.7,R,9);blob('trim','#fffaf0',4.45,-.86,.98,.2,1,R,9);blob('plain','#14181e',4.53,-1.0,.98,.12,1.1,R,8);tube('plain','#3f6a4a',(4.6,-.9,.5),(4.94,-.6,.58),.04,4)
+        prism('plain',c,[(2.6,.5),(3.2,.1),(1.9,-1.5),(1.0,-1.9),(1.3,-.8)],-1.95,-1.7);prism('plain','#76a468',[(-2.9,.45),(-2.3,.1),(-3.6,-.9),(-4.3,-1.0),(-3.9,-.2)],-1.7,-1.5);prism('plain',c,[(-3.6,.5),(-4.7,.15),(-3.7,.2)],-.2,.2)
+        for i in range(26):t=i/26*2*pi+R.random();a=R.random()*1.1;blob('plain','#4f9a62',-.1+cos(t)*3.5*cos(a),sin(t)*1.6*cos(a)-.1,.4+1.3*sin(a),.12,.5,R,5)
+    elif WHAT=='dolphin':
+        prof=[(-2.35,.0,.1),(-1.9,.03,.2),(-1.2,.1,.38),(-.4,.16,.56),(.4,.16,.62),(1.1,.1,.55),(1.6,.02,.42),(1.95,-.08,.22),(2.5,-.14,.09)]
+        N=14
+        for (x,z,q),(X,Z,Q) in zip(prof,prof[1:]):
+            for j in range(N):
+                a,b=j/N*2*pi,(j+1)/N*2*pi;m=(a+b)/2;c='#f4eef0' if sin(m)<-.42 else '#8fb0cc' if sin(m)<.05 else '#4f7ca8';face('car',c,[(x,cos(a)*q*.8,z+sin(a)*q),(X,cos(a)*Q*.8,Z+sin(a)*Q),(X,cos(b)*Q*.8,Z+sin(b)*Q),(x,cos(b)*q*.8,z+sin(b)*q)])
+        prism('car','#3f6a98',[(-.35,.66),(.35,.7),(-.45,1.32),(-.62,1.3)],-.07,.07);prism('car','#4f7ca8',[(.75,-.3),(1.2,-.3),(.35,-1.05),(.15,-1.0)],-.62,-.5);prism('car','#3f6a98',[(-2.2,.06),(-2.3,-.06),(-2.95,-.42),(-2.72,.05),(-2.98,.5)],-.3,.3);blob('plain','#10141c',1.72,-.36,.06,.07,1,R,6);tube('plain','#38587c',(1.9,-.26,-.16),(2.42,-.1,-.17),.025,4)
+    elif WHAT=='whale':     # she has been here longer than the hotels
+        prof=[(-7.6,-.7,.16),(-6.6,-.6,.4),(-5,-.55,.85),(-3,-.75,1.45),(-.5,-1.0,1.95),(2,-1.05,2.1),(4.4,-1.05,1.95),(6.2,-1.05,1.5),(7.4,-1.0,.9),(7.9,-1.0,.3)];N=22
+        for (x,z,q),(X,Z,Q) in zip(prof,prof[1:]):
+            for j in range(N):
+                a,b=j/N*2*pi,(j+1)/N*2*pi;m=(a+b)/2;f=lambda x,z,q,a:(x,cos(a)*q*.85,min(z+sin(a)*q*1.05,1.12));c='#e8e2e6' if sin(m)<-.3 else '#4a6a94' if (j%2) else '#446490';face('car',c,[f(x,z,q,a),f(X,Z,Q,a),f(X,Z,Q,b),f(x,z,q,b)])
+        for i in range(9):z=-1.75-i*.14;tube('plain','#a8a4b8',(1.4+i*.1,-1.5+i*.07,z),(7.2-i*.25,-.9+i*.02,z+.25),.035,4)
+        prism('car','#3c5a84',[(-3.4,.55),(-2.4,.95),(-3.6,1.5),(-3.9,1.4)],-.12,.12);prism('car','#3c5a84',[(1.2,-1.6),(2.5,-1.5),(.6,-3.3),(-.2,-3.2)],-2.0,-1.8);prism('car','#3c5a84',[(-7.4,-.6),(-7.6,-.8),(-8.4,-.3),(-8.3,.6),(-7.7,.1)],-1.3,1.3)
+        blob('trim','#fffaf0',5.9,-1.42,-.75,.2,.9,R,9);blob('plain','#10141c',5.96,-1.58,-.74,.13,1,R,8);tube('plain','#2c4468',(7.6,-.6,-1.15),(5.4,-1.62,-1.3),.05,5);box('plain','#26384e',2.4,2.9,-.4,-.05,1.1,1.17)
+        for i in range(34):blob('trim',['#e8dcc8','#f6ece0','#c8b8a8'][i%3],-3+R.random()*9,-1.0-R.random()*.6,.9-R.random()*1.4,.07+R.random()*.08,.6,R,5)
+    elif WHAT=='reef':      # one garden, end to end, that joins up with itself
+        PCO=['#ff6a8a','#ffb040','#b070e0','#ff8a5a','#58d0b0','#ffd86a','#f070c0'];W=51.2;per=lambda x:.5+.5*sin(x/W*2*pi*3)*.6+.25*sin(x/W*2*pi*7+1)
+        n=128;P=[(-W/2+i*W/n,.55+per(-W/2+i*W/n)*.9) for i in range(n+1)];[face('sand','#f4d8b0',[(a[0],-1,a[1]),(b[0],-1,b[1]),(b[0],6,b[1]+.8),(a[0],6,a[1]+.8)]) for a,b in zip(P,P[1:])];face('sand','#e8c49c',[(-W/2,-1,-4),(W/2,-1,-4)]+[(x,-1,z) for x,z in P[::-1]])
+        def coral(x,y,z,k,c):
+            if k==0:            # branches
+                def br(o,a,L,d):
+                    e=(o[0]+cos(a)*L,o[1]+(R.random()-.5)*.3,o[2]+sin(a)*L);tube('car',c,o,e,.05+.045*d,5);blob('trim','#fff0f0',*e,.07+.03*d,1,R,5) if d==0 else [br(e,a+q+(R.random()-.5)*.3,L*.78,d-1) for q in(-.5,.42)]
+                [br((x,y,z),pi/2+q,.6+R.random()*.3,3) for q in(-.5,0,.5)]
+            elif k==1:blob('car',c,x,y,z+.3,.8,.75,R,12);[tube('plain','#7a3a5a',(x+cos(a)*.8*sin(.3),y-.76,z+.3+sin(a)*.2),(x+cos(a)*.6,y-.6,z+.3+sin(a)*.5),.03,3) for a in(0,1,2,3,4,5)]
+            elif k==2:[cyl('car',c,x+q*.42,y+abs(q)*.2,z-.1,z+.9+R.random()*1.1,.16,.24,9) or None for q in(-1,0,1,2)]
+            elif k==3:          # a fan
+                for i in range(9):a=.35+i/8*(pi-.7);L=1.2+R.random()*.5;tube('car',c,(x,y,z),(x+cos(a)*L,y,z+sin(a)*L),.045,4);[tube('car',c,(x+cos(a)*L*t,y,z+sin(a)*L*t),(x+cos(a+.24)*L*t,y,z+sin(a+.24)*L*t),.03,3) for t in(.45,.65,.85,1)]
+            else:
+                for i in range(7):o=(x+(i-3)*.16,y,z);
+                for i in range(7):
+                    o=(x+(i-3)*.16,y,z)
+                    for j in range(1,7):n=(x+(i-3)*.2+sin(j*.8+i)*.22,y,z+j*.34);tube('leaf',R.choice(['#4fae5a','#7ac85a','#2f8a58']),o,n,.09*(1.2-j/8),4);o=n
+        for i in range(66):
+            x=-W/2+(i+.5)*W/66+(R.random()-.5)*.4;y=(i*7%5)*.8;z=.45+per(x)*.9+y*.13;k=R.randrange(5);c=R.choice(PCO);S=R.getstate()
+            for o in((0,W,-W) if abs(x)>W/2-3 else (0,)):R.setstate(S);coral(x+o,y,z,k,c)
     elif WHAT=='cradle':    # the window washer's
         z=0;box('metal','#e8e8f0',-3.6,3.6,-.9,.9,-.2,0);neon([(-3.6,-.95,-.1),(3.6,-.95,-.1)],'#ffb030',.1);box('car','#ff6a88',-3.6,3.6,-.84,.84,-.5,-.2)
         for x in(-3.5,3.5):tube('metal','#c8c8d8',(x,.8,0),(x,.8,1.2),.06);tube('plain','#3a3450',(x,.8,1.2),(x,.8,9),.04)
         tube('metal','#c8c8d8',(-3.5,.8,1.1),(3.5,.8,1.1),.05);cyl('car','#38b8c0',-2.6,.3,0,.5,.28,.34,10);cyl('car','#ffb040',-1.8,.4,0,.5,.28,.34,10)
         [tube('metal','#c8c8d8',(-3.2+i,-.6,-.5),(-3.2+i,-.6,-1.2),.03) for i in range(0)]
-    elif WHAT=='load':      # a box on its way up
-        box('car','#38a8a8',-3.6,3.6,-1.2,1.2,-2.5,0);[box('car','#38a8a8',-3.5+i*.32,-3.34+i*.32,-1.28,-1.2,-2.35,-.15) for i in range(22)];neon([(-3.6,-1.32,-.08),(3.6,-1.32,-.08)],'#ffb030',.1);text('NORTHSTAR',0,-1.34,-1.75,1.15,'white');[box('metal','#d8d8e0',x-.08,x+.08,-1.3,-1.2,-2.5,0) for x in(-3.52,3.52)]
-        [tube('plain','#3a3450',(x,.6,0),(0,.6,4.6),.05) for x in(-3.5,3.5)];box('car','#ffb030',-.7,.7,.3,.9,4.5,5.1);tube('plain','#3a3450',(0,.6,5),(0,.6,16),.06)
-    elif WHAT=='airboat':   # 72 px from the water to nothing, deck at 44/20
-        prism('metal','#c8ccd8',[(-3.6,2.1),(-3.4,1.2),(2.8,1.2),(3.8,2.1)],-1.3,1.3);box('timber','#b88a60',-3.6,3.6,-1.2,1.2,2.08,2.2);prism('car','#ff5f8a',[(-3.5,1.85),(-3.46,1.62),(3.3,1.62),(3.55,1.85)],-1.34,1.34);text('MUD HEN',0,-1.36,1.28,.42,'cream')
-        x=-3.0;prism('metal','#e8e8f0',[(x-.12,3.05+1.0*0)]+[(x+cos(i/18*2*pi)*.0,3.1) for i in range(2)],0,.1) if 0 else None
-        for i in range(20):a,b=i/20*2*pi,(i+1)/20*2*pi;tube('metal','#f0e8f0',(x+cos(a)*.42,.9*0+sin(a)*1.05,3.3+cos(a)*0),(x+cos(b)*.42,sin(b)*1.05,3.3),.04) if 0 else None
-        for i in range(24):a,b=i/24*2*pi,(i+1)/24*2*pi;tube('metal','#f4ecf4',(x+cos(a)*1.12,.95,3.25+sin(a)*1.05),(x+cos(b)*1.12,.95,3.25+sin(b)*1.05),.06)
-        [tube('metal','#b8b4c8',(x,1.0,3.25),(x+cos(i/8*2*pi)*1.1,1.0,3.25+sin(i/8*2*pi)*1.02),.025,4) for i in range(8)];[tube('car','#ffb040',(x,1.1,3.25),(x+cos(q)*.95,1.1,3.25+sin(q)*.9),.09,5) for q in(.6,.6+pi)];box('car','#3a3450',x-.3,x+.5,.7,1.2,2.2,2.9)
     elif WHAT in('ball0','ball1'):
         q=1 if WHAT[-1]=='0' else .56;n=16
         for i in range(n):

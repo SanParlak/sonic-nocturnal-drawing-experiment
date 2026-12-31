@@ -17,8 +17,9 @@ Each street is a 3D scene built along the exact path you run on, rendered in Ble
 | `tools/newyork.py` | New York's buildings, signs, crane and spire (loaded by `city.py`) |
 | `tools/statue.py` | the Statue of Liberty, sculpted from distance fields (its output goes to `newyork.py` through the `STATUE` variable) |
 | `tools/rio.py` | Rio's promenade, hillside houses, arches, forest and rock (loaded by `city.py`) |
-| `tools/vice.py` | Vice Coast's hotels, beach, swamp, port, loops and tower (loaded by `city.py`) |
-| `tools/viceview.py` | the skyline over the bay, the yachts, alligators, cars and cranes |
+| `tools/vice.py` | Vice Coast's hotels, beach, islands, jungle, loops and tower (loaded by `city.py`) |
+| `tools/viceview.py` | the skyline over the bay, the islands, the reef, the yachts, cars, turtles, dolphins and the whale |
+| `tools/wave.py` | the wave he surfs: its face, foam, lip and falling walls |
 | `tools/rioview.py` | the mountains and the hillside behind Rio, the tram and the carnival |
 | `tools/manhattan.py` | the skyline behind them, all invented towers |
 | `tools/bay.py` | San Francisco's bay, bridge and hillside, from real elevation tiles |

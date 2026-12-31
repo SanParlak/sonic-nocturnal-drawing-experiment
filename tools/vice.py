@@ -1,4 +1,4 @@
-# Vice Coast, run inside city.py when the level says so. Sundown: pastel hotels with every tube lit, a pink beach, grass water, a port full of boxes, one tower.
+# Vice Coast, run inside city.py when the level says so. Sundown: pastel hotels with every tube lit, a pink beach, a chain of green islands, one tower.
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rio.py')).read().split("HOT=[")[0])
 simple('yell','#ffd45c',1);simple('npink','#ff2a90',1.9);simple('ncyan','#18d8d8',1.5);simple('nwarm','#ffa838',1.9);simple('cream','#fff0d8',.25)
 HOT=['#ff8fa8','#7fd8c8','#ffd08a','#b8a0e0','#ff9a78','#8ac8e8','#f8ecd8','#ffb8c8'];LEAF=['#3a6a3c','#4a8040','#6a9a48','#2c5434','#82a850'];BLOOM=['#ff5a9c','#ffb040','#ff6a50','#d84ab8','#fff0d8'];NEON=['#ff3f9e','#30e8e0','#ffb040','#a070ff','#ff6040']
@@ -7,7 +7,7 @@ _src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rio.py')).rea
 import mathutils as _mu
 _N=lambda x,y,z=0:_mu.noise.noise((x,y,z))
 _c=lambda a,b:_src[_src.index('def '+a+'('):_src.index('def '+b+'(')]
-exec(_c('parasol','bigtree'));exec(_c('fern','P_beach'))
+exec(_c('parasol','bigtree'));exec(_c('fern','P_beach'));exec(_c('bigtree','fern'));exec(_c('mix3','rock'));exec(_c('P_jungle','P_ramp'));exec(_c('L_canopy','L_glider'))
 ZONES=sorted([(p['x'],p['z']) for p in D['props'] if p['k']=='zone'])
 def zone(x):
     z='drive'
@@ -15,11 +15,11 @@ def zone(x):
         if a<=x+4:z=n
     return z
 def GROUND(x0,x1):
-    cut=[x0]+sorted({a for a,_ in ZONES if x0<a<x1}|{q for p in D['props'] if p['k'] in('boxes','terrace','stage') for q in(p['x'],p['x']+p['l']) if x0<q<x1})+[x1]
+    cut=[x0]+sorted({a for a,_ in ZONES if x0<a<x1}|{q for p in D['props'] if p['k'] in('terrace','stage') for q in(p['x'],p['x']+p['l']) if x0<q<x1})+[x1]
     cut=sorted({q for q in cut}|{i*8 for i in range(int(x0//8)+1,int(x1//8)) if zone(i*8)!='drive' and abs(FL[i]-FL[i-1])>20})
     for a,b in zip(cut,cut[1:]):
-        if any(p['k'] in('boxes','terrace','stage') and p['x']<=a+4<p['x']+p['l'] for p in D['props']):continue
-        {'drive':drive,'beach':sands,'swamp':marsh,'port':quay}[zone(a)](a,b)
+        if any(p['k'] in('terrace','stage') and p['x']<=a+4<p['x']+p['l'] for p in D['props']):continue
+        {'drive':drive,'beach':sands,'key':cay,'jungle':wild}[zone(a)](a,b)
 def neon(P,c,r=.09):
     for a,b in zip(P,P[1:]):tube('neon',c,a,b,r,6)
 def drive(x0,x1):       # coral terrazzo, a sea wall with a wave in it, the avenue behind
@@ -39,17 +39,25 @@ def sands(x0,x1):
     for i in range(int((b-a)/3.2)):cyl('timber','#7a5840',a+1+i*3.2,-4.55,z-2.2,z-.1,.2,.2,8)
     strip('sand','#f0c49c',x0,x1,.6,.02,30,-.5)
     P=[(a+i*(b-a)/40,-4.45,z-1.4-.25*sin(i*.7)) for i in range(41)];face('sand','#f0c49c',P+[(b,-4.45,z-40),(a,-4.45,z-40)])
-def marsh(x0,x1):
-    r=random.Random(int(x0)+1);a,b=x0/K,x1/K;z=gz(a+.5);strip('grass','#7a8a48',x0,x1,-5,.05,3,.06);strip('grass','#5a7a40',x0,x1,3,.06,16,.3);strip('earth','#6a5444',x0,x1,-5,-40,-5,.05)
-    for i in range(int((b-a)/.42)):box('timber',r.choice(['#8a7864','#7a6a58','#9a8870']),a+i*.42+.02,a+i*.42+.4,-3,.4,z+.05,z+.2)
-    for i in range(int((b-a)*9)):
-        x=a+.15+r.random()*(b-a-.3);y=r.choice([-4.9-r.random()*.25,2+r.random()*2,5+r.random()*7]);h=(.5 if y<-4 else 1.1)+r.random()*1.1;w=.05;l=(r.random()-.5)*.7;face('leaf',r.choice(['#9aa858','#c0b868','#6f8a48','#d8c878','#5a7a40']),[(x-w,y,z),(x+w,y,z),(x+l,y-.1,z+h)])
-    for i in range(int((b-a)*4)):x=a+r.random()*(b-a);h=1+r.random()*2.4;face('leaf',r.choice(LEAF),[(x-.08,-5.1,z),(x+.08,-5.1,z),(x+(r.random()-.5)*.6,-5.4,z-h)])
-def quay(x0,x1):
-    strip('conc','#a8a4a8',x0,x1,-4.6,.1,14,.1);strip('wall','#8a8490',x0,x1,-4.6,-40,-4.6,.1);a,b=x0/K,x1/K;z=gz(a+.5)
-    for i in range(int((b-a)/.8)):box('car','#ffc43c' if i%2 else '#2a2830',a+i*.8,a+i*.8+.8,-4.72,-4.5,z-.35,z+.14)
-    for y in(2.2,3.6):strip('metal','#c9c4bc',x0,x1,y-.06,.13,y+.06,.13)
-    for i in range(int((b-a)/6)):x=a+3+i*6;cyl('plain','#2a2830',x,-3.9,z,z+.7,.3,.34,10);cyl('car','#ffc43c',x,-3.9,z+.7,z+.85,.46,.4,10)
+def hang(x0,x1,n,cols,L0=1.2):      # whatever grows over the edge
+    r=random.Random(int(x0)+3)
+    for i in range(int((x1-x0)/n)):
+        x=(x0+6+i*n+r.random()*n*.6)/K;z=gz(x);leaves(r,x,-5.0,z-.1,.8,.3,60,cols,.17)
+        if r.random()<.5:
+            L=L0+r.random()*4;q=None
+            for j in range(7):
+                p=(x+sin(j*1.3+x)*.18,-5.5,z-.2-L*j/6)
+                if q:tube('leaf','#4a8040',q,p,.05,4)
+                if j:leaves(r,p[0],p[1],p[2],.24,.16,9,cols,.13)
+                q=p
+        if r.random()<.4:c=r.choice(BLOOM);[blob('trim',c,x+(r.random()-.5)*.9,-5.35,z-.15-r.random()*.5,.13,1,r,5) for _ in range(5)]
+def sides(x0,x1,c):     # the two ends of an island
+    for q in(x0/K+.02,x1/K-.02):z=gz(q);face('earth',c,[(q,-4.8,z-30),(q,14,z-30),(q,14,z),(q,-4.8,z+.05)])
+def cay(x0,x1):         # coral rock with a beach on it
+    rough(x0,x1,['#d8b090','#8a6a68','#f6d8b0','#b08478'],'granite',int(x0));sides(x0,x1,'#c8a084');strip('sand','#ffdcae',x0,x1,-4.9,.08,3.2,.1);strip('sand','#f4cc9a',x0,x1,3.2,.1,16,.5);hang(x0,x1,34,LEAF);r=random.Random(int(x0)+9)
+    for i in range(int((x1-x0)/60)):x=(x0+18+i*60+r.random()*30)/K;z=gz(x)+.1;q=i%4;q==0 and prism('trim','#ff9a78',[(x+cos(j/10*2*pi-.3)*(.34 if j%2 else .14),z+.02+(sin(j/10*2*pi-.3)*(.34 if j%2 else .14)+.34)*.6) for j in range(10)],-3.6,-3.5);q==1 and blob('trim','#fff0e0',x,-3.6,z+.08,.16,.7,r,6);q==2 and fern(x,3.4,z,r,.9)
+def wild(x0,x1):        # the same rock, a long way further under the trees
+    rough(x0,x1,['#a07860','#54424e','#c8a07a','#74584e'],'earth',int(x0));sides(x0,x1,'#8a6450');strip('grass','#7aa848',x0,x1,-5,.05,2.4,.08);strip('sand','#e0b080',x0,x1,-3.4,.09,-.6,.1);strip('grass','#5a8a3c',x0,x1,2.4,.08,15,.5);hang(x0,x1,22,LEAF+['#9ac050'],1.8)
 def hotel(a,b,seed,sh=0):
     r=random.Random(seed);Y=6.8;z=gz((a+b)/2)+.1;n=r.choice([3,3,4]);H=2.9;top=z+3.5+n*H;w=b-a;c=HOT[seed%8];t='#fff6e8';nc=NEON[seed%5];m=(a+b)/2;c2=HOT[(seed*3+1)%8]
     box('stucco',c,a+.08,b-.08,Y,Y+7,z-.2,top);box('stucco','#fff0e0',a+.08,b-.08,Y-.05,Y,z-.2,z+3.2)
@@ -145,48 +153,32 @@ def P_approach(p):      # the road out to the islands
     x,l=p['x'],p['l'];strip('asph','#54505e',x,x+l,-3.6,.13,4,.13);[strip('paint','#fff0d0',q,q+34,.5,.15,.66,.15) for q in range(int(x)+20,int(x+l)-40,64)];strip('trim','#ffd45c',x,x+l,-3.5,.15,-3.36,.15);rail(x,x+l,-4.3,'#ff9fb0',.7);rail(x,x+l,4.4,'#ff9fb0',.9)
     for i in range(int(l/200)):q=(x+90+i*200)/K;z=gz(q);cyl('trim','#fff0e0',q,4.9,z,z+6.4,.12);tube('trim','#fff0e0',(q,4.9,z+6.4),(q,3.2,z+6.7),.08);box('hot','#ffc070',q-.2,q+.2,2.8,3.3,z+6.45,z+6.65)
     q=(x+230)/K;z=gz(q);[cyl('metal','#c8c8d4',q+o,6,z,z+6,.12) for o in(0,7)];box('car','#1a8a6a',q-.5,q+7.5,5.8,6,z+4,z+6.6);text('KEYS',q+3.5,5.76,z+5.3,1.1,'cream');text('BRIDGES UP',q+3.5,5.76,z+4.3,.85,'yell')
-def P_swamp(p):
+def hut(x,y,z,c,name=None,w=5):     # palm thatch, and a counter with nobody at it
+    r=random.Random(int(x*3));[cyl('timber','#a07850',x+o,y+d,z,z+3.1,.13) for o in(-w/2+.3,w/2-.3) for d in(0,3)];box('timber','#b88a5c',x-w/2+.2,x+w/2-.2,y-.1,y+.3,z,z+1.15);box('wood',c,x-w/2+.2,x+w/2-.2,y-.16,y-.1,z+.1,z+1.0);box('timber','#e8c090',x-w/2,x+w/2,y-.4,y+.4,z+1.15,z+1.28);box('lit','#ffc070',x-w/2+.4,x+w/2-.4,y+2.9,y+2.95,z+1.2,z+2.8)
+    for k in range(4):
+        q=z+2.8+k*.42
+        for i in range(int(w*9)):u=x-w/2-.5+k*.35+i*(w+1-k*.7)/(w*9);face('sand',r.choice(['#d8a860','#c09048','#e8c078','#b08040']),[(u-.07,y-.9+k*.5,q),(u+.09,y-.9+k*.5,q),(u+.06,y-.3+k*.5,q+.75),(u-.05,y-.3+k*.5,q+.75)])
+    for i in range(7):blob('hot',['#ffc060','#ff80a0','#80f0e0'][i%3],x-w/2+.2+i*(w-.4)/6,y-1.0,z+2.6-.18*sin(i/6*pi*3)**2,.1,1,r,5)
+    name and text(name,x,y-.24,z+.32,.62,'cream')
+def boards(x,y,z,n=5):
+    for i in range(n):X=x+i*.85;c=HOT[(i*3+1)%8];prism('car',c,[(X-.3,z),(X-.36,z+1.7),(X,z+3),(X+.36,z+1.7),(X+.3,z)],y,y+.14);prism('trim','#fff6ee',[(X-.05,z+.1),(X-.05,z+2.7),(X+.05,z+2.7),(X+.05,z+.1)],y-.02,y)
+    tube('timber','#a07850',(x-.6,y+.3,z+1.5),(x+n*.85,y+.3,z+1.5),.09)
+def flamingo(x,y,z,s=1):
+    r=random.Random(2);[tube('trim','#ff9fc0',(x+o,y,z),(x+o+.1,y,z+1.2*s),.05,4) for o in(0,.3)];blob('sail','#ff7fb0',x+.2,y,z+1.5*s,.5*s,.62,r,8);q=(x+.55*s,y,z+1.7*s)
+    for a,b in((.85,2.1),(.7,2.6),(.95,2.85),(1.2,2.65)):n=(x+a*s,y,z+b*s);tube('sail','#ff7fb0',q,n,.09,5);q=n
+def P_key(p):           # an island small enough to know by heart
     x0,l=p['x']/K,p['l']/K;r=random.Random(int(p['x']))
-    for i in range(int(l/4.4)):
-        x=x0+1.6+i*4.4+r.random()*1.5;y=8+r.random()*4;h=9+r.random()*5;z=gz(min(x,x0+l-.4));cyl('timber','#8a7a70',x,y,z-.2,z+1.6,1.0,.4,9);tube('timber','#8a7a70',(x,y,z+1.4),(x+(r.random()-.5),y,z+h),.3,8)   # cypress, with its knees out and its beard on
-        for j in range(7):
-            q=.5+j*.075;X=x+(r.random()-.5)*4;Z=z+h*q+.8;blob('leaf',r.choice(['#4a6a40','#5f7f48','#3a5a3c']),X,y,Z,1.25,.42,r,7);leaves(r,X,y-.4,Z,1.6,.5,140,['#5f7f48','#7a9450','#48684a'],.18);o=(X,y-1,Z-.2)
-            for k in range(1,5):n=(X+sin(k+j)*.12,y-1,Z-.2-k*.45);tube('leaf','#a8b098',o,n,.09*(1.3-k*.2),4);o=n
-    x=x0+l*.5
-    if l>20:
-        z=gz(x);[tube('trim','#ff9fc0',(x+o,2.6,z),(x+o+.1,2.6,z+1.2),.05,4) for o in(0,.3)];blob('sail','#ff8fb8',x+.2,2.6,z+1.5,.5,.62,r,8);q=(x+.55,2.6,z+1.7)
-        for n in((x+.85,2.6,z+2.1),(x+.7,2.6,z+2.6),(x+.95,2.6,z+2.85),(x+1.2,2.6,z+2.65)):tube('sail','#ff8fb8',q,n,.09,5);q=n
-        X=x-6;[cyl('timber','#6a5444',X+o,3.6,z,z+2.6,.1) for o in(0,3.4)];box('timber','#e8d8b0',X-.3,X+3.7,3.4,3.55,z+1.5,z+2.7);text('GATORS',X+1.7,3.36,z+1.85,.75)
-def stack(x,y,z,l,h,c,r,front=True):
-    box('car',c,x,x+l,y,y+2.4,z,z+h)
-    if front:
-        for j in range(int(l/.32)):u=x+.12+j*.32;box('car',c,u,u+.16,y-.07,y,z+.16,z+h-.16)
-        for u in(x,x+l-.14):box('metal','#c8c4d0',u,u+.14,y-.1,y,z,z+h)
-        box('metal','#c8c4d0',x,x+l,y-.1,y,z+h-.12,z+h);box('metal','#5a5668',x,x+l,y-.1,y,z,z+.1)
-BOXC=['#e8506a','#2f9a98','#f0a040','#4a68b8','#e8d8c8','#8a4a90','#d86a40','#3f8a5a'];LINES=['HALCYON','TIDELINE','ORO','NORTHSTAR','MAREA']
-def P_boxes(p):         # he runs on the top row, so the colours have to be good
-    a,b=p['x']/K,(p['x']+p['l'])/K;z=gz(a+.5);r=random.Random(int(p['x']));near=[fy(p['x']-20),fy(p['x']+p['l']+20)];zb=min([-f/(K*c_) for f in near if f<VOID] or [z-22])-1;zb=min(zb,z-8);H=2.7;q=z;l=0
-    while q>max(zb,z-34):
-        x=a;w0=r.random()*3
-        while x<b-.05:
-            L=min(b-x,6.2 if x>a or l%2==0 else 3.2);L=b-x if b-x-L<2 else L;c=r.choice(BOXC);o=-4.6+(r.random()*.25 if l else 0);stack(x+.02,o,q-H,L-.04,H-.02,c,r);L>5.5 and r.random()<.5 and text(r.choice(LINES),x+L/2,o-.13,q-H+.85,.95,'white')
-            for d in range(1,4):box('car',r.choice(BOXC),x+.02,x+L-.02,o+d*2.46,o+d*2.46+2.4,q-H,q-.02) if l==0 else None
-            x+=L
-        q-=H;l+=1
-    x=a+1.4
-    while x<b-7:
-        if r.random()<.55:h=1+r.randrange(2);[stack(x,5.4,z+j*H,6,H-.03,r.choice(BOXC),r) for j in range(h)]
-        x+=7+r.random()*3
-    p['i']==3 and P_gantry(a+16,z,5.6);p['i']==5 and P_gantry(a+6,z,6)
-def P_gantry(x,z,y):
-    c='#ff7a50'
-    for o in(0,9):[tube('car',c,(x+o,y+d,z),(x+o,y+d,z+13),.3,6) for d in(0,3)];box('car',c,x+o-.2,x+o+.2,y,y+3,z+6,z+6.5)
-    box('car',c,x-6,x+16,y+.6,y+1.4,z+13,z+13.9);box('car','#fff0e0',x+2,x+4.6,y+.2,y+1.8,z+12,z+13);tube('car',c,(x+4.5,y+1,z+18),(x-6,y+1,z+13.9),.12,5);tube('car',c,(x+4.5,y+1,z+18),(x+16,y+1,z+13.9),.12,5);tube('car',c,(x+4.5,y+1,z+13.9),(x+4.5,y+1,z+18),.25,6);blob('hot','#ff3040',x+4.5,y+1,z+18.2,.25,1,None,6)
-def P_port(p):
-    x0,l=p['x']/K,p['l']/K;z=gz(x0+1);r=random.Random(8);x=x0+.6
-    for i in range(6):
-        for j in range(1+r.randrange(4)):stack(x+i*6.4,8,z+j*2.7,6,2.67,r.choice(BOXC),r)
-    P_gantry(x0+4,z,5.2)
+    for i in range(int(l/2.1)):
+        x=x0+1+i*2.1+r.random();z=gz(x)+.35;y=8+r.random()*4;blob('leaf',r.choice(LEAF),x,y,z+.5,1.3+r.random()*.6,.75,r,7);leaves(r,x,y-.6,z+.7,1.6,1.0,190,LEAF,.24)
+        if i%2==0:c=BLOOM[i%5];[blob('trim',c,x+(r.random()-.5)*2,y-1.6,z+.3+r.random()*1.3,.16,1,r,5) for _ in range(7)]
+    for i in range(int(l/3.9)):x=x0+1.5+i*3.9+r.random()*1.4;palm(x,4.6+(i%3)*1.6,gz(x)+.1,6+r.random()*4,int(x*7))
+    for i in range(int(l/5)):fern(x0+2.4+i*5+r.random(),3.6,gz(x0+2)+.1,r,1.3)
+    if p.get('shack'):x=x0+l*.52;z=gz(x)+.1;hut(x,5.4,z,'#38b8c0','WAX  ICE  LUCK',6.4);boards(x+4.6,5.2,z,6);cyl('timber','#a07850',x+11,4.6,z,z+4.4,.1);box('wood','#fff0dc',x+9.4,x+12.6,4.4,4.5,z+2.6,z+4.2);text('BIG TODAY',x+11,4.36,z+3.05,.66,'npink')
+    else:
+        x=x0+l*.72;z=gz(x)+.1
+        if int(p['x'])//8%2:hut(x,6,z,'#ff7a90','COCO')
+        else:[tube('timber','#c8a070',(x-2.6,5,z+1.5),(x+2.6,5,z+1.5),.01)];[face('sail',HOT[i%8],[(x-2.4+i*.6,4.4,z+1.7-1.1*sin(i/8*pi)),(x-1.8+i*.6,4.4,z+1.7-1.1*sin((i+1)/8*pi)),(x-1.8+i*.6,5.4,z+1.8-1.0*sin((i+1)/8*pi)),(x-2.4+i*.6,5.4,z+1.8-1.0*sin(i/8*pi))]) for i in range(8)];palm(x-2.7,5,z,6.5,5);palm(x+2.7,5,z,7,9)
+        for i in range(3):flamingo(x0+l*.3+i*1.6,3+i%2*.7,gz(x0+l*.3)+.1,.9+i%2*.15)
 def P_ramp(p):          # a parking garage, all the way down: he takes the outside
     x0,l=p['x'],p['l'];a=x0+110;b=x0+l;c=['#fff0e0','#ffb8c8']
     strip('trim','#fffaf0',x0,b,-4.9,-.55,-4.9,.3);strip('trim','#fffaf0',x0,b,-4.9,.3,-4.55,.3);strip('neon','#ff3f9e',x0,b,-4.96,-.22,-4.96,-.08)
@@ -222,16 +214,25 @@ def L_guard(s):         # a lifeguard hut, painted by somebody cheerful
     zz=z-h-.3;[tube('timber','#fff0e0',(b+.2+o,y,zz),(b+2.0+o,y,max(g,zz-6)),.07,5) for o in(0,.5)] if zz-g>.6 else None
 def L_mast(s):
     a,b=s['x0']/K,s['x1']/K;y=1.6;z=zs(s['y'],y);X=(a+b)/2;box('wood','#e8c090',a,b,y,y+1.3,z-.16,z);neon([(a,y-.04,z-.08),(b,y-.04,z-.08)],'#ffb040',.07);cyl('trim','#fff6e8',X,y+1,z-40,z-.1,.2,.16);[tube('trim','#fff6e8',(X,y+.9,z-1.5),(X+o*1.8,y+.9,z-.16),.07) for o in(-1,1)]
-def L_mangrove(s):
-    a,b=s['x0']/K,s['x1']/K;X=(a+b)/2;y=1.5;z=zs(s['y'],y);g=gz(X) if gz(X)>-190 else z-6;r=random.Random(int(s['x0']));w=(b-a)/2
-    for i in range(9):u=X+(i-4)*.75;o=(X+(i-4)*.16,y+1,z-1.6);n=(u,y+.4+(i%3)*.6,(o[2]+g)/2+.4);tube('timber','#7a5e50',o,n,.13,6);tube('timber','#7a5e50',n,(u+(i-4)*.12,y+.4,g-3),.12,6)
-    box('timber','#9a7a5c',a,b,y,y+1.4,z-.16,z)
-    for i in range(7):q=X-w*.9+i*w*.3;blob('leaf',r.choice(LEAF),q,y+1.4,z-.95,1.15,.55,r,8);leaves(r,q,y+.7,z-.85,1.5,.6,260,LEAF,.2)
+def L_frond(s):         # the top of a palm, and it holds
+    a,b=s['x0']/K,s['x1']/K;X=(a+b)/2;y=1.5;z=zs(s['y'],y);g=gz(X) if gz(X)>-190 else z-20;r=random.Random(int(s['x0']));w=(b-a)/2;q=(X+1.2,y+1,g)
+    for i in range(1,12):t=i/11;n=(X+1.2*(1-t)**2,y+1-.4*t,g+(z-.9-g)*t);tube('timber','#9a7a58' if i%2 else '#8a6a4c',q,n,.34-.1*t,8);q=n
+    for i in range(6):blob('timber','#8a5a34',X+cos(i*1.05)*.5,y+.2+sin(i*1.05)*.4,z-1,.28,1,r,7)
+    for k in range(17):
+        d=-1 if k%2 else 1;L=w*(1.12-.16*(k%4));o=(X,y+.5,z-.35);yy=(k%5-2)*.55
+        for j in range(1,8):
+            t=j/7;n=(X+d*L*t,y+.5+yy*t,z-.22-(.12+.9*(k%4)/4)*t**2.2*2.2);tube('leaf','#7a9a44',o,n,.05,3)
+            for q in(-1,1):e=1.05*(1.15-t);face('leaf',r.choice(LEAF[:3]+['#8ab84a','#74a83e']),[o,n,(n[0]-d*.1,n[1]+e*q*.8,n[2]-.42*e),(o[0],o[1]+e*q*.8,o[2]-.42*e)])
+            o=n
+    box('leaf','#7aa844',a+.3,b-.3,y+.1,y+1.2,z-.12,z-.03)
+    for i in range(int((b-a)*11)):      # blades over the front, longest at the ends
+        u=(i+r.random())/((b-a)*11);x=a+u*(b-a);d=(u-.5)*2;L=.45+r.random()*.5+abs(d)*.7;Y=y-.1+r.random()*.5;q=z-r.random()*.08;c=r.choice(LEAF[:3]+['#8ab84a','#a8cc58','#5f8f40']);face('leaf',c,[(x-.09,Y+.5,q),(x+.09,Y+.5,q),(x+.12+d*.35,Y-.15,q-.12-L*.35),(x+d*.75,Y-.3,q-L)])
+    leaves(r,X,y+.5,z-.04,w,.07,200,['#8ab84a','#a8cc58','#6a9a48'],.2)
 def L_awning(s):
     awning({'x0':s['x0'],'x1':s['x1'],'y':s['y']})
 mat('pool',.08,noise=(.2,1.2),spec=1,emit=.7);mat('neon',.4,emit=2.1)
 NO=lambda p:None
-EXTRA.update(deco=P_deco,terrace=P_terrace,hoop=P_hoop,beach=P_beach,stage=P_stage,approach2=P_approach,swamp=P_swamp,port=P_port,boxes=P_boxes,ramp=P_ramp,tower=P_tower,zone=NO,bridgeless=NO,lampx=NO);LEDGE.update(balcony=L_balcony,sign=L_sign,guard=L_guard,mast=L_mast,mangrove=L_mangrove,awning=L_awning)
+EXTRA.update(deco=P_deco,terrace=P_terrace,hoop=P_hoop,beach=P_beach,stage=P_stage,approach2=P_approach,key=P_key,jungle=P_jungle,fall=P_fall,ramp=P_ramp,tower=P_tower,zone=NO,bridgeless=NO,lampx=NO);LEDGE.update(balcony=L_balcony,sign=L_sign,guard=L_guard,mast=L_mast,frond=L_frond,canopy=L_canopy,awning=L_awning)
 def lights():           # ten minutes of this a day
     import mathutils
     def sun(v,e,col,ang):l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=radians(ang);l.color=col;o=bpy.data.objects.new('s',l);o.rotation_euler=mathutils.Vector(v).to_track_quat('Z','Y').to_euler();sc.collection.objects.link(o)

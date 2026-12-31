@@ -79,6 +79,7 @@ function bakeHero(){const H={};
  H.up=[0,1].map(k=>heroPose([0,-15,.02,-.3,2.7+k*.12,2.9,-2.6,-2.9,.25,-.5,.7,-.1,-.7,.8],{eye:'open',ly:-1,mouth:'open',hand:'open'}));
  H.fall=[0,1].map(k=>heroPose([0,-15,.1,.1,2.1+k*.3,2.5,-2-k*.3,-2.4,.8,-.4,.2,-.2,-.9,.4],{eye:'wide',ly:1,q:2.6+k,hand:'open'}));
  H.hurt=[heroPose([0,-16,-.7,.2,2.1,2.4,1.6,2,1.2,.8,-.5,.7,.2,-.4],{eye:'shut',mouth:'open',hand:'open'})];
+ H.surf=[0,1].map(k=>heroPose([-1,-10-k*.5,.3,-.1,1.75+k*.1,1.9,-1.8-k*.1,-1.6,1.05,-.35,.1,-.85,-.95,.1],{eye:'focus',hand:'open',mouth:'open'}));
  H.crouch=[heroPose([-1,-9,.6,.2,.9,1.6,.3,1.2,1.3,-.9,0,.8,-1.4,0],{eye:'focus',ly:1})];
  H.fly=[0,1].map(k=>heroPose([-6,-17,1.25,-.8,1.75,1.65,-1,-.6,-1.35-k*.12,-1.5,-1.1,-1.2,-1.7+k*.15,-1.2],{eye:'focus',q:-1+k,mouth:'open'}));
  H.conduct=Array.from({length:8},(_,k)=>{const a=k/8*TAU;return heroPose([-1,-13,.02,-.12*cos(a)*0-.08,a,a,-.7,-.2,.3,.1,0,-.35,-.2,0],{eye:'wide',lx:sin(a),ly:cos(a),hand:'point',mouth:'open'})});

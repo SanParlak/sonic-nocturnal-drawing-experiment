@@ -17,20 +17,20 @@ LEVELS.vice=()=>{const b=new Build('vice',2900,2500),W=b.W,R=(x0,y0,x1,y1,n)=>b.
  Z('drive');b.put('deco',0,{l:1500});b.put('lampx',250);b.car(420,{c:0});R(300,-70,520,-70,6);b.flat(640);
  b.step(-44);R(40,-40,140,-40,4);b.flat(180);b.step(-52);b.ent('snail',110,0,{r:40});b.flat(230);b.step(96);
  b.ent('pillow',70,0,{p:12.4});b.ledge('awning',130,-150,150);b.ledge('balcony',350,-226,130);b.ledge('awning',560,-160,130);R(150,-186,260,-186,4);R(370,-262,460,-262,3);b.car(330,{c:1});b.flat(760);b.lamp(-60);
+ // the first loop, with room to wind it up, and two canals to fly over if he did
+ b.ent('boost',40,0);b.flat(160);b.spin('DRAW CIRCLES ROUND THE LOOP. MORE, FASTER');b.hoop(104);b.flat(110);
  // canals: not one of them needs chalk
  b.put('bridgeless',0);water(180);R(-170,-70,-10,-70,4);b.flat(200);b.ent('ray',-60,-120,{r:18});water(210);R(-190,-76,-20,-76,4);
- b.put('deco',30,{l:1150});b.flat(260);b.lamp(-190);b.ent('boost',-30,0);b.flat(120);b.hoop(104);b.flat(140);b.ent('snail',-50,0,{r:50});
+ b.put('deco',30,{l:520});b.flat(560);b.lamp(-190);b.ent('snail',-50,0,{r:50});
  // up the pool terraces, and along the roofs
  for(let i=0;i<4;i++){b.step(-74);b.put('terrace',0,{l:140,i});if(i&1)R(40,-40,110,-40,3);b.flat(i===3?300:140)}b.lamp(-150);b.ent('owl',-60,0);b.step(-78);
  b.roof(440,{n:0});b.ent('pillow',300,0,{p:12.6});R(300,-100,300,-250,4);b.ledge('sign',370,-262,150);b.flat(440);
  b.hole(190,0);R(-170,-64,-20,-64,4);b.up(40);b.roof(400,{n:1});b.ent('ray',200,-110,{r:36});b.ledge('tank',250,-100,104);
  b.flam(320,-236,()=>{b.trail('flamingo',360,-240,1050,-380,430,{chain:1});b.trail('loop',1050,-380,1760,-420,300)});b.star(700,-900,'THE SPEEDBOAT',[[-70,-4],[-20,-14],[-6,-34],[16,-34],[24,-14],[72,-18],[52,16],[-52,16],[-70,-4]]);b.ent('big',1790,-470);
- b.flat(400);b.hole(230,0);b.up(-50);b.roof(420,{n:2});R(80,-60,320,-60,6);b.ent('snail',230,0,{r:60});b.flat(420);
- b.lamp(-300);b.demo(-260,20,'CATCH THE CRADLE',null);b.ride('cradle',150,30,140,[110,0,.016]);R(180,-30,300,-30,3);b.ride('cradle',430,-10,140,[0,90,.02],{ph:2});b.hole(700,0);b.up(20);
- b.roof(520,{n:3});b.lamp(80);b.ent('owl',390,0);b.flat(520);
+ b.lamp(80);b.flat(400);
  // the first gap that is yours
  b.demo(-280,20,'TOO FAR TO JUMP. DRAW A WAY ACROSS',[[-20,-6],[200,-50],[460,-90],[780,-84]],{rail:1});b.hole(780,0);b.up(70);
- b.roof(400,{n:4});b.lamp(100);b.flat(400);
+ b.roof(400,{n:4});b.lamp(100);b.ent('snail',290,0,{r:50});b.flat(400);
  // everything you climbed, spent at once
  b.put('ramp',0,{l:900});R(60,-40,760,360,12);b.street(860,420);b.ent('boost',-60,0);b.flat(120);b.hoop(96);b.hoop(112);b.flat(200);
  // ---- the beach ----
@@ -45,25 +45,25 @@ LEVELS.vice=()=>{const b=new Build('vice',2900,2500),W=b.W,R=(x0,y0,x1,y1,n)=>b.
   water(1570)}
  // ---- the causeway, with its bridges up ----
  b.put('pier',0,{l:380});b.lamp(130);b.flat(380);b.put('approach2',0,{l:700});W.trig.push({x:b.x+120,k:'road',cfg:'causeway',to:b.x+420});b.flat(700);b.lamp(-160);
- // ---- the grass water ----
- Z('swamp');b.put('swamp',0,{l:520});b.ent('snail',300,0,{r:60});R(140,-50,420,-50,5);b.flat(520);
- b.demo(-240,20,'DO NOT STAND STILL',null);for(let i=0;i<5;i++){b.ride('gator',110+i*236,8,136,[i&1?26:0,14,.028],{sink:1,rest:1,ph:i*1.3});R(140+i*236,-40,216+i*236,-40,2)}b.ent('moth',590,-120,{r:26});b.ent('moth',1060,-120,{r:26});water(1290);
- b.put('swamp',0,{l:560});b.lamp(90);b.ledge('mangrove',250,-96,190);b.ledge('mangrove',470,-184,170);b.flat(560);
- // the one ring trail that is still the road
- b.demo(-280,20,'THE BOARDWALK IS GONE. FOLLOW THE BIRD',null);b.trail('flamingo',-80,-46,1040,-60,420);
- b.flam(-10,-270,()=>{b.trail('bird',30,-270,760,-420,360,{chain:1});b.trail('ribbon',760,-420,1500,-330,260)});b.star(470,-900,'THE ALLIGATOR',[[-90,4],[-50,-10],[-20,-22],[20,-20],[58,-8],[96,2],[52,14],[-10,18],[-50,14],[-90,4]]);b.ent('big',1530,-370);water(980);
- b.put('swamp',0,{l:360});b.lamp(80);b.flat(360);
- b.demo(-240,120,'ALL ABOARD',null);{const L=1500;W.seas.push([b.x,b.x+L,b.y+30]);(W.holes=W.holes||[]).push({x0:b.x,x1:b.x+L,y:b.y+42,sea:1});const x=b.x+8;W.cable={x0:x,x1:x+L-190,s:null,cage:1};W.cable.s=b.lift(8,10,152,{kind:'city',skin:'cable',cable:1,rest:1});
-  b.ent('ray',420,-40,{r:10});b.ent('moth',700,-52,{r:14});b.ent('ray',960,-36,{r:10});b.ent('moth',1200,-60,{r:16});b.curve(t=>[300+t*900,-70-abs(sin(t*PI*3))*50],16);b.pit(L,60)}
- b.put('swamp',0,{l:300});b.flat(300);b.lamp(-130);W.open[0][1]=b.x+300;
- // ---- the port ----
- Z('port');b.put('port',0,{l:1100});b.ent('snail',160,0,{r:50});b.flat(260);for(let i=0;i<3;i++){b.step(-76);b.put('boxes',0,{l:i===2?300:150,i});if(i===1)b.ent('ray',90,-110,{r:14});b.flat(i===2?300:150)}
- b.lamp(-190);b.demo(-150,20,'THE CRANE COMES BACK DOWN',null);b.ride('load',-150,-330,140,[0,268,.013]);R(-80,-100,-80,-340,5);b.wallUp(320,B());b.put('boxes',0,{l:760,i:3});
- b.lamp(60);b.ent('boost',250,0);b.flat(340);b.hoop(100);b.flat(80);b.ent('owl',-30,0);b.hole(200,0,{at:300});R(-180,-70,-20,-70,4);b.put('boxes',0,{l:420,i:4});b.flat(420);
- b.demo(-300,20,'TOO HIGH TO JUMP. DRAW YOUR WAY UP',[[-40,-30],[-30,-160],[-20,-330],[10,-470],[90,-480],[170,-450]]);b.wallUp(400,B());
- b.put('boxes',0,{l:520,i:5});b.lamp(90);b.ent('pillow',300,0,{p:12.6});b.ledge('sign',350,-240,140);b.flat(520);
+ // ---- the keys: from here to the last mile there is nobody and nothing but sun, sand and sea ----
+ W.keys=[W.trig[W.trig.length-1].x,0];Z('key');b.put('key',0,{l:640});b.ent('snail',330,0,{r:60});b.ledge('frond',300,-104,170);R(150,-50,280,-50,3);R(330,-150,440,-150,3);b.flat(640);
+ b.demo(-240,20,'TURTLES DO NOT WAIT',null);for(let i=0;i<5;i++){b.ride('turtle',110+i*236,10,136,[i&1?26:0,14,.028],{sink:1,rest:1,ph:i*1.3});R(140+i*236,-40,216+i*236,-40,2)}b.ent('moth',590,-120,{r:26});b.pod(200,1100,2);water(1290);
+ b.put('key',0,{l:600});b.lamp(90);b.ledge('frond',230,-96,170);b.ledge('frond',420,-184,170);R(260,-140,360,-140,3);R(450,-228,560,-228,3);b.flat(600);
+ // she goes over and back. She breathes, too
+ b.demo(-240,20,'WAIT FOR THE WHALE',null);{const s=b.ride('whale',392,16,216,[350,10,.0105],{rest:1,ph:-1.4});b.ent('spout',500,0,{on:s})}R(200,-60,840,-60,8);b.pod(100,900,1);
+ b.flam(480,-318,()=>{b.trail('bird',520,-318,1010,-440,330,{chain:1});b.trail('ribbon',1010,-440,1470,-330,240)});b.star(560,-880,'THE TURTLE',[[-64,8],[-40,-20],[0,-34],[42,-20],[60,0],[88,-14],[92,4],[60,10],[40,30],[-36,28],[-64,8]]);b.ent('big',1500,-370);water(1030);
+ // ---- the wave ----
+ b.put('key',0,{l:560,shack:1});b.lamp(110);R(280,-46,500,-46,6);b.flat(560);b.surf(6300);
+ // ---- the green island ----
+ b.put('jungle',0,{l:560});b.lamp(330);b.ent('snail',460,0,{r:50});b.flat(560);Z('jungle');for(let i=0;i<3;i++){b.step(-76);b.put('jungle',0,{l:i===2?420:160});if(i===1)b.ent('ray',90,-110,{r:14});b.flat(i===2?420:160)}
+ b.lamp(-330);b.ledge('canopy',-260,-92,150);b.ledge('canopy',-110,-178,150);b.ledge('canopy',-290,-262,150);R(-220,-136,-150,-136,3);R(-70,-222,10,-222,3);R(-250,-306,-160,-306,3);b.wallUp(330,B());b.put('jungle',0,{l:900});
+ b.lamp(60);b.ent('boost',200,0);b.flat(330);b.spin();b.hoop(100);b.flat(230);b.ent('moth',-60,-90,{r:20});b.hole(210,0,{at:300});R(-190,-76,-20,-76,4);b.put('jungle',0,{l:460});b.ent('owl',250,0);b.flat(460);
+ b.demo(-300,20,'SWIM UP THE FALLS. DRAW THE WAY',[[-40,-30],[-30,-160],[-20,-330],[10,-470],[90,-480],[170,-450]]);b.put('fall',0,{h:400});b.wallUp(400,B());
+ b.put('jungle',0,{l:560});b.lamp(250);b.ent('pillow',400,0,{p:12.6});b.ledge('canopy',430,-240,150);R(460,-284,550,-284,3);b.flat(560);
+ // all the way back down to the water, and into town by the last mile
+ b.put('jungle',0,{l:1000,low:1});R(80,-40,900,420,14);b.street(1040,520);Z('beach');b.ent('boost',-80,0);b.flat(100);b.spin();b.hoop(116);b.hoop(100);b.put('beach',0,{l:420});b.flat(420);b.lamp(-240);W.open[0][1]=b.x-100;W.keys[1]=b.x-700;
  // ---- downtown ----
- Z('drive');b.put('ramp',0,{l:1100});R(80,-40,900,420,14);b.street(1040,520);b.ent('boost',-80,0);b.flat(100);b.hoop(116);b.hoop(100);b.flat(160);b.lamp(-60);
+ Z('drive');
  b.put('deco',0,{l:520});b.ent('snail',240,0,{r:60});b.flat(520);
  // the tower. The way out is on the street. The other thing is not
  b.put('tower',40,{l:760,top:b.y-1500});b.lamp(20);{const X=b.x;W.climbs=[[X-60,X+1000]];
@@ -72,15 +72,15 @@ LEVELS.vice=()=>{const b=new Build('vice',2900,2500),W=b.W,R=(x0,y0,x1,y1,n)=>b.
   b.flam(290,-1052,()=>{b.trail('wind',0,0,0,0,1,{pts:tsin(40,t=>[330+cos(t*TAU*1.5)*(300-t*90)*-1-t*0,-1060-t*500+sin(t*TAU*1.5)*60*min(1,t*6,(1-t)*6)]),chain:900});b.trail('palm',540,-1560,1030,-1700,400,{chain:900})});R(170,-126,250,-126,3);R(380,-210,460,-210,3);R(460,-600,460,-330,5);R(180,-630,310,-630,4);R(290,-1060,430,-1060,4)}
  b.gem(1060,-1720,3);b.flat(980);b.exit(260);b.put('deco',60,{l:700});b.flat(900);
  for(const[x,r,p]of W.cars){const L=r.length*8,s=new Surface(x,r.map((v,i)=>W.fl[round(x/8)+i]-v),{kind:'city',skin:'car'});p.l=L;W.surfaces.push(s)}
- b.done();W.deco=[];W.start=[150,2500];W.real=1;return W};
+ b.done();W.deco=[];W.start=[150,2500];W.real=1;W.life=1;return W};
 SONGS.vice={bpm:112,pad:1,ch:[[45,57,60,64,71],[41,57,60,64,67],[48,55,60,64,67],[43,55,59,62,69],[45,57,60,64,71],[41,57,60,65,69],[38,57,62,65,72],[40,56,59,62,68]],bass:'x.x.x.o.x.x.x.o5',arp:'0.12.31.0.13.24.',at:'sawtooth',in:0,ld:3.4,
  mel:mel('-:4 76:2 79:2 81:6 79:2 76:4 72:4 74:2 76:6 79:2 76:2 72:4 67:4 72:4 74:4 71:4 69:2 71:2 74:4 -:4 76:2 79:2 84:6 83:2 81:4 79:4 77:2 76:2 72:4 81:4 77:4 74:2 77:6 80:4 83:4 80:2 76:6 -:4 88:4 86:2 84:6 81:4 79:4 77:2 76:6 79:4 76:4 72:2 79:6 83:4 86:4 83:2 79:6 88:3 86:3 84:2 81:4 79:4 77:3 76:3 72:2 77:4 81:4 86:6 84:2 81:4 77:4 76:4 80:4 83:4 80:4'),dr:{k:'x...x...x...x...',s:'....x.......x..x',h:'x.xox.xox.xox.xo'}};
 
-// the sun sits on the water behind the towers. On the strip the hotels are in front of it; on the beach, the marsh and the bridges there is nothing in front of it at all
+// the sun sits on the water behind the towers. On the strip the hotels are in front of it; on the beach, the islands and the bridges there is nothing in front of it at all
 function viceSky(g,w,h,o){const S=City.im,k=S['vice/sky'],W=G.W,fl=o.hz?(o.flat??0):1,al=clamp(o.climb??((W.start[1]-140-G.cam.y)/2900),0,1),X0=o.x||0;g.fillStyle='#f08a9a';g.fillRect(0,0,w,h);if(k&&k.ok)g.drawImage(k,clamp(X0*.012,0,max(0,k.width-w))|0,lerp(k.height-h-20,20,al)|0,min(w,k.width),h,0,0,w,h);
  const lay=(n,sp,y,c)=>{const f=S['vice/'+n];if(!f||!f.ok)return;y=round(y);for(let X=-((X0*sp%f.width+f.width)%f.width)|0;X<w;X+=f.width)g.drawImage(f,X,y);if(c&&y+f.height<h){g.fillStyle=c;g.fillRect(0,y+f.height,w,h)}},q=(W.open||[])[0],mid=X0+w/2,sk=o.hz?0:q?smooth(clamp(min(mid-q[0],q[1]-mid)/700,0,1)):0,hy=h*(o.hz||0),fy=lerp(lerp(hy-214,lerp(h*.16,h*.42,al),fl),h*.68-232,sk);
  {const x=round(w*.62),y=round(fy+176),r=round(min(w,h)*.24);for(let i=-r;i<=r;i++){const l=round(sqrt(r*r-i*i)),t=(i+r)/(2*r);if(t>.42&&(i+r)%max(3,round(15-t*12))<(t-.36)*5)continue;g.fillStyle=t<.3?'#fff2b8':t<.5?'#ffdf86':t<.68?'#ffb968':'#ff8a70';g.fillRect(x-l,y+i,l*2,1)}g.globalCompositeOperation='lighter';g.globalAlpha=.55;g.drawImage(A.glow.big||A.glow.pink,x-r*2.6,y-r*2.6,r*5.2,r*5.2);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
- lay('far',.04,fy,'#3a4a86');{const y0=fy+232,sx=w*.62;for(let r=0;r<20;r++){const y=y0+r*r*1.2+r*2;if(y>h)break;for(let i=0;i<w/22+1;i++){const u=hash(i,r+51);if(sin(G.T*.04+u*40)<0)continue;const x=i*22+u*26-(X0*.04)%22,near=abs(x-sx)<34+r*5;g.fillStyle=near?'rgba(255,214,150,.85)':u>.6?'rgba(255,150,170,.6)':'rgba(120,130,200,.5)';g.fillRect(round(x),round(y),5+u*13|0,1)}}}
+ {const q=o.hz?1:W.keys?smooth(clamp(min(mid-W.keys[0],W.keys[1]-mid)/500,0,1)):0;if(q<1)lay('far',.04,fy,'#3a4a86');if(q>0){g.globalAlpha=q;lay('keys',.04,fy,'#3a4a86');g.globalAlpha=1}}{const y0=fy+232,sx=w*.62;for(let r=0;r<20;r++){const y=y0+r*r*1.2+r*2;if(y>h)break;for(let i=0;i<w/22+1;i++){const u=hash(i,r+51);if(sin(G.T*.04+u*40)<0)continue;const x=i*22+u*26-(X0*.04)%22,near=abs(x-sx)<34+r*5;g.fillStyle=near?'rgba(255,214,150,.85)':u>.6?'rgba(255,150,170,.6)':'rgba(120,130,200,.5)';g.fillRect(round(x),round(y),5+u*13|0,1)}}}
  if(!o.hz)lay('town',.16,lerp(h*.3,h*.8,al)+sk*(h+80),LOWC.vice)}
 // ---------- THE CAUSEWAY ----------
 // Its bridges are up. Nobody is going to jump them for him
