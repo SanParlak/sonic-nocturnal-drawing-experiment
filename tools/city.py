@@ -1,9 +1,13 @@
-"""Builds San Francisco from the exact path the player runs, lights it with one sunrise and renders it side on.
+"""Builds San Francisco or New York from the exact path the player runs, lights it and renders it side on.
    python city.py level.json out_dir first last [scale]     (needs: pip install bpy numpy pillow)"""
 import bpy,json,math,random,sys,os
 from math import sin,cos,pi,radians,atan2,hypot
 D=json.load(open(sys.argv[1]));OUT=sys.argv[2];C0,C1=int(sys.argv[3]),int(sys.argv[4]);SCL=float(sys.argv[5]) if len(sys.argv)>5 else 2
 K=20.;PT=radians(15);c_,s_=cos(PT),sin(PT);FL=D['fl'];VOID=9e4;CW=512
+NY=D.get('id')=='ny';HMAX=D.get('h',1700)-40
+UND=[p for p in D['props'] if p['k']=='under']
+for p in UND:                              # the street that runs past far below a gap
+    for i in range(int(p['x']//8),int((p['x']+p['l'])//8)):FL[i]=p['y']
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 def fy(px):
     i=max(0,min(len(FL)-2,px/8));a=FL[int(i)];b=FL[int(i)+1]
@@ -155,7 +159,9 @@ def car(p):
     for g in([(1.24,.93),(1.58,1.38),(2.28,1.38),(2.28,.93)],[(2.4,.93),(2.4,1.38),(3.12,1.38),(3.68,.93)]):face('glass','#141c26',[tr((q[0],y0+.12,q[1])) for q in g])
     face('glass','#1a2430',[tr(q) for q in[(.98,y0+.2,.9),(1.44,y0+.26,1.42),(1.44,y1-.26,1.42),(.98,y1-.2,.9)]])
     for wx in(.98,3.78):disc('plain','#121216',wx,y0-.05,.36,.37,.28);disc('metal','#d8d8dc',wx,y0-.07,.36,.21,.05);disc('plain','#121216',wx,y1-.2,.36,.37)
-    box('metal','#d8d8dc',-.02,.16,y0-.02,y1+.02,.34,.48);box('metal','#d8d8dc',4.64,4.82,y0-.02,y1+.02,.34,.48);box('hot','#ff4030',.02,.12,y0,y0+.3,.58,.74);box('hot','#fff0c0',4.66,4.76,y0,y0+.3,.56,.74);box('trim','#d8d8dc',2.45,2.68,y0-.03,y0,.74,.78);XF=None
+    box('metal','#d8d8dc',-.02,.16,y0-.02,y1+.02,.34,.48);box('metal','#d8d8dc',4.64,4.82,y0-.02,y1+.02,.34,.48);box('hot','#ff4030',.02,.12,y0,y0+.3,.58,.74);box('hot','#fff0c0',4.66,4.76,y0,y0+.3,.56,.74);box('trim','#d8d8dc',2.45,2.68,y0-.03,y0,.74,.78)
+    if p.get('taxi'):box('lit','#ffd890',2.0,2.8,y0+.5,y1-.5,1.5,1.8);[box('plain','#17181d' if i%2 else '#f4efe4',.4+i*.26,.66+i*.26,y0-.03,y0,.62,.76) for i in range(15)]
+    XF=None
 def poles(x0,x1,y=4.75,h=7.2,gap=300):
     P=[];x=x0+30
     while x<x1:
@@ -244,15 +250,68 @@ def lights(sun=(-.62,-.62,.47)):
     import mathutils
     l=bpy.data.lights.new('sun','SUN');l.energy=5.2;l.angle=radians(1.2);l.color=(1,.74,.48);o=bpy.data.objects.new('sun',l);o.rotation_euler=mathutils.Vector(sun).to_track_quat('Z','Y').to_euler();sc.collection.objects.link(o)
     w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;N=w.node_tree.nodes;L=w.node_tree.links;t=N.new('ShaderNodeTexCoord');s=N.new('ShaderNodeSeparateXYZ');r=N.new('ShaderNodeValToRGB');L.new(t.outputs['Generated'],s.inputs[0]);L.new(s.outputs[2],r.inputs[0]);e=r.color_ramp.elements;e[0].position=.0;e[0].color=(1,.62,.42,1);e[1].position=.55;e[1].color=(.2,.36,.72,1);q=e.new(.2);q.color=(.72,.62,.68,1);L.new(r.outputs[0],N['Background'].inputs[0]);N['Background'].inputs[1].default_value=.85
-def camera(cx,cy,W,H,spp=72):
+def camera(cx,cy,W,H,spp=int(os.environ.get('SPP',72))):
     import mathutils
     ca=bpy.data.cameras.get('c') or bpy.data.cameras.new('c');o=bpy.data.objects.get('c')
     if not o:o=bpy.data.objects.new('c',ca);sc.collection.objects.link(o)
     ca.type='ORTHO';ca.ortho_scale=max(W,H)/K;ca.clip_end=400;z=-cy/(K*c_);o.location=(cx/K,-120*c_,z+120*s_);o.rotation_euler=(pi/2-PT,0,0);sc.camera=o
     sc.render.engine='CYCLES';sc.cycles.samples=spp;sc.cycles.use_denoising=True;sc.cycles.max_bounces=4;sc.render.film_transparent=True;sc.render.resolution_x=int(W*SCL);sc.render.resolution_y=int(H*SCL);sc.render.image_settings.color_mode='RGBA';sc.render.use_persistent_data=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.cycles.pixel_filter_type='BLACKMAN_HARRIS';sc.cycles.filter_width=1.2
+EXTRA={}
+def cliff(p):      # a retaining wall across the end of the street, with everything that tells you to turn round
+    r=random.Random(int(p['x']));X=p['x']/K;zt=gz(X+.5);zb=gz(X-.5);Y=-4.6
+    bare=p.get('bare')
+    for i in range(0 if bare else 9):x=X+.35+i*2.9;box('wall','#8a8078',x-.32,x+.32,Y-.28,Y,zb-3,zt-.1);box('trim','#d9d0c0',x-.42,x+.42,Y-.36,Y,zt-.1,zt+.3)
+    for i in range(0 if bare else 26):
+        x=X+.3+r.random()*24;h=2+r.random()*7;w=.8+r.random()*1.3
+        for j in range(int(h*70*w/1.2)):q=r.random();a=x+(r.random()-.5)*w*(1.1-q*.7);z=zt-.1-q*h;c=r.choice(['#4c6b2f','#3c5a2a','#6d8a3c','#2f4a28','#7f9640']);t=.1+r.random()*.09;face('leaf',c,[(a-t,Y-.32-r.random()*.2,z),(a+t,Y-.36-r.random()*.2,z-.04),(a+r.random()*.1,Y-.34,z-t*1.8)])
+    if not bare:rail(p['x']+4,p['x']+560,-4.4,'#2f4a44',1.0)
+    x=X-2.2;z=zb
+    cyl('metal','#8a8e96',x,2.6,z,z+2.7,.05);prism('trim','#f0b820',[(x-.75,z+2.7),(x,z+1.95),(x+.75,z+2.7),(x,z+3.45)],2.5,2.55);text('DEAD',x,2.46,z+2.74,.4);text('END',x,2.46,z+2.4,.4)
+    for i in range(4):q=X-.6;y=-3+i*1.9;box('trim','#e8622a' if i%2 else '#f4efe4',q-.1,q+.08,y,y+1.9,z+.75,z+1.05);box('trim','#d9d0c0',q-.06,q+.04,y+.9,y+1,z,z+.8)
+def facade(a,b,zt,zb,Y,r,wall,col,trim,lit=.2,fl_=3.1,shops=True):
+    zg=zb+(4.2 if shops else 0);n=max(1,int((zt-1.4-zg)/fl_));m=max(2,int((b-a)/2.25));box(wall,col,a,b,Y,Y+.5,zb-14,zt);dz=(zt-1.4-zg)/n
+    for l in range(n):
+        z=zg+l*dz+.75
+        if l%3==0:box('trim',trim,a,b,Y-.13,Y,zg+l*dz-.06,zg+l*dz+.12)
+        for j in range(m):
+            x=a+(j+.5)*(b-a)/m;w=1.15;h=1.75;box('trim',trim,x-w/2-.16,x+w/2+.16,Y-.2,Y,z-.16,z);box('trim',trim,x-w/2-.14,x+w/2+.14,Y-.14,Y,z+h,z+h+.24)
+            on=r.random()<lit;c=r.choice(['#ffb45c','#ffc878','#ffa648','#ffdca0']) if on else r.choice(['#1d2a38','#26323e','#18222e','#31445a']);face('lit' if on else 'glass',c,[(x-w/2,Y-.02,z),(x+w/2,Y-.02,z),(x+w/2,Y-.02,z+h),(x-w/2,Y-.02,z+h)])
+            if r.random()<.5:q=.3+r.random()*.4;face('trim','#e9dfc8' if not on else '#d89a50',[(x-w/2,Y-.03,z+h*(1-q)),(x+w/2,Y-.03,z+h*(1-q)),(x+w/2,Y-.03,z+h),(x-w/2,Y-.03,z+h)])
+            box('trim','#2a2c34',x-w/2,x+w/2,Y-.07,Y-.03,z+h*.5-.04,z+h*.5+.04)
+            if r.random()<.1:box('metal','#b9bcc0',x-.4,x+.4,Y-.55,Y,z,z+.5)
+    i=0;x=a+.3
+    while shops and x<b-2:
+        w=min(4.4,b-.3-x);box('trim',r.choice(['#1f3a3a','#5a2020','#22304e','#3a2a1c']),x,x+w-.2,Y-.16,Y,zb,zb+3.7);face('lit',r.choice(['#ffb868','#ffd9a0','#ff9f58']),[(x+.3,Y-.18,zb+.7),(x+w-1.4,Y-.18,zb+.7),(x+w-1.4,Y-.18,zb+2.6),(x+.3,Y-.18,zb+2.6)]);box('glass','#1d2a38',x+w-1.2,x+w-.4,Y-.19,Y,zb+.1,zb+2.4);c=r.choice(['#c8362c','#2f6f5f','#d89030','#3f5f9f'])
+        for q in range(8):u=x+(w-.2)*q/8;v=u+(w-.2)/8;face('trim',c if q%2 else '#f6efe0',[(u,Y-1.1,zb+2.75),(v,Y-1.1,zb+2.75),(v,Y-.16,zb+3.5),(u,Y-.16,zb+3.5)])
+        x+=w
+def bld(p):        # a whole building standing in the way: he runs on its roof
+    r=random.Random(int(p['x'])*7+3);a=p['x']/K+.02;b=(p['x']+p['l'])/K-.02;z=gz(a+1);near=[fy(p['x']-30),fy(p['x']+p['l']+30)];zb=min(-f/(K*c_) for f in near if f<VOID) if any(f<VOID for f in near) else z-19;zb=min(zb,z-10);n=p.get('n',0);Y=-4.6;col=['#a8553c','#c9b48a'][n%2];tr_=['#efe2c6','#f6efdf'][n%2]
+    facade(a,b,z,zb,Y,r,'brick' if n%2==0 else 'clap',col,tr_);cornice(a,b,Y-.02,z-.1,tr_,r)
+    box('tar','#77706c',a,b,Y+.05,9,z-.3,z);roofstuff(a,b,z,r,tr_)
+def roofstuff(a,b,z,r,tr_,back=9,col='brick',c='#8a5444'):
+    box(col,c,a,b,back,back+.4,z,z+1.0);box('trim',tr_,a-.05,b+.05,back-.1,back+.5,z+1,z+1.16)
+    for i in range(int((b-a)/3)):x=a+1+i*3+r.random();face('asph','#5d5a5c',[(x,-4.4,z+.012),(x+.12,-4.4,z+.012),(x+.12,9,z+.012),(x,9,z+.012)])
+    x=a+1.6;k=r.randrange(5)
+    while x<b-3.4:
+        y=4.2+r.random()*2.4;q=k%6
+        if q==0:cyl('metal','#a8a49c',x,y,z,z+1.5,.2);cyl('metal','#c0bcb4',x,y,z+1.5,z+1.75,.42,.12);cyl('metal','#a8a49c',x+.9,y+.6,z,z+1,.15)
+        elif q==1:
+            box('metal','#a9adb2',x,x+2.4,y,y+1.6,z+.25,z+1.5);[box('plain','#3a3e46',x+.12+j*.3,x+.26+j*.3,y-.03,y,z+.4,z+1.3) for j in range(4)];disc('plain','#2a2d34',x+1.85,y-.04,z+.88,.42,.04);disc('metal','#8a8e94',x+1.85,y-.06,z+.88,.1,.04)
+        elif q==2:box('brick','#8a5a48',x,x+1.1,y,y+1,z,z+2.3);box('trim',tr_,x-.08,x+1.18,y-.08,y+1.08,z+2.3,z+2.45);[cyl('timber','#b06a44',x+.3+j*.5,y+.5,z+2.45,z+2.95,.14) for j in range(2)]
+        elif q==3:prism('glass','#ffcf90',[(x,z+.4),(x+2.6,z+.4),(x+1.3,z+1.35)],y,y+2.2);box('trim','#5a6068',x-.08,x+2.68,y-.05,y+2.25,z,z+.42);face('lit','#ffc070',[(x+.1,y-.02,z+.42),(x+2.5,y-.02,z+.42),(x+1.3,y-.02,z+1.25)])
+        elif q==4:
+            box('wood','#8a6a50',x,x+2,y+.6,y+2.6,z,z+2.5);prism('tar','#5a5450',[(x-.2,z+2.45),(x+2.2,z+2.75),(x+2.2,z+2.9),(x-.2,z+2.6)],y+.4,y+2.8);box('plain','#3a4a44',x+.55,x+1.45,y+.55,y+.6,z,z+2);blob('hot','#ffd080',x+1.0,y+.45,z+2.2,.09,1,r,5)
+        else:
+            for j in(0,2.6):cyl('metal','#8a8e96',x+j,y,z,z+2.1,.04)
+            tube('plain','#ddd8cc',(x,y,z+2.05),(x+2.6,y,z+2.05),.015)
+            for j in range(4):c2=r.choice(['#f4efe4','#c84a4a','#4a78b8','#e8b84a','#7ab08a']);u=x+.15+j*.62;face('trim',c2,[(u,y,z+1.1+r.random()*.3),(u+.5,y,z+1.1+r.random()*.3),(u+.48,y,z+2.04),(u,y,z+2.04)])
+        k+=1+r.randrange(2);x+=3.6+r.random()*1.4
+def under(p):
+    x,l=p['x'],p['l']
+    row(x+40,x+l-40,int(x));[tree((x+80+i*150)/K,4.75,gz((x+80+i*150)/K)+.15,4.4,i) for i in range(int((l-120)//150)+1)]
 def build(lo,hi):
     near=lambda x,l=0:x+l>lo-500 and x<hi+300
-    solid=[];a=None;W=D['w'];pr=[(p['x'],p['x']+p['l']) for p in D['props'] if p['k'] in('pier','dig')];x=0
+    solid=[];a=None;W=D['w'];pr=[(p['x'],p['x']+p['l']) for p in D['props'] if p['k'] in('pier','dig','bld')];x=0
     while x<=W:
         ok=x<W and fy(x+4)<VOID and not any(p<=x<q for p,q in pr)
         if ok and a is None:a=x
@@ -269,6 +328,10 @@ def build(lo,hi):
         elif k=='car':car(p)
         elif k=='shops':shop(p)
         elif k=='dig':dig(p)
+        elif k=='cliff':cliff(p)
+        elif k=='bld':bld(p)
+        elif k=='under':under(p)
+        elif k in EXTRA:EXTRA[k](p)
         elif k=='cross':
             for e in(14,l-46):
                 for j in range(11):y=-2.9+j*.62;strip('paint','#e9e6dc',x+e,x+e+32,y,.016,y+.34,.016)
@@ -298,7 +361,7 @@ def build(lo,hi):
         if not near(s['x0'],s['x1']-s['x0']) or s['mv']:continue
         a,b=s['x0']/K,s['x1']/K;S=s['y'];k=s['k']
         if k=='awning':awning(s)
-        elif k=='beam':ibeam(a,b,0,zs(S,-.45))
+        elif k in('beam','girder'):ibeam(a,b,0,zs(S,-.45))
         elif k=='escape':
             y=5;z=zs(S,y);[box('metal','#2a2c34',a+j*.16,a+j*.16+.08,y,y+1.3,z-.06,z) for j in range(int((b-a)/.16))];box('metal','#2a2c34',a,b,y-.05,y+.03,z-.14,z)
             for j in range(9):X=a+(b-a)*j/8;tube('metal','#2a2c34',(X,y+1.2,z),(X,y+1.2,z+1),.03)
@@ -306,7 +369,7 @@ def build(lo,hi):
             for o in(0,.45):tube('metal','#2a2c34',(b-.8+o,y+.7,z),(b-.8+o,y+.7,z-2.8),.035)
             for j in range(8):tube('metal','#2a2c34',(b-.8,y+.7,z-.3*j-.2),(b-.35,y+.7,z-.3*j-.2),.025)
         elif k=='tank':
-            y=7.8;z=zs(S,y-.1);m=(a+b)/2;r=(b-a)/2;cyl('wood','#8a6a50',m,y+r-.1,z-2.4,z-.12,r-.12,r-.18,16);cyl('metal','#5a5e64',m,y+r-.1,z-.12,z,r,r,16);[tube('timber','#4a3c32',(m+o*r*.7,y+.4+q,z-2.4),(m+o*r*.8,y+.3+q,z-3.6),.09) for o in(-1,1) for q in(0,1.8)]
+            y=7.8 if not NY else 5;z=zs(S,y-.1);m=(a+b)/2;r=(b-a)/2;cyl('wood','#8a6a50',m,y+r-.1,z-2.4,z-.12,r-.12,r-.18,16);cyl('metal','#5a5e64',m,y+r-.1,z-.12,z,r,r,16);[tube('timber','#4a3c32',(m+o*r*.7,y+.4+q,z-2.4),(m+o*r*.8,y+.3+q,z-3.6),.09) for o in(-1,1) for q in(0,1.8)]
             for q in(.5,1.2,1.9):cyl('metal','#3a3a40',m,y+r-.1,z-q,z-q+.07,r-.1,r-.1,16)
         elif k=='dock':
             z=zs(S,-1.3);n=int((b-a)/.4);[box('timber',['#a08a70','#8f7a62','#b09a7e'][j%3],a+j*.4+.02,a+j*.4+.38,-1.3,2.2,z-.12,z) for j in range(n)];box('timber','#5a4a3e',a,b,-1.35,-1.2,z-.5,z-.1);[cyl('plain','#22262c',a+.5+j*1.2,-.9,z-.9,z-.15,.42) for j in range(int((b-a)/1.2))];[cyl('timber','#4a3c32',X,2.4,z-6,z+1.9,.2) for X in(a+.3,b-.3)]
@@ -327,9 +390,18 @@ def build(lo,hi):
                 elif u<.8:box('plain','#2a4a8a',X-.3,X+.3,4.3,4.8,z,z+1.2)
                 q+=62+r.random()*50
 if __name__=='__main__':
-    import time;build(C0*CW,(C1+1)*CW);flush();lights();os.makedirs(OUT,exist_ok=True);T=time.time()
+    import time
+    if NY:exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'newyork.py')).read())
+    build(C0*CW,(C1+1)*CW);flush();lights();os.makedirs(OUT,exist_ok=True);T=time.time()
     for i in range(C0,C1+1):
-        xs=[f for f in FL[max(0,i*64-2):(i+1)*64+2] if f<VOID] or [1200];lo,hi=min(xs)-330,min(max(xs)+130,1660)
+        xs=[f for f in FL[max(0,i*64-2):(i+1)*64+2] if f<VOID] or ([] if NY else [1200]);lo,hi=(min(xs)-330,min(max(xs)+130,HMAX)) if xs else (1e9,-1e9)
+        for p in D['props']:
+            if p['k']=='bld' and p['x']+p['l']>i*CW and p['x']<(i+1)*CW:lo=min(lo,p['y']-(420 if NY else 330));hi=max(hi,min(HMAX,p['y']+(640 if NY else 520)))
+            if p['k']=='cliff' and p['x']<(i+1)*CW and p['x']+560>i*CW:hi=max(hi,min(HMAX,p['y']+130))
+            if p['k']=='crane':
+                if p['x']+760>i*CW and p['x']-220<(i+1)*CW:lo=min(lo,p['top']-120);hi=max(hi,p['y']+(560 if p['x']+20>i*CW and p['x']-20<(i+1)*CW else 60))
+            elif 'top' in p and p['x']+p.get('l',300)>i*CW and p['x']-(0 if 'l' in p else 300)<(i+1)*CW:lo=min(lo,p['top'])
         for s in D['surf']:
-            if s['x1']>i*CW and s['x0']<(i+1)*CW and not s['mv']:lo=min(lo,s['y']-120)
+            if s['x1']>i*CW and s['x0']<(i+1)*CW and not s['mv']:lo=min(lo,s['y']-120);hi=max(hi,s['y']+90)
+        if hi<lo:print('CHUNK',i,'nothing there',flush=True);continue
         lo,hi=int(lo),int(hi);camera((i+.5)*CW,(lo+hi)/2,CW,hi-lo);sc.render.filepath=f'{OUT}/r{i:02d}.png';bpy.ops.render.render(write_still=True);json.dump([lo,hi],open(f'{OUT}/r{i:02d}.json','w'));print('CHUNK',i,lo,hi,round(time.time()-T,1),flush=True)

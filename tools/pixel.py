@@ -13,13 +13,23 @@ def crunch(im,w,h,cut=True,sharp=90,dith=.75,colors=160):
     return o
 def pal(im,n=160):
     return im.quantize(n,method=Image.Quantize.FASTOCTREE,dither=0)
-def street(src,out,fl):
+def street(src,out,D):
+    fl=D['fl'];ny=D.get('id')=='ny';W=len(fl)*8;base=[None]*W   # base: how far down a front is still in the light
+    for p in D['props']:
+        x0,l=int(p['x']),int(p.get('l',0))
+        if p['k']=='bld':n=[f for f in(fl[max(0,x0//8-4)],fl[min(len(fl)-1,(x0+l)//8+4)]) if f<9e4];b=max(n+[p['y']+(200 if not ny else 0)]) if not ny else p['y']+150
+        elif p['k']=='under':b=p['y']
+        elif p['k']=='cliff':
+            for x in range(x0,min(W,x0+560)):base[x]=max(base[x] or 0,fl[x//8]+(p['y']-fl[x//8])*max(0,1-((x-x0)/560)**2))
+            continue
+        else:continue
+        for x in range(x0,min(W,x0+l)):base[x]=max(base[x] or 0,b)
     os.makedirs(out,exist_ok=True);R=[]
     for f in sorted(x for x in os.listdir(src) if x.startswith('r') and x.endswith('.json')):
-        i=int(f[1:3]);lo,hi=json.load(open(f'{src}/{f}'));im=grade(Image.open(f'{src}/r{i:02d}.png').convert('RGBA'));im=crunch(im,512,hi-lo);a=np.asarray(im).astype(float).copy()
-        ys=np.arange(lo,hi)[:,None];g=np.array([fl[min(len(fl)-1,(i*512+x)//8)] for x in range(512)]);g=np.where(g>9e4,1210,g)[None,:]
-        k=np.clip((ys-g-44)/95,0,1)**.8;d=np.array([0x15,0x16,0x1f]);t=np.tile(B,((hi-lo)//4+1,129))[:hi-lo,:512];k=np.clip(np.round((k+t*.12)*12)/12,0,1);
+        i=int(f[1:-5]);lo,hi=json.load(open(f'{src}/{f}'));im=grade(Image.open(f'{src}/r{i:02d}.png').convert('RGBA'));im=crunch(im,512,hi-lo);a=np.asarray(im).astype(float).copy()
+        ys=np.arange(lo,hi)[:,None];g=np.array([(base[min(W-1,i*512+x)] or fl[min(len(fl)-1,(i*512+x)//8)]) for x in range(512)]);g=np.where(g>9e4,D.get('h',1700)-490,g)[None,:]
+        k=np.clip((ys-g-44)/(430 if ny else 95),0,1)**(1 if ny else .8);d=np.array([0x3a,0x34,0x58] if ny else [0x15,0x16,0x1f]);t=np.tile(B,((hi-lo)//4+1,129))[:hi-lo,:512];k=np.clip(np.round((k+t*.12)*12)/12,0,1);
         if g.min()<9e4:a[...,:3]=a[...,:3]*(1-k[...,None])+d*k[...,None]
         pal(Image.fromarray(a.astype('uint8'),'RGBA'),200).save(f'{out}/c{i:02d}.png',optimize=True);R.append([i,lo,hi])
     json.dump(R,open(f'{out}/chunks.json','w'));print(R[:3],sum(os.path.getsize(f'{out}/{x}') for x in os.listdir(out))//1024,'KB')
-if __name__=='__main__':street(sys.argv[1],sys.argv[2],json.load(open(sys.argv[3]))['fl'])
+if __name__=='__main__':street(sys.argv[1],sys.argv[2],json.load(open(sys.argv[3])))

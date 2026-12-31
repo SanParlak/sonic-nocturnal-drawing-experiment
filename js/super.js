@@ -1,6 +1,6 @@
 'use strict';
 // ---------- RECORDS: what a dreamer keeps between nights ----------
-const Rec={d:{em:[],lv:{}},load(){try{const o=JSON.parse(localStorage.getItem('nocturnal.rec')||'null');if(o&&Array.isArray(o.em))this.d={em:o.em.filter(n=>EMR.includes(n)),lv:o.lv||{},rv:o.rv||{},cs:o.cs||{}}}catch(e){}},save(){try{localStorage.setItem('nocturnal.rec',JSON.stringify(this.d))}catch(e){}},
+const Rec={d:{em:[],lv:{},em2:[]},load(){try{const o=JSON.parse(localStorage.getItem('nocturnal.rec')||'null');if(o&&Array.isArray(o.em))this.d={em:o.em.filter(n=>EMR.includes(n)),lv:o.lv||{},rv:o.rv||{},cs:o.cs||{},em2:(Array.isArray(o.em2)?o.em2:[]).filter(n=>typeof n==='string')}}catch(e){}},save(){try{localStorage.setItem('nocturnal.rec',JSON.stringify(this.d))}catch(e){}},
  lv(id){const l=this.d.lv[id]=this.d.lv[id]||{};l.st=l.st||[];l.sc=l.sc||[];l.hi=l.hi||0;return l},add(id,k,v){const l=this.lv(id);if(!l[k].includes(v)){l[k].push(v);this.save();return true}return false}};
 // ---------- SEVEN ROADS, SEVEN EMERALDS ----------
 const EMR=['dream','moon','well','chase','wave','drain','bolt'],EMOF={lull:0,moon:1,ink:2,blot:3,tide:4,deep:5,storm:6},EMC=[['#1fd06a','#0c8a4a','#b8ffd0'],['#3f7cff','#1c3fc0','#c0dcff'],['#b45cff','#6a22c0','#ecd0ff'],['#ff4a5e','#b01038','#ffc8cc'],['#ffd23c','#d08a10','#fff6c0'],['#3fe8f0','#0f98b0','#d8ffff'],['#e8eef8','#94a4c4','#ffffff']];
@@ -22,7 +22,7 @@ function tickEmerald(){const e=R.em;if(!e||e.got||e.had)return;e.t++;if(e.lost){
 function loseEmerald(){const e=R.em;if(!e||e.lost||e.got||e.had)return;nearEm(-.12);say('IT FLINCHED','KEEP CHASING')}
 function gem(g,i,x,y,s,on){const c=EMC[i];g.beginPath();gemPath.forEach(q=>g.lineTo(x+q[0]*s,y+q[1]*s));g.closePath();if(on){g.fillStyle=c[0];g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();g.fillStyle=c[2];g.beginPath();g.moveTo(x-13*s,y-5*s);g.lineTo(x-7*s,y-12*s);g.lineTo(x-4*s,y-5*s);g.fill()}else{g.strokeStyle='rgba(200,214,255,.5)';g.lineWidth=1.6;g.stroke()}}
 // ---------- SUPER ----------
-const canSuper=()=>!G.super&&Rec.d.em.length>=7&&G.rings>=50&&['play','road'].includes(G.mode)&&!G.busy&&!(G.boss&&['dead','flee','end'].includes(G.boss.st));
+const canSuper=()=>!G.super&&(G.W&&G.W.real?Rec.d.em2:Rec.d.em).length>=7&&G.rings>=50&&['play','road'].includes(G.mode)&&!G.busy&&!(G.boss&&['dead','flee','end'].includes(G.boss.st));
 function superTable(){if(!G.hero)return;const T=G.hero.table;if(G.super){if(!T.base)T.base={ground_top_speed:T.ground_top_speed,ground_acceleration:T.ground_acceleration,air_top_speed:T.air_top_speed,air_acceleration:T.air_acceleration,jump_velocity:T.jump_velocity};Object.assign(T,{ground_top_speed:11.5,ground_acceleration:.16,air_top_speed:11,air_acceleration:.22,jump_velocity:T.base.jump_velocity*1.15,cap:16.5})}else if(T.base){Object.assign(T,T.base);T.base=null;T.cap=12}}
 function goSuper(force){if(force!==1&&!canSuper())return;goldHero();G.super=1;G.superT=0;superTable();G.flash=1.1;G.shake=14;G.freeze=16;G.ink=100;Snd.sfx('super');G.prevSong=Snd.name;Snd.play('super');say('SUPER SONIC','');const h=heroC();for(let i=0;i<40;i++)spark(h[0],h[1],1,['#ffd23c','#fff','#fff6c0'],7,{g:0});G.wave={x:h[0],y:h[1]+18,r:6}}
 function endSuper(quiet){if(!G.super)return;G.super=0;superTable();if(G.prevSong&&Snd.name==='super')Snd.play(G.prevSong);if(!quiet){Snd.sfx('release');say('BACK TO BLUE','')}}

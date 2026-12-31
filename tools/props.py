@@ -51,7 +51,16 @@ def tower_front(): # a Golden Gate tower as you run at it: 20 px a metre is far 
         for z0,z1,q in((0,9,.62),(9,19,.54),(19,28,.46),(28,37,.38)):box('car',IO,e*2.7-q,e*2.7+q,-.7,.7,z0,z1);box('car','#b83a26',e*2.7-q*.45,e*2.7+q*.45,-.78,-.7,z0,z1)
     for z,h in((8.6,.1),(16.6,1.5),(24.4,1.4),(31,1.3),(36.2,1.1)):
         box('car',IO,-2.7,2.7,-.5,.5,z,z+h);[box('car','#b83a26',-2.2+i*.55,-2+i*.55,-.56,-.5,z+.1,z+h-.1) for i in range(9)]
-JOBS={'cable':(176,84,88,72,cable),'boat':(172,110,86,84,boat),'beam':(128,100,64,86,beam),'drone0':(52,36,26,18,lambda:drone(0)),'drone1':(52,36,26,18,lambda:drone(1)),'bot0':(48,50,24,46,lambda:bot(0)),'bot1':(48,50,24,46,lambda:bot(1)),'cop0':(44,62,20,58,lambda:cop(0)),'cop1':(44,62,20,58,lambda:cop(1)),'cop2':(44,62,20,58,lambda:cop(2)),'seal0':(76,46,38,40,lambda:seal(0)),'seal1':(76,46,38,40,lambda:seal(1)),'lamp0':(40,76,20,70,lambda:lamp(0)),'lamp1':(40,76,20,70,lambda:lamp(1)),'scope':(48,56,24,50,scope),'tower':(160,760,80,745,tower_front)}
+def tower_side(): # the same tower from the deck, side on, 20 px a metre and stepping in as it goes up
+    IO='#d2452c'
+    for z0,z1,q in((-8,15,2.5),(15,28,2.1),(28,40,1.75),(40,50,1.4)):
+        box('car',IO,-q,q,-1.6,1.6,z0,z1);[box('car','#b83a26',-q*.62+i*q*.62-.16,-q*.62+i*q*.62+.16,-1.72,-1.6,z0+.3,z1-.3) for i in range(3)];box('car','#e8603c',-q-.15,q+.15,-1.8,1.7,z1-.35,z1)
+        [blob('car','#a83220',-q+.22+e*(2*q-.44),-1.62,z0+.5+j*.9,.06,1,R if 'R' in globals() else random,4) for e in(0,1) for j in range(int((z1-z0)/.9))]
+    for e in(-1,1):
+        for i in range(14):x0=e*(1.2+i*.62);x1=e*(1.2+(i+1)*.62);tube('car','#c03c26',(x0,-.4,50.2-i*.42+i*i*.006),(x1,-.4,50.2-(i+1)*.42+(i+1)**2*.006),.2,7)
+        for i in range(1,5):x=e*(1.2+i*1.9);tube('car','#a83220',(x,-.4,50.4-(x*e-1.2)*.64),(x,-.4,0),.045,4)
+    blob('hot','#ff4030',0,0,50.8,.3,1,random,7)
+JOBS={'tower3':(380,1100,190,1040,tower_side),'cable':(176,84,88,72,cable),'boat':(172,110,86,84,boat),'beam':(128,100,64,86,beam),'drone0':(52,36,26,18,lambda:drone(0)),'drone1':(52,36,26,18,lambda:drone(1)),'bot0':(48,50,24,46,lambda:bot(0)),'bot1':(48,50,24,46,lambda:bot(1)),'cop0':(44,62,20,58,lambda:cop(0)),'cop1':(44,62,20,58,lambda:cop(1)),'cop2':(44,62,20,58,lambda:cop(2)),'seal0':(76,46,38,40,lambda:seal(0)),'seal1':(76,46,38,40,lambda:seal(1)),'lamp0':(40,76,20,70,lambda:lamp(0)),'lamp1':(40,76,20,70,lambda:lamp(1)),'scope':(48,56,24,50,scope),'tower':(160,760,80,745,tower_front)}
 for n,(w,h,ox,oy,f) in JOBS.items():
     if ONLY and n not in ONLY:continue
     for o in list(bpy.data.objects):bpy.data.objects.remove(o)

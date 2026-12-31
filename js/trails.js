@@ -1,0 +1,67 @@
+'use strict';
+// ---------- RING TRAILS: a line of rings is a sentence somebody left in the air. Trace it and he runs it at the speed of light ----------
+MOVES.trail='LIGHT SPEED DASH';
+// Every shape goes from [0,0] to [1,0] on a sheet one unit wide and one unit tall, up is negative.
+const tsin=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
+const TRAIL={
+ swoop:[[0,0],[.2,.06],[.42,-.06],[.52,-.4],[.56,-.8],[.7,-1],[.88,-.9],[1,-.72]],
+ loop:[[0,0],[.26,-.03],[.5,-.24],[.65,-.6],[.6,-.95],[.47,-1],[.38,-.78],[.42,-.4],[.56,-.12],[.78,0],[1,0]],
+ loops:[[0,0],[.16,-.05],[.32,-.36],[.39,-.76],[.33,-1],[.24,-.9],[.21,-.5],[.3,-.12],[.5,-.02],[.66,-.2],[.79,-.6],[.77,-.95],[.68,-1],[.61,-.72],[.65,-.3],[.78,-.05],[1,0]],
+ wave:tsin(16,t=>[t,-sin(t*TAU*1.5)*.5*sin(t*PI)**.5]),
+ cork:tsin(34,t=>{const a=t*TAU*2.5,k=min(1,t*5)*min(1,(1-t)*5);return[t*.62+.19*(1-cos(a))*k+t*.38,-sin(a)*.12*k]}),
+ heart:[[0,0],[.18,-.02],[.4,.06],[.24,-.34],[.17,-.72],[.28,-.98],[.42,-.9],[.5,-.64],[.58,-.9],[.72,-.98],[.83,-.72],[.74,-.34],[.52,.1],[.64,.16],[.84,.06],[1,0]],
+ star:[[0,0],[.18,.02],[.32,-.42],[.46,-1],[.6,-.45],[.74,.04],[.5,-.3],[.2,-.62],[.46,-.63],[.82,-.62],[.56,-.32],[.38,-.04],[.62,.12],[.86,.05],[1,0]],
+ zig:[[0,0],[.5,-.02],[.86,-.02],[.94,-.1],[.8,-.2],[.4,-.26],[.12,-.32],[.08,-.42],[.24,-.48],[.6,-.52],[.88,-.6],[.92,-.7],[.8,-.8],[.5,-.86],[.44,-.96],[.62,-1.02],[1,-1]],
+ ribbon:[[0,0],[.2,-.26],[.42,-.12],[.52,.26],[.44,.46],[.31,.3],[.38,-.04],[.62,-.32],[.86,-.24],[1,0]],
+ up:tsin(40,t=>{const a=t*TAU*2,k=min(1,t*6)*min(1,(1-t)*3);return[t*t*1+.36*sin(a)*k,-t]}),
+ helix:tsin(46,t=>{const a=t*TAU*3;return[.5+cos(a+PI)*.5*(1-t*.45)+t*.0-.0,-t*.94-sin(a)*.1]})};
+Object.assign(Build.prototype,{
+ // trail(shape, from, to, height): the shape is hung between the two points
+ trail(sh,dx,dy,ex,ey,h,o={}){const X=this.x+dx,Y=this.y+dy,w=ex-dx,ry=ey-dy,S=TRAIL[sh],n=S.length-1,raw=spline(S.map((p,i)=>[X+p[0]*w,Y+p[1]*h+ry*(o.lin?i/n:smooth(i/n))])),p=resample(raw,6),W=this.W;p.push(raw[raw.length-1]);
+  const t={sh,p,len:p.length*6,rings:[],lit:0,cool:0,...o},m=max(6,round(t.len/36));for(let i=0;i<m;i++){const q=p[min(p.length-1,round((i+.5)/m*(p.length-1)))],r={x:q[0],y:q[1],tr:t,k:i/m};t.rings.push(r);W.rings.push(r)}
+  const b=[1e9,1e9,-1e9,-1e9];for(const q of p){b[0]=min(b[0],q[0]);b[1]=min(b[1],q[1]);b[2]=max(b[2],q[0]);b[3]=max(b[3],q[1])}t.box=b;W.trails=W.trails||[];const l=W.trails[W.trails.length-1];if(l&&l.chain)t.prev=l;W.trails.push(t);return this},
+ // a hole nobody can jump: falling in puts you back on the edge
+ hole(l,d,o={}){(this.W.holes=this.W.holes||[]).push({x0:this.x,x1:this.x+l,y:this.y+(o.at||300),...o});return d?this.pit(l,d):this.gap(l)},
+ gem(dx,dy,i){this.W.gem={x:this.x+dx,y:this.y+dy,i};return this}});
+const trTol=()=>max(32,20/(Pad.s||1));
+// the trail he could dash along from here
+function trailNow(){const W=G.W;if(!W||!W.trails||G.mode!=='play'||G.busy)return null;if(Pad.pen&&Pad.pen.moved&&G.tr)return G.tr;if(G.sk.run)return null;const h=heroC();let b=null,bd=290;for(const t of W.trails){if(t.prev&&G.sk.hang<=0&&!t.solo)continue;for(let i=0;i<t.p.length*.12;i+=4){const d=hypot(t.p[i][0]-h[0],(t.p[i][1]-h[1])*1.2);if(d<bd){bd=d;b=t}}}return b}
+function readTrail(raw){const t=G.tr;if(!t||raw.length<4)return null;const p=resample(raw,8);if(p.length<4)return null;const T2=trTol()**2,n=t.p.length;let c=0,pre=0,miss=0,live=true,m=0;for(let i=0;i<n;i+=2){m++;let ok=false;for(const q of p){const dx=q[0]-t.p[i][0],dy=q[1]-t.p[i][1];if(dx*dx+dy*dy<T2){ok=true;break}}if(ok){c++;miss=0;if(live)pre=i}else if(++miss>7)live=false}
+ const cov=c/m,back=hypot(p[0][0]-t.p[0][0],p[0][1]-t.p[0][1])>hypot(p[p.length-1][0]-t.p[0][0],p[p.length-1][1]-t.p[0][1])+60&&!t.closed;return{t,cov,pre:pre/n,full:cov>.72,part:!back&&pre/n>.2&&cov>.2}}
+const lightRings=()=>{const t=G.tr,q=Pad.pen;if(!t||!q||!q.moved)return;const T=trTol(),n=q.w.length;for(let j=max(q.tl||0,0);j<n;j++){const a=q.w[j];for(const r of t.rings)if(!r.on&&hypot(r.x-a[0],r.y-a[1])<T){r.on=1;t.lit++;Snd.sfx('star',min(16,t.lit>>1));spark(r.x,r.y,4,['#fff','#ffe27a'],1.6,{g:0})}}q.tl=n};
+const dimRings=()=>{for(const t of G.W.trails||[])if(t.lit){t.lit=0;for(const r of t.rings)r.on=0}};
+{const S=Sketch.prototype,read0=S.read,cast0=S.cast,end0=S.end,go0=S.go,step0=S._custom_state,tap0=S.tap,flick0=S.flick;
+ S.read=function(raw){const q=readTrail(raw);if(q&&(q.full||q.part)){const s=strokeStats(raw);s.kind='trail';s.mode='trail';s.hits=[];s.tq=q;return s}return read0.call(this,raw)};
+ S.cast=function(raw){const q=readTrail(raw);if(!q||!q.full&&!q.part){dimRings();const r=cast0.call(this,raw);return r}
+  const t=q.t,s=strokeStats(raw),h=heroC(),a=this.a;G.words.push({kind:'rings',p:s.p.map(z=>[z[0]-s.x0,z[1]-s.y0]),w:s.w,h:s.h});for(const r of t.rings)r.got=0;dimRings();
+  const end=q.full?t.p.length:max(4,ceil(q.pre*t.p.length)),pts=t.p.slice(0,end);this.go('trail',[h,...pts],{max:20});const r=this.run;if(!r)return;r.v=13;r.tr=t;r.free=1;r.full=q.full;t.cool=0;t.used=(t.used||0)+1;t.tries=q.full?0:(t.tries||0)+1;G.ink=min(100,G.ink+40);Snd.sfx('boost');G.shake=6;G.flash=.16;G.freeze=4;
+  this.note('trail',q.full?MOVES.trail:'KEEP TRACING');G.used.delete('trail');G.used.add('rings')};
+ S.go=function(...x){this.hang=0;return go0.apply(this,x)};
+ S.flick=function(s){if(this.hang>0)this.hang=0;return flick0.call(this,s)};
+ S.tap=function(p){if(this.hang>0||this.run&&this.run.kind==='trail')return;return tap0.call(this,p)};
+ S.end=function(cut){const r=this.run,a=this.a;if(!r||r.kind!=='trail')return end0.call(this,cut);this.run=null;const t=r.tr,n=r.p.length,A=r.p[max(0,n-6)],B=r.p[n-1],l=hypot(B[0]-A[0],B[1]-A[1])||1,vx=(B[0]-A[0])/l,vy=(B[1]-A[1])/l;t.cool=200;this.flut=false;this.hop=0;G.ink=100;
+  if(r.full){G.score+=500;G.wave={x:a.x,y:a.y,r:6};spark(a.x,a.y-18,30,['#fff','#ffe27a','#8ff6ff'],5,{g:.02});G.shake=7;Snd.sfx('boom');if(t.chain){this.hang=t.chain===1?480:t.chain;a.speed=vx*1.5;a.vy=0;a.ground=false;a.rolling=false;a.dir=1;Snd.sfx('magic');return}}
+  a.cap=max(a.cap,10);a.launch(vx*(r.full?9:6.5),clamp(vy*8,-7.5,4),false);if(!r.full)a.vy=min(a.vy,-3.4)};
+ S._custom_state=function(a){if(this.hang>0&&!this.run){if(!Pad.pen||!Pad.pen.moved)this.hang--;a.speed*=.93;a.x+=a.speed;a.vy=0;a.y+=sin(G.wt*.07)*.35;a.ground=false;a.rolling=false;a.hurt=max(a.hurt,2);if(G.wt%5===0)spark(a.x+(Math.random()-.5)*26,a.y-4,1,['#8ff6ff','#fff'],.8,{g:.03});return false}
+  if(this.run&&this.run.kind==='trail'&&G.wt%2===0)spark(a.x,a.y-18,2,['#ffe27a','#fff','#8ff6ff'],2.4,{g:0});return step0.call(this,a)}}
+function updateTrails(W,a){
+ for(const t of W.trails||[])if(t.cool>0&&--t.cool===0)for(const r of t.rings)if(r.got){r.got=0;r.ghost=1;r.mag=0}
+ const run=G.sk.run;if(G.tr&&Pad.pen&&Pad.pen.moved)a.hurt=max(a.hurt,2); // nothing may touch him while he is tracing
+ for(const q of W.holes||[])if(!run&&a.x>q.x0+2&&a.x<q.x1-2&&(a.y>q.y||a.lane&&a.lane.water)){if(q.sea)splash(a.x,q.y,18);Snd.sfx('slow');G.sk.hang=0;G.sk.drop=false;const n=min(3,G.rings);G.rings-=n;const x=G.safe[2]?G.safe[0]:G.safe[0]-46;a.place(x,(G.safe[2]?G.safe[1]:min(W.floorAt(x),G.safe[1]))-4);a.hurt=70;a.lock=14;G.ink=100;G.stuck=(G.stuck||0)+1;spark(a.x,a.y-18,20,INKC,3);say('AGAIN','');return}
+ if(a.ground&&a.lane&&a.lane.rest)G.safe=[(a.lane.x0+a.lane.x1)/2,a.lane.at((a.lane.x0+a.lane.x1)/2),1];
+ // the thing he came for
+ const e=W.gem;if(e&&!e.got){const h=heroC();if(hypot(h[0]-e.x,h[1]-e.y)<54){e.got=1;G.sk.run=null;G.sk.hang=600;a.place(e.x-10,e.y+22);a.ground=false;const id=G.chap;if(!Rec.d.em2.includes(id)){Rec.d.em2.push(id);Rec.save()}Snd.sfx('emerald');G.flash=1;G.shake=10;G.pose='win';for(let i=0;i<60;i++)spark(e.x,e.y,1,[EMC[e.i][0],EMC[e.i][2],'#fff'],6,{g:0,l:50});say('CHAOS EMERALD',Rec.d.em2.length+' OF 7');G.busy=true;setTimeout(()=>{if(G.W===W)finishAct('part2')},2100)}}}
+// where the paper should look so that the whole trail fits on it
+function trailView(){const t=G.tr;if(!t||G.super&&0)return null;const h=heroC(),b=t.box,x0=min(b[0],h[0])-40,x1=max(b[2],h[0])+40,y0=b[1]-40,y1=max(b[3],h[1])+44,low=Pad.stickTop||Gp.on?26:150,uh=Pad.h-low-14,s=clamp(min(Pad.w/(x1-x0),uh/(y1-y0)),.26,Pad.s0),my=14+uh/2;return{s,x:(x0+x1)/2,y:(y0+y1)/2-(my-Pad.h*Pad.cy)/s,k:min(Scr.near*.86,Scr.w/(x1-x0),Scr.h/(y1-y0+30)),tx:(x0+x1)/2,ty:(y0+y1)/2}}
+// ---------- what it looks like ----------
+function drawTrails(g,cx,cy,w,h){const W=G.W,T=G.T;for(const t of W.trails||[]){const b=t.box;if(b[0]>cx+w+20||b[2]<cx-20||b[1]>cy+h+20||b[3]<cy-20)continue;const on=t===G.tr,run=G.sk.run&&G.sk.run.tr===t;if(run)continue;const n=t.p.length,hd=(T*2.6)%(n+60);
+  for(let i=2;i<n;i+=2){const p=t.p[i],d=hd-i,q=d>0&&d<26?1-d/26:0;g.fillStyle=q>0?`rgba(255,255,255,${.35+q*.65})`:on?'rgba(255,226,122,.55)':'rgba(255,240,200,.28)';const s=q>.5?2:1;g.fillRect(round(p[0]-cx),round(p[1]-cy),s,s)}
+  g.globalCompositeOperation='lighter';for(const r of t.rings){if(r.got||r.x<cx-20||r.x>cx+w+20)continue;const d=hd/n-r.k,q=d>0&&d<.12?1-d/.12:0;if(r.on||q>.2)g.drawImage(r.on?A.glow.cyan:A.glow.gold,round(r.x-cx-30),round(r.y-cy-30),60,60)}g.globalCompositeOperation='source-over'}
+ const e=W.gem;if(e&&!e.got){const x=round(e.x-cx),y=round(e.y-cy+sin(T*.05)*4);if(x>-140&&x<w+140){g.globalCompositeOperation='lighter';g.globalAlpha=.8+sin(T*.09)*.2;g.drawImage(A.glow.big,x-110,y-110,220,220);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=EMC[e.i][2];for(let i=0;i<8;i++){const a=i*TAU/8+T*.012,r0=30+sin(T*.1+i)*4;for(let k=0;k<9;k+=2)g.fillRect(round(x+cos(a)*(r0+k*3)),round(y+sin(a)*(r0+k*3)),k<5?2:1,k<5?2:1)}g.drawImage(A.em[e.i],x-26,y-24,51,48)}}}
+function padTrails(g){const W=G.W,T=G.T;for(const t of W.trails||[]){const b=t.box,c=Pad.cam;if(b[0]>c.x+Pad.w/Pad.s||b[2]<c.x-Pad.w/Pad.s)continue;const on=t===G.tr;g.lineCap=g.lineJoin='round';g.strokeStyle=on?'rgba(255,212,92,.5)':'rgba(255,212,92,.22)';g.lineWidth=on?trTol()*Pad.s*1.1:5;g.globalAlpha=on?.28:.6;g.beginPath();t.p.forEach((p,i)=>{if(i%2)return;const q=w2p(...p);i?g.lineTo(...q):g.moveTo(...q)});g.stroke();g.globalAlpha=1;
+  for(const r of t.rings){if(r.got)continue;const q=w2p(r.x,r.y);g.strokeStyle=r.on?'#fff':'#ffd45c';g.lineWidth=r.on?3.4:2.4;g.beginPath();g.arc(q[0],q[1],r.on?8:on?6.5:4,0,TAU);g.stroke()}
+  if(on&&!(Pad.pen&&Pad.pen.moved)){const q=w2p(...t.p[0]),k=(T%70)/70;g.strokeStyle='#fff';g.globalAlpha=1-k;g.lineWidth=2.5;g.beginPath();g.arc(q[0],q[1],8+k*20,0,TAU);g.stroke();g.globalAlpha=1;
+   const u=(T%150)/110;if(u<1.1){const n=min(t.p.length-1,floor(u*t.p.length)),m=max(0,n-60);g.strokeStyle='#fff';g.lineWidth=4;g.globalAlpha=.85;g.beginPath();for(let i=m;i<=n;i+=2)g.lineTo(...w2p(...t.p[i]));g.stroke();const l=w2p(...t.p[n]);g.fillStyle='#fff';g.beginPath();g.arc(l[0],l[1],7,0,TAU);g.fill();g.globalAlpha=1}}}
+ const e=W.gem;if(e&&!e.got){const q=w2p(e.x,e.y);gem(g,e.i,q[0],q[1],1.3+sin(T*.08)*.08,1)}}
+// a line that follows the rings is already paid for
+function trailInk(x,y){const t=G.tr;if(!t||G.mode!=='play')return false;const q=p2w(x,y),T=trTol()*1.35,h=heroC();if(hypot(q[0]-h[0],q[1]-h[1])<150)return true;for(let i=0;i<t.p.length;i+=3)if(hypot(t.p[i][0]-q[0],t.p[i][1]-q[1])<T)return true;return false}

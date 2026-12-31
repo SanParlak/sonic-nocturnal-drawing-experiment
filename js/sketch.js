@@ -10,7 +10,7 @@ class Sketch extends MoonCastAbility{
  _setup(a){this.a=a;this.run=null}
  // what would this stroke mean, right now?
  read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;s.near=hypot(raw[0][0]-h[0],raw[0][1]-h[1])<95;
-  s.hits=[];if(!['circle','spiral','infinity','zigzag'].includes(s.kind)){for(let i=0;i<s.p.length;i++)for(const r of W.rings)if(!r.got&&!r.hid&&!s.hits.includes(r)&&hypot(r.x-s.p[i][0],r.y-s.p[i][1])<24)s.hits.push(r)}
+  s.hits=[];if(!['circle','spiral','infinity','zigzag'].includes(s.kind)){for(let i=0;i<s.p.length;i++)for(const r of W.rings)if(!r.got&&!r.hid&&!r.tr&&!s.hits.includes(r)&&hypot(r.x-s.p[i][0],r.y-s.p[i][1])<24)s.hits.push(r)}
   if(s.hits.length>=7&&s.hits.length*46>s.L*.55)s.kind='rings';
   s.mode='move';const Q=Pad.pen||G.lastPen,quick=Q&&performance.now()-Q.t<300;s.flick=s.kind==='rings'?null:readFlick(s,quick);
   for(const f of W.surfaces)if(f.phantom&&f.off){let n=0;for(let i=0;i<=12;i++){const x=lerp(f.x0+16,f.x1-16,i/12);if(distTo(s.p,x,f.at(x))<40)n++}if(n>=8){s.mode='real';s.phantom=f;return s}}
@@ -42,14 +42,16 @@ class Sketch extends MoonCastAbility{
   a.ground=false;a.lane=null;a.loop=null;a.winding=0;a.hurt=0;a.lock=0;Snd.sfx('go',G.chain%6);const h=heroC();spark(h[0],h[1],12,INKC,3.5)}
  rail(s){const W=G.W,d=sign(s.dx)||1,q=[];let m=-1e9;for(const p of s.p){const k=p[0]*d;if(k>m+2){m=k;q.push(p)}}if(d<0)q.reverse();const x0=round(q[0][0]/8)*8,n=max(3,round((q[q.length-1][0]-x0)/8)),ys=[];let j=0;
   for(let i=0;i<=n;i++){const x=x0+i*8;while(j<q.length-2&&q[j+1][0]<x)j++;const A=q[j],B=q[j+1]||A,t=clamp((x-A[0])/((B[0]-A[0])||1),0,1);ys.push(lerp(A[1],B[1],t))}
-  for(let k=0;k<3;k++)for(let i=1;i<n;i++)ys[i]=(ys[i-1]+ys[i]*2+ys[i+1])/4;
-  const old=W.surfaces.filter(f=>f.rail);if(old.length>2)old[0].life=min(old[0].life,20);W.surfaces.push(new Surface(x0,ys,{rail:1,way:d,life:660,age:0}))}
+  let X0=x0;const reach=(x,y,d)=>{if(W.floorAt(x)-y<40)return 0;for(let i=1;i<14;i++){const f=W.floorAt(x+d*i*8);if(abs(f-y)<46)return i+1;if(f<y-46)return 0}return 0}; // a line that starts just past the edge still counts as starting on it
+  {const l=reach(x0,ys[0],-1),r=reach(x0+n*8,ys[n],1),y0=ys[0],y1=ys[n],f0=W.floorAt(x0-l*8),f1=W.floorAt(x0+(n+r)*8);for(let i=1;i<=l;i++)ys.unshift(lerp(y0,f0-2,i/l));X0-=l*8;for(let i=1;i<=r;i++)ys.push(lerp(y1,f1-2,i/r))}
+  const N=ys.length-1;for(let k=0;k<3;k++)for(let i=1;i<N;i++)ys[i]=(ys[i-1]+ys[i]*2+ys[i+1])/4;
+  const old=W.surfaces.filter(f=>f.rail);if(old.length>2)old[0].life=min(old[0].life,20);W.surfaces.push(new Surface(X0,ys,{rail:1,way:d,life:660,age:0}))}
  lasso(s){let n=0;for(const e of G.W.ents)if(!e.dead&&FOES[e.k]&&inside(s.p,e.x,e.y)){e.pull=[(s.x0+s.x1)/2,(s.y0+s.y1)/2,14+n*4];n++}
-  for(const r of G.W.rings)if(!r.got&&inside(s.p,r.x,r.y))r.mag=1;for(const e of G.W.ents)if(e.k==='jar'&&!e.dead&&inside(s.p,e.x,e.y))e.mag=1;if(n>2)pop((s.x0+s.x1)/2,(s.y0+s.y1)/2-30,n+' IN ONE LINE','#8ff6ff')}
+  for(const r of G.W.rings)if(!r.got&&!r.tr&&inside(s.p,r.x,r.y))r.mag=1;for(const e of G.W.ents)if(e.k==='jar'&&!e.dead&&inside(s.p,e.x,e.y))e.mag=1;if(n>2)pop((s.x0+s.x1)/2,(s.y0+s.y1)/2-30,n+' IN ONE LINE','#8ff6ff')}
  tap(){if(G.W.fly)return flyTap();const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
   if(a.ground||a.grace||a.winding||a.speed===0&&G.stick[1]>.5&&a.ground){G.tapQ=1;return}
   const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
-  if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});this.run.target=best;return}
+  if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});if(this.run)this.run.target=best;return}
   if(!this.flut||G.W.swim){this.flut=true;a.vy=G.W.swim?-3.1:-4.4;a.rolling=false;Snd.sfx('hop');spark(a.x,a.y,8,INKC,1.6,{vy:1})}}
  end(cut){const a=this.a,r=this.run;if(!r)return;this.run=null;const n=r.p.length,i=min(n-1,max(1,floor(r.d/3))),A=r.p[max(0,i-5)],B=r.p[i],l=hypot(B[0]-A[0],B[1]-A[1])||1,v=min(r.v*.86,G.super?16:12);let vx=(B[0]-A[0])/l*v,vy=(B[1]-A[1])/l*v;
   if(r.exit&&!cut){[vx,vy]=r.exit}if(r.kind==='infinity'&&!cut){if(canSuper())goSuper();G.over=330;Snd.sfx('boost');G.flash=.5;G.shake=8;a.cap=15}a.cap=max(a.cap,min(15,abs(vx)+.5));
@@ -67,8 +69,8 @@ class Sketch extends MoonCastAbility{
   const W=G.W;r.t++;r.v=toward(r.v,r.max,G.super?1.3:.45);const last=(r.p.length-1)*3,steps=ceil(r.v/3);a.rolling=true;
   for(let k=0;k<steps;k++){r.d=min(last,r.d+r.v/steps);const u=r.d/3,i=min(r.p.length-2,floor(u)),A=r.p[i],B=r.p[i+1],f=u-i;let x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f)+18;
    if(r.target&&!r.target.dead&&r.t>2){} r.ang=atan2(B[1]-A[1],B[0]-A[0]);if(abs(B[0]-A[0])>.4)a.dir=sign(B[0]-A[0]);
-   const fl=W.floorAt(x);if(y>fl){if(y-fl>74){r.v*=.6;this.end(true);spark(a.x,a.y-18,14,['#ff7ab0','#fff'],3);return false}y=fl}
-   const s=W.solidAt(x,y-18,11);if(s){if(s.kind==='crack'&&(r.v>8.5||G.super)){smash(s)}else{r.v*=.4;this.end(true);a.speed*=-.5;Snd.sfx('hit');return false}}
+   const fl=W.floorAt(x);if(!r.free&&y>fl){if(y-fl>74){r.v*=.6;this.end(true);spark(a.x,a.y-18,14,['#ff7ab0','#fff'],3);return false}y=fl}
+   const s=r.free?null:W.solidAt(x,y-18,11);if(s){if(s.kind==='crack'&&(r.v>8.5||G.super)){smash(s)}else{r.v*=.4;this.end(true);a.speed*=-.5;Snd.sfx('hit');return false}}
    x=clamp(x,14,W.w-14);a.x=x;a.y=max(W.top??-160,y);
    for(const t of W.surfaces)if(t.trap&&!t.off&&r.kind==='stomp'&&t.has(x)&&abs(t.at(x)-y)<9)breakTrap(t);
    if(r.kind==='zigzag'&&floor(u)>r.seen){r.seen=floor(u);const m=min(r.p.length-1,i+6),q=r.p[m],w=r.p[max(0,i-6)];const ca=atan2(q[1]-A[1],q[0]-A[0])-atan2(A[1]-w[1],A[0]-w[0]);if(abs(atan2(sin(ca),cos(ca)))>1.1&&r.t-(r.bt||-9)>4){r.bt=r.t;G.shake=max(G.shake,5);spark(x,y-18,14,['#fff','#ffe27a','#ff7ab0'],5);Snd.sfx('star',r.seen);for(const e of W.ents)if(FOES[e.k]&&!e.dead&&hypot(e.x-x,e.y-y+18)<62)killFoe(e)}}
@@ -98,9 +100,9 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
  if(W.surfaces.some(s=>s.rail&&s.off))W.surfaces=W.surfaces.filter(s=>!(s.rail&&s.off));
  for(const s of W.solids){if(s.no)s.no--;if(s.opening){s.opening++;s.h=max(0,s.h-(s.h>400?14:5));if(s.h<=0)s.off=true}else if(s.kind==='crack'&&!s.off&&abs(a.speed)>9.2&&a.ground&&abs(a.x+a.speed*2-s.x-s.w/2)<44&&a.y>s.y)smash(s)}
  const R=run?30:20;
- for(const r of W.rings){if(r.got)continue;if(r.loose!==undefined){r.vy+=.14;r.x+=r.vx;r.y+=r.vy;const f=W.floorAt(r.x);if(r.y>f-7&&r.vy>0){r.y=f-7;r.vy*=-.7}if(--r.loose<0){r.got=1;continue}if(r.loose>200)continue}
+ for(const r of W.rings){if(r.got||r.tr&&!(run&&run.tr===r.tr))continue;if(r.loose!==undefined){r.vy+=.14;r.x+=r.vx;r.y+=r.vy;const f=W.floorAt(r.x);if(r.y>f-7&&r.vy>0){r.y=f-7;r.vy*=-.7}if(--r.loose<0){r.got=1;continue}if(r.loose>200)continue}
   const dx=h[0]-r.x,dy=h[1]-r.y;if(abs(dx)>420||abs(dy)>420){if(!r.mag)continue}const d=hypot(dx,dy);if(r.mag||(G.shield&&d<80&&!r.loose)){r.mag=(r.mag||0)+.6;const v=min(d,3+r.mag);r.x+=dx/(d||1)*v;r.y+=dy/(d||1)*v}
-  if(d<R){r.got=1;G.rings++;G.ringN=(G.ringN||0)+1;G.ink=min(100,G.ink+3);Snd.sfx('ring',G.ringN);spark(r.x,r.y,5,['#ffe27a','#fff'],1.6);G.score+=10}}
+  if(d<R){r.got=1;if(!r.ghost)G.rings++;G.ringN=(G.ringN||0)+1;G.ink=min(100,G.ink+3);Snd.sfx('ring',G.ringN);spark(r.x,r.y,5,['#ffe27a','#fff'],1.6);G.score+=10}}
  for(const e of W.ents){if(e.dead)continue;e.ox=e.x;e.oy=e.y;if(abs(e.x-a.x)>760)continue;e.t++;const dx=h[0]-e.x,dy=h[1]-e.y,d=hypot(dx,dy);
   if(e.pull){const p=e.pull;e.x+=(p[0]-e.x)*.22;e.y+=(p[1]-e.y)*.22;if(--p[2]<=0)killFoe(e);continue}
   switch(e.k){
@@ -116,7 +118,7 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
   case'jar':if(e.mag){e.x+=dx*.16;e.y+=dy*.16}if(d<30){e.dead=true;G.ink=100;G.score+=200;Snd.sfx('magic');pop(e.x,e.y-14,'INK','#8ff6ff');spark(e.x,e.y,18,INKC,3)}break;
   case'door':if(a.x>e.x-20&&abs(a.y-e.y)<60&&!e.used&&!run){e.used=1;finishAct(e.go)}break}
   if(FOES[e.k]&&!e.dead){const y=e.k==='owl'?e.y-20:e.y;if(hypot(h[0]-e.x,h[1]-y)<(run?36:26)){const top=e.k==='snail'&&!run&&!G.over&&!G.super&&a.vy>0;if(atk&&!top){killFoe(e);if(run&&run.kind==='homing'){G.sk.run=null;a.launch(a.dir*(e.k==='ray'?1.2:3.4),(W.swim?-4:-6.2-min(1.4,(G.sky||0)*.12)),true);G.sk.flut=false}else if(G.sk.drop)G.sk.impact(a);else if(!run&&!a.ground)a.vy=-max(4.5,abs(a.vy)*.8)}else hurt(e.x)}}}
- updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);
+ updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);if(W.trails)updateTrails(W,a);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
  for(const t of W.trig)if(!t.used&&a.x>t.x&&!run&&!(a.lane&&a.lane.head)){t.used=1;if(t.k==='road'){const far=a.x>t.to+240,land=()=>{if(!far){a.place(t.to,W.floorAt(t.to));a.ground=true}a.dir=1;a.speed=9};startRoad(t.cfg,()=>{land();if(far)a.vy=-3;G.mode='play';snapCam();moveCam(0)},{from2D:1,land})}}

@@ -64,6 +64,7 @@ def scribble(x,y,z,s):
         q=p
     blob('hot','#ff4050',x,y-.015,z+.43*s,.016*s,1,R,6)
 def gems(x,y,z,s):
+    if WHAT=='room':return # in the room they are drawn live: they are about to leave
     for i,c in enumerate(['#1fd06a','#3f7cff','#b45cff','#ff4a5e','#ffd23c','#3fe8f0','#e8eef8']):q=x+(i-3)*.062*s;cyl('glass2',c,q,y,z,z+.03*s,.006*s,.026*s,6);cyl('glass2',c,q,y,z+.03*s,z+.044*s,.026*s,.015*s,6)
 mat('glow',.6,emit=1.5);mat('glass2',.05,emit=.5,spec=1)
 def area(loc,to,e,size,col):
