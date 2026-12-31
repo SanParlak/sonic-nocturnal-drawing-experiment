@@ -85,7 +85,7 @@ function updateCity(W,a){const sx=G.stick[0];if(a.lane&&a.lane.skin==='car'&&abs
   s.x1=s.x0+L;for(let i=0;i<s.ys.length;i++){const x=s.x0+i*8,m=s.x0+L/2;s.ys[i]=W.floorAt(m)+(W.floorAt(m+48)-W.floorAt(m-48))/96*(x-m)-44}s.dy=0;if(c.st===1)for(const e of W.ents)if(!e.dead&&e.k==='snail'&&e.x>s.x0+60&&e.x<s.x1+14&&abs(e.y-s.ys[10])<90)killFoe(e);if(on){a.x+=s.x0-ox;a.y=s.at(a.x)}}}
 // ---------- THE BRIDGE ----------
 // the side of the road is the actual picture of the street he is leaving
-function citySide(X,Y){const c=CHUNKS.find(c=>X+420>=c[0]*512&&X+420<c[0]*512+512),v=c&&City.chunk(c);if(!v)return null;const d=v.getContext('2d').getImageData(0,0,v.width,v.height),q=new Uint32Array(d.data.buffer);return texOf(512,352,(x,y)=>{const yy=round(Y+y-v.lo),i=yy*512+clamp((X+x-v.x)&511,0,511);return yy<v.height&&q[i]?q[i]:u32('#15161f')})}
+function citySide(X,Y){const c=CHUNKS.find(c=>X+420>=c[0]*512&&X+420<c[0]*512+512),v=c&&City.chunk(c);if(!v)return null;let d;try{d=v.getContext('2d').getImageData(0,0,v.width,v.height)}catch(e){return null}const q=new Uint32Array(d.data.buffer);return texOf(512,352,(x,y)=>{const yy=round(Y+y-v.lo),i=yy*512+clamp((X+x-v.x)&511,0,511);return yy<v.height&&q[i]?q[i]:u32('#15161f')})}
 ROADS.gate={len:12500,theme:'sf',song:'sf',c0:['#4a4a52','#3a3a42'],c1:['#e8e4d8','#d2452c'],edge:'#e8e4d8',side:'#2a2a34',fog:'#a89aa6',wallE:'#ff8a2a',title:'GOLDEN GATE',gate:1,no:['gaps','leap','strike','bounce','bridge']};SIGN.gate='foes';
 const TOWERS=[3600,9000];
 function bridgeH(z){const[a,b]=TOWERS,H=1150,t=z<a?clamp((a-z)/2400,0,1):z>b?clamp((z-b)/2400,0,1):null;return t===null?70+(H-70)*(abs((z-a)/(b-a)*2-1))**2:70+(H-70)*(1-t)**1.5}
