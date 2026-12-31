@@ -22,6 +22,7 @@ function gpPoll(dt){let list=[];try{list=navigator.getGamepads?[...navigator.get
  if(G.fading)return;
  const click=i=>{const e=$(i);if(!e.hidden)e.click()};
  if(G.mode==='select'){if(step1)pickLevel(SEL.i+(nx||ny));if(gpBtn(0))playLevel();if(gpBtn(1))click('back');return}
+ if(G.mode==='cine'){if(gpBtn(0)||gpBtn(9))cineSkip();return}
  if(G.mode==='album'||G.mode==='reveal'||G.mode==='gallery'){if(gpBtn(0)){if(!$('end').hidden)click('end');else if(G.mode==='gallery'&&G.gal.t>50)galleryNext()}if(gpBtn(3))click('more');return}
  if(G.mode==='title'&&!Gp.pen){if(gpBtn(9)||gpBtn(8)||gpBtn(3)){click('lvls');return}if(gpBtn(1)){click('cont');return}}
  gpTouch(p);

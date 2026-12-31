@@ -15,7 +15,7 @@ function bakeLuna(){A.sky.luna=skyCanvas(SKY.luna);A.sky.luna2=skyCanvas(SKY.lun
 // how he moves when there is no ground
 function flyStep(a){const s=G.stick,B=G.boss,on=G.super&&!(B&&['intro','lull','asleep'].includes(B.st)),v=on?9.5:4,k=on?.16:.08;a.speed+=(s[0]*v-a.speed)*k;a.vy+=(s[1]*v+sin(G.wt*.06)*.5-a.vy)*k;a.ground=false;a.rolling=false;a.angle=0;if(B&&B.pull)B.pull(a);
  a.x=clamp(a.x+a.speed,LUN.x0,LUN.x1);a.y=clamp(a.y+a.vy,LUN.y0,LUN.y1);a.dir=s[0]<-.5?-1:s[0]>.2?1:a.dir||1}
-function flyTap(){const a=G.hero,h=heroC(),B=G.boss;if(!B||!G.super||['intro','lull','asleep'].includes(B.st))return;const s=G.stick,l=hypot(...s);let d=l>.2?[s[0]/l,s[1]/l]:[a.dir,0],L=210;if(l<=.2){const t=B.near(h);if(t){const q=hypot(t[0]-h[0],t[1]-h[1])||1;d=[(t[0]-h[0])/q,(t[1]-h[1])/q];L=q+50}}B.fly(Array.from({length:12},(_,i)=>[h[0]+d[0]*L*i/11,h[1]+d[1]*L*i/11]))}
+function flyTap(){const a=G.hero,h=heroC(),B=G.boss;if(!B||!G.super||['intro','lull','asleep'].includes(B.st))return;const s=G.stick,l=hypot(...s);let d=l>.2?[s[0]/l,s[1]/l]:[a.dir,0],L=210;if(l<=.2){const t=B.near(h);if(t){const q=hypot(t[0]-h[0],t[1]-h[1])||1;d=[(t[0]-h[0])/q,(t[1]-h[1])/q];L=q+50}}B.fly(Array.from({length:12},(_,i)=>[h[0]+d[0]*L*i/11,h[1]+d[1]*L*i/11]),1)}
 class Luna{
  constructor(){this.name='THE MOON';this.k='boss';this.max=9;this.hp=9;this.seen={};this.reset(1)}
  reset(first){Object.assign(this,{x:430,y:430,ox:430,oy:430,t:0,st:'intro',flash:0,inv:0,rocks:[],crat:[],gems:[],got:0,waves:[],beam:null,wind:0,bands:0,rot:0,lid:0,sc:.42,vib:0,turn:0,rib:[],n:0,ang:null,fail:0});if(!first){this.st='atk';this.sc=1;this.place();G.shield=0;goldHero();G.rings=max(G.rings,60);goSuper(1);Snd.play('luna');G.prevSong='luna'}}
@@ -28,7 +28,7 @@ class Luna{
  place(){[this.x,this.y]=this.spot();this.ox=this.x;this.oy=this.y}
  go(st){this.st=st;this.t=0}
  // every line is a flight
- fly(p){const h=heroC();G.sk.go('free',[h,...p],{max:17});Snd.sfx('boost')}
+ fly(p,tap){this.tp=tap;const h=heroC();G.sk.go('free',[h,...p],{max:17});Snd.sfx('boost')}
  claim(s){if(this.st==='intro'||this.st==='asleep')return true;
   if(this.st==='lull'){let d=0;for(let i=1;i<s.p.length;i++)if(abs(s.p[i][0]-this.x)<LR+60)d+=max(0,s.p[i][1]-s.p[i-1][1]);if(d>24){this.lidT=min(1,(this.lidT||0)+d/330);Snd.sfx('star',floor(this.lidT*4));if(this.lidT<1)say(this.lidT>.6?'ALMOST':'GENTLY','')}else pop(this.x,this.y-LR-10,'DOWNWARDS','#fff6d8',20);return true}
   this.fly(s.p);return true}
@@ -59,10 +59,10 @@ class Luna{
     if(A1===1)this.crat=Array.from({length:3+s},(_,i)=>({a:i/(3+s)*TAU+.4}));if(A1===2){this.need=2+min(1,s);this.ang=null}
     if(A1===3){const n=[3,5,7][s];this.gems=Array.from({length:n},(_,i)=>{const q=i/n*TAU+s;let x=430+cos(q)*340,y=420+sin(q)*245;return{x,y,hx:x,hy:y,i:(i*(s===2?1:2)+s)%7}})}}break}
   case'open':if(t%270===200){A1===2?this.pulse():this.throwRocks(3)}if(A1!==2&&t%420===330)this.aim();
-   if(A1===1){let k=0;for(const c of this.crat)if(!c.off){const q=this.cp(c);if(run&&swept(...q,46)){c.off=1;G.freeze=3;G.shake=9;Snd.sfx('boom');Snd.sfx('star',this.crat.filter(c=>c.off).length);spark(...q,24,['#ffe27a','#fff','#ff7a3c'],7,{g:0});G.score+=400}else k++}if(!k)this.dmg(['CRACKED','SPLIT','WIDE OPEN'][9-this.hp])}
-   if(A1===2){if(run){const q=atan2(h[1]-this.y,h[0]-this.x),d=hypot(h[0]-this.x,h[1]-this.y);if(this.ang!==null&&d>60){let e=q-this.ang;while(e>PI)e-=TAU;while(e<-PI)e+=TAU;this.wind+=e}this.ang=q;const b=min(this.need,floor(abs(this.wind)/(TAU*.86)));if(b>this.bands){this.bands=b;Snd.sfx('emerald');G.shake=8;if(b<this.need)say(b+' OF '+this.need,'AROUND AGAIN')}if(b>=this.need)this.dmg(['BOUND','TIGHTER','IT CANNOT PULL'][6-this.hp])}else this.ang=null}
+   if(A1===1){let k=0;for(const c of this.crat)if(!c.off){const q=this.cp(c);if(run&&!this.tp&&swept(...q,46)){c.off=1;G.freeze=3;G.shake=9;Snd.sfx('boom');Snd.sfx('star',this.crat.filter(c=>c.off).length);spark(...q,24,['#ffe27a','#fff','#ff7a3c'],7,{g:0});G.score+=400}else k++}if(!k)this.dmg(['CRACKED','SPLIT','WIDE OPEN'][9-this.hp])}
+   if(A1===2){if(run&&!this.tp){const q=atan2(h[1]-this.y,h[0]-this.x),d=hypot(h[0]-this.x,h[1]-this.y);if(this.ang!==null&&d>60){let e=q-this.ang;while(e>PI)e-=TAU;while(e<-PI)e+=TAU;this.wind+=e}this.ang=q;const b=min(this.need,floor(abs(this.wind)/(TAU*.86)));if(b>this.bands){this.bands=b;Snd.sfx('emerald');G.shake=8;if(b<this.need)say(b+' OF '+this.need,'AROUND AGAIN')}if(b>=this.need)this.dmg(['BOUND','TIGHTER','IT CANNOT PULL'][6-this.hp])}else this.ang=null}
    if(A1===3){for(const g of this.gems)if(!g.got){g.x=g.hx+cos(G.wt*.03+g.i)*14;g.y=g.hy+sin(G.wt*.04+g.i)*14;if(run?swept(g.x,g.y,48):hypot(h[0]-g.x,h[1]-g.y)<36){g.got=1;this.got++;Snd.sfx('star',this.got);spark(g.x,g.y,18,[EMC[g.i][0],'#fff'],5,{g:0});if(this.got===this.gems.length){Snd.sfx('power');say('FULL LIGHT','THROUGH ITS EYE');G.flash=.3}}}
-    else if(this.got>=this.gems.length){}if(this.got>=this.gems.length&&this.gems.length&&run&&swept(this.x,this.y,62))this.dmg(['PIERCED','AGAIN','DAYBREAK'][3-this.hp])}break;
+    else if(this.got>=this.gems.length){}if(this.got>=this.gems.length&&this.gems.length&&run&&!this.tp&&swept(this.x,this.y,62))this.dmg(['PIERCED','AGAIN','DAYBREAK'][3-this.hp])}break;
   case'reel':this.vib=max(0,1-t/50);if(t===30&&this.turn){this.turn=0;Snd.sfx('thunder');G.flash=.8;say(this.act===2?'THE TIDE TURNS':'ECLIPSE','')}if(this.end&&t===70){this.end=0;G.flash=1.4;this.go('lull');Snd.play('title');say('IT IS ONLY TIRED','');this.lidT=0;break}if(t>95&&!this.end)this.go('atk');break;
   case'lull':this.x+=(430-this.x)*.03;this.y+=(400-this.y)*.03;this.sc=1;G.rings=max(G.rings,20);{const T1=this.lidT||0;this.lid+=(T1-this.lid)*.05;if(T1>=1&&this.lid>.985){this.lid=1;this.go('asleep');endSuper(true);Snd.sfx('lamp');say('GOOD NIGHT','')}}break;
   case'asleep':this.sc=1-.12*smooth(t/260);this.y+=.12;if(t%26===0&&t<230)spark(this.x+90,this.y-120,1,['#fff'],.6,{g:-.03,s:4,l:80});if(t===270&&G.chap==='luna'){Rec.lv('luna').won=1;Rec.save();keepFrame();openGallery('THE MOON IS ASLEEP',null,true);$('end').textContent='Wake up';$('more').textContent='Bonus drawing';$('more').hidden=false;document.body.classList.add('two')}break}

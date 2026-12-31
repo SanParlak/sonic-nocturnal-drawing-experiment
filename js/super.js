@@ -1,6 +1,6 @@
 'use strict';
 // ---------- RECORDS: what a dreamer keeps between nights ----------
-const Rec={d:{em:[],lv:{}},load(){try{const o=JSON.parse(localStorage.getItem('nocturnal.rec')||'null');if(o&&Array.isArray(o.em))this.d={em:o.em.filter(n=>EMR.includes(n)),lv:o.lv||{}}}catch(e){}},save(){try{localStorage.setItem('nocturnal.rec',JSON.stringify(this.d))}catch(e){}},
+const Rec={d:{em:[],lv:{}},load(){try{const o=JSON.parse(localStorage.getItem('nocturnal.rec')||'null');if(o&&Array.isArray(o.em))this.d={em:o.em.filter(n=>EMR.includes(n)),lv:o.lv||{},rv:o.rv||{},cs:o.cs||{}}}catch(e){}},save(){try{localStorage.setItem('nocturnal.rec',JSON.stringify(this.d))}catch(e){}},
  lv(id){const l=this.d.lv[id]=this.d.lv[id]||{};l.st=l.st||[];l.sc=l.sc||[];l.hi=l.hi||0;return l},add(id,k,v){const l=this.lv(id);if(!l[k].includes(v)){l[k].push(v);this.save();return true}return false}};
 // ---------- SEVEN ROADS, SEVEN EMERALDS ----------
 const EMR=['dream','moon','well','chase','wave','drain','bolt'],EMOF={lull:0,moon:1,ink:2,blot:3,tide:4,deep:5,storm:6},EMC=[['#1fd06a','#0c8a4a','#b8ffd0'],['#3f7cff','#1c3fc0','#c0dcff'],['#b45cff','#6a22c0','#ecd0ff'],['#ff4a5e','#b01038','#ffc8cc'],['#ffd23c','#d08a10','#fff6c0'],['#3fe8f0','#0f98b0','#d8ffff'],['#e8eef8','#94a4c4','#ffffff']];
@@ -12,10 +12,10 @@ function goldHero(){if(A.HS)return A.HS;const o={...HC};Object.assign(HC,{b:'#ff
 const HH=()=>G.super?A.HS:A.H;
 // Emerald on the road: every good thing you do brings it closer. A bump only makes it flinch.
 function roadEmerald(name){const i=EMR.indexOf(name);R.em=i<0?null:{i,had:Rec.d.em.includes(name),u:0,h:34,z:R.z+640,t:0,c:0,said:0};if(R.em&&!R.em.had)setTimeout(()=>{if(R.on&&R.em&&!R.em.lost)say('CHASE THE EMERALD','')},1500)}
-function nearEm(n){const e=R.em;if(e&&!e.had&&!e.got&&!e.lost)e.c=clamp(e.c+n,0,1)}
+function nearEm(n){const e=R.em;if(n>0&&!R.path&&R.t-(R.act||0)>90)n*=.12;if(e&&!e.had&&!e.got&&!e.lost)e.c=clamp(e.c+n,0,1)}
 function tickEmerald(){const e=R.em;if(!e||e.got||e.had)return;e.t++;if(e.lost){e.h+=e.lost*.4;e.u+=e.d*3;e.lost++;return}
  const left=R.c.len-R.z;if(R.phi<.1){if(abs(e.u-R.u)<46)nearEm(.0016*min(1,9200/R.c.len));if(R.path)nearEm(.0014);if(left<900&&e.c>=.6)nearEm(.03)}
- e.k=lerp(e.k||0,e.c,.08);e.z=R.z+lerp(640,34,e.k);e.u=lerp(sin(e.t*.026)*96,R.u,smooth((e.k-.75)*4));e.h=36+sin(e.t*.09)*6;
+ e.k=lerp(e.k||0,e.c,.08);e.z=R.z+lerp(640,34,e.k);e.u=lerp(sin(e.t*.026)*96,R.u,smooth((e.k-.75)*4));e.h=36+sin(e.t*.09)*6+max(0,roadFloor(e.z,e.u));
  const st=floor(e.c*3);if(st>e.said&&st<3){e.said=st;say(st===1?'CLOSER':'ALMOST','');Snd.sfx('star',st+1)}
  if(e.c>=1&&e.k>.97){e.got=1;Rec.d.em.push(R.name);Rec.save();const n=Rec.d.em.length;Snd.sfx('emerald');G.flash=.9;G.shake=8;R.burst={t:12,u:e.u};G.rings+=10;say('CHAOS EMERALD',n+' OF 7');if(n===7){goldHero();setTimeout(()=>say('NOW HOLD 50 RINGS','SUPER SONIC'),2300)}}
  else if(left<60&&e.c<1){e.lost=1;e.d=1;say(e.c>.3?'SO CLOSE':'IT GOT AWAY','')}}

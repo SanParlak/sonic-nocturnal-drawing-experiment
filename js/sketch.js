@@ -119,6 +119,6 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
  updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
- for(const t of W.trig)if(!t.used&&a.x>t.x&&!run&&!(a.lane&&a.lane.head)){t.used=1;if(t.k==='road')startRoad(t.cfg,()=>{const far=a.x>t.to+240;if(far)a.vy=-3;else{a.place(t.to,W.floorAt(t.to));a.ground=true}a.speed=9;G.mode='play';snapCam()})}
+ for(const t of W.trig)if(!t.used&&a.x>t.x&&!run&&!(a.lane&&a.lane.head)){t.used=1;if(t.k==='road'){const far=a.x>t.to+240,land=()=>{if(!far){a.place(t.to,W.floorAt(t.to));a.ground=true}a.dir=1;a.speed=9};startRoad(t.cfg,()=>{land();if(far)a.vy=-3;G.mode='play';snapCam();moveCam(0)},{from2D:1,land})}}
  if(a.ground&&!a.lane&&!a.loop&&W.floorAt(a.x-20)<VOID/2&&W.floorAt(a.x+20)<VOID/2)G.safe=[a.x,a.y];
  if(a.y>W.h+80){Snd.sfx('slow');G.sk.run=null;const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-300);a.hurt=80;say('THE DREAM LOOPS','');spark(a.x,a.y,20,INKC,3);G.ink=max(G.ink,70);snapCam()}}
