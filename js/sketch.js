@@ -90,7 +90,7 @@ function hurt(fromX){const a=G.hero;if(a.hurt||G.over||G.super||G.sk.run||G.mode
  else if(G.rings>0){Snd.sfx('hurt');const n=min(16,G.rings);G.rings-=min(G.rings,max(10,ceil(G.rings/2)));for(let i=0;i<n;i++){const an=-PI/2+(i-n/2)*.32;G.W.rings.push({x:a.x,y:a.y-20,vx:cos(an)*3.4,vy:sin(an)*5-1,loose:240})}a.hurt=110}
  else{Snd.sfx('hurt');wake();return true}
  a.launch(-(sign((fromX??a.x+a.dir)-a.x)||1)*2.6,-4.2,false);a.lock=26;a.hurting=30;G.chain=0;G.shake=6;return true}
-function wake(){fadeTo(()=>{const W=G.W,l=W.lamps.filter(l=>l.on).pop();G.hero.place(l?l.x:W.start[0],(l?l.y:W.start[1])-60);G.hero.hurt=90;G.sk.run=null;G.ink=100;G.shield=1;if(G.boss)G.boss.reset&&G.boss.reset()},'YOU TURN OVER IN YOUR SLEEP')}
+function wake(){fadeTo(()=>{const W=G.W,l=W.lamps.filter(l=>l.on).pop();G.hero.place(l?l.x:W.start[0],(l?l.y:W.start[1])-60);G.hero.hurt=90;G.sk.run=null;G.ink=100;G.shield=1;if(G.boss)G.boss.reset&&G.boss.reset()},G.W.real?'SHAKE IT OFF':'YOU TURN OVER IN YOUR SLEEP')}
 
 function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rolling||G.over>0||G.super;
  for(const s of W.surfaces){s.age=(s.age||0)+1;if(s.mv){const ph=G.wt*s.mv[2]+(s.ph||s.x0*.01),nx=sin(ph)*s.mv[0],ny=(1-cos(ph))*.5*s.mv[1];if(s.bx===undefined){s.bx=s.x0;s.bw=s.x1-s.x0}const ox=s.x0,oy=s.dy;s.x0=s.bx+nx;s.x1=s.x0+s.bw;s.dy=ny;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
@@ -116,9 +116,9 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
   case'jar':if(e.mag){e.x+=dx*.16;e.y+=dy*.16}if(d<30){e.dead=true;G.ink=100;G.score+=200;Snd.sfx('magic');pop(e.x,e.y-14,'INK','#8ff6ff');spark(e.x,e.y,18,INKC,3)}break;
   case'door':if(a.x>e.x-20&&abs(a.y-e.y)<60&&!e.used&&!run){e.used=1;finishAct(e.go)}break}
   if(FOES[e.k]&&!e.dead){const y=e.k==='owl'?e.y-20:e.y;if(hypot(h[0]-e.x,h[1]-y)<(run?36:26)){const top=e.k==='snail'&&!run&&!G.over&&!G.super&&a.vy>0;if(atk&&!top){killFoe(e);if(run&&run.kind==='homing'){G.sk.run=null;a.launch(a.dir*(e.k==='ray'?1.2:3.4),(W.swim?-4:-6.2-min(1.4,(G.sky||0)*.12)),true);G.sk.flut=false}else if(G.sk.drop)G.sk.impact(a);else if(!run&&!a.ground)a.vy=-max(4.5,abs(a.vy)*.8)}else hurt(e.x)}}}
- updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);
+ updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
  for(const t of W.trig)if(!t.used&&a.x>t.x&&!run&&!(a.lane&&a.lane.head)){t.used=1;if(t.k==='road'){const far=a.x>t.to+240,land=()=>{if(!far){a.place(t.to,W.floorAt(t.to));a.ground=true}a.dir=1;a.speed=9};startRoad(t.cfg,()=>{land();if(far)a.vy=-3;G.mode='play';snapCam();moveCam(0)},{from2D:1,land})}}
  if(a.ground&&!a.lane&&!a.loop&&W.floorAt(a.x-20)<VOID/2&&W.floorAt(a.x+20)<VOID/2)G.safe=[a.x,a.y];
- if(a.y>W.h+80){Snd.sfx('slow');G.sk.run=null;const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-300);a.hurt=80;say('THE DREAM LOOPS','');spark(a.x,a.y,20,INKC,3);G.ink=max(G.ink,70);snapCam()}}
+ if(a.y>W.h+80){Snd.sfx('slow');G.sk.run=null;const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-300);a.hurt=80;say(W.real?'BACK ON YOUR FEET':'THE DREAM LOOPS','');spark(a.x,a.y,20,INKC,3);G.ink=max(G.ink,70);snapCam()}}

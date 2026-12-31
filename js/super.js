@@ -9,7 +9,7 @@ function bakeSuper(){A.em=EMC.map(([a,b,l])=>pixelate(34,32,g=>{g.translate(17,1
  A.ray=[0,1,2,1].map(k=>pixelate(56,40,g=>{g.translate(28,20);const f=[-8,0,8][k];P(g,'#3a56d8',g=>{g.moveTo(-14,0);g.quadraticCurveTo(-4,-9,2,-7);g.lineTo(-4,-6+f*1.5-5);g.quadraticCurveTo(8,-4+f,12,-1);g.lineTo(24,2);g.lineTo(12,4);g.quadraticCurveTo(0,10,-14,0)});P(g,'#8fb0ff',g=>{g.moveTo(-6,2);g.lineTo(2,-1);g.lineTo(-1,4+f*1.3+4);g.quadraticCurveTo(9,5+f*.6,11,2);g.lineTo(6,6)});P(g,'#e8f0ff',g=>g.ellipse(-3,4,8,2.4,.1,0,TAU));for(let i=0;i<3;i++)E(g,'#ffe27a',-1+i*5,-2+i*.6,1.1);E(g,'#fff',-9,-1,2.4);E(g,'#0c0a2c',-9.6,-1,1.2)}));
  A.big=[0,1,2,3,4,5,6,7].map(k=>pixelate(52,52,g=>{g.translate(26,26);const w=max(.2,abs(cos(k/8*PI)));g.scale(w,1);g.lineWidth=7;g.strokeStyle='#ffb020';g.beginPath();g.arc(0,0,18,0,TAU);g.stroke();g.lineWidth=2.6;g.strokeStyle='#fff6c0';g.beginPath();g.arc(-1,-1,18.5,2.6,5.2);g.stroke();g.strokeStyle='#c4611a';g.lineWidth=2;g.beginPath();g.arc(0,0,21,.1,1.9);g.stroke()}))}
 function goldHero(){if(A.HS)return A.HS;const o={...HC};Object.assign(HC,{b:'#ffd02e',d:'#d98a12',l:'#fff8bc',t:'#ffffff',i:'#e8304a',up:4});A.HS=bakeHero();Object.assign(HC,o);HC.up=0;return A.HS}
-const HH=()=>G.super?A.HS:A.H;
+const HH=()=>G.super?A.HS:G.W&&G.W.real&&A.HR||A.H;
 // Emerald on the road: every good thing you do brings it closer. A bump only makes it flinch.
 function roadEmerald(name){const i=EMR.indexOf(name);R.em=i<0?null:{i,had:Rec.d.em.includes(name),u:0,h:34,z:R.z+640,t:0,c:0,said:0};if(R.em&&!R.em.had)setTimeout(()=>{if(R.on&&R.em&&!R.em.lost)say('CHASE THE EMERALD','')},1500)}
 function nearEm(n){const e=R.em;if(n>0&&!R.path&&R.t-(R.act||0)>90)n*=.12;if(e&&!e.had&&!e.got&&!e.lost)e.c=clamp(e.c+n,0,1)}
