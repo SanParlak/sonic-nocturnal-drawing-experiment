@@ -4,7 +4,7 @@ const Gp={on:0,b:[],pen:null,rf:0,tp:null,hid:null,msg:'',rep:0};
 const gpBtn=i=>Gp.b[i]===1,gpHeld=i=>Gp.b[i]>0;
 const gpDead=(x,y)=>{const l=hypot(x,y);if(l<.18)return[0,0];const k=min(1,(l-.18)/.74)/l;return[x*k,y*k]};
 // where a new line begins: on him, or on the start of whatever must be traced
-function gpHome(){if(G.mode==='road')return roadPad(Pad.w,Pad.h).to(R.z,R.u);if(G.mode==='play'){const q=G.boss&&G.boss.sheet?w2p(...G.boss.sheet.g[0]):w2p(...heroC());return[clamp(q[0],8,Pad.w-8),clamp(q[1],8,Pad.h-8)]}return[Pad.w/2,Pad.h*.36]}
+function gpHome(){if(G.mode==='road')return roadPad(Pad.w,Pad.h).to(R.z,R.u);if(G.mode==='play'){const hm=G.boss&&G.boss.home&&G.boss.home(),q=G.boss&&G.boss.sheet?w2p(...G.boss.sheet.g[0]):hm?w2p(...hm):w2p(...heroC());return[clamp(q[0],8,Pad.w-8),clamp(q[1],8,Pad.h-8)]}return[Pad.w/2,Pad.h*.36]}
 const gpCanDraw=()=>['play','road','title','sign'].includes(G.mode)&&!(G.mode==='play'&&G.busy);
 function gpStart(src){if(Pad.pen||!gpCanDraw())return;const q=gpHome();Gp.pen={src,x:q[0],y:q[1],rest:0,lift:0};if(!gpHeld(6))penDown('gp',...q);else Gp.pen.lift=1;Snd.sfx('scratch')}
 function gpEnd(cancel){if(!Gp.pen)return;Gp.pen=null;G.hover=0;if(Pad.pen&&Pad.pen.id==='gp'){if(cancel){Pad.pen=null;R.draw=null;word('')}else{Pad.pen.t=Pad.pen.moved?Pad.pen.t:-1e4;penUp()}}}

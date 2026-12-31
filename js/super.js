@@ -10,13 +10,16 @@ function bakeSuper(){A.em=EMC.map(([a,b,l])=>pixelate(34,32,g=>{g.translate(17,1
  A.big=[0,1,2,3,4,5,6,7].map(k=>pixelate(52,52,g=>{g.translate(26,26);const w=max(.2,abs(cos(k/8*PI)));g.scale(w,1);g.lineWidth=7;g.strokeStyle='#ffb020';g.beginPath();g.arc(0,0,18,0,TAU);g.stroke();g.lineWidth=2.6;g.strokeStyle='#fff6c0';g.beginPath();g.arc(-1,-1,18.5,2.6,5.2);g.stroke();g.strokeStyle='#c4611a';g.lineWidth=2;g.beginPath();g.arc(0,0,21,.1,1.9);g.stroke()}))}
 function goldHero(){if(A.HS)return A.HS;const o={...HC};Object.assign(HC,{b:'#ffd02e',d:'#d98a12',l:'#fff8bc',t:'#ffffff',i:'#e8304a',up:4});A.HS=bakeHero();Object.assign(HC,o);HC.up=0;return A.HS}
 const HH=()=>G.super?A.HS:A.H;
-// Emerald on the road: it runs ahead of you, and one mistake frightens it off
-function roadEmerald(name){const i=EMR.indexOf(name);R.em=i<0?null:{i,had:Rec.d.em.includes(name),u:0,h:34,z:R.z+640,t:0};if(R.em&&!R.em.had)setTimeout(()=>{if(R.on&&R.em&&!R.em.lost)say('FOLLOW THE EMERALD','')},1500)}
+// Emerald on the road: every good thing you do brings it closer. A bump only makes it flinch.
+function roadEmerald(name){const i=EMR.indexOf(name);R.em=i<0?null:{i,had:Rec.d.em.includes(name),u:0,h:34,z:R.z+640,t:0,c:0,said:0};if(R.em&&!R.em.had)setTimeout(()=>{if(R.on&&R.em&&!R.em.lost)say('CHASE THE EMERALD','')},1500)}
+function nearEm(n){const e=R.em;if(e&&!e.had&&!e.got&&!e.lost)e.c=clamp(e.c+n,0,1)}
 function tickEmerald(){const e=R.em;if(!e||e.got||e.had)return;e.t++;if(e.lost){e.h+=e.lost*.4;e.u+=e.d*3;e.lost++;return}
- const end=R.c.len-260,far=R.z+640;if(far<end){e.z=far;e.u=sin(e.t*.028)*92;e.end=e.u}else{e.z=end}e.h=36+sin(e.t*.09)*6;
- if(e.z===end&&abs(R.z-end)<R.v+14&&abs(e.u-R.u)<52){e.got=1;Rec.d.em.push(R.name);Rec.save();const n=Rec.d.em.length;Snd.sfx('emerald');G.flash=.9;G.shake=8;R.burst={t:12,u:e.u};G.rings+=10;say('CHAOS EMERALD',n+' OF 7');if(n===7){goldHero();setTimeout(()=>say('NOW HOLD 50 RINGS','SUPER SONIC'),2300)}}
- else if(R.z>end+30){e.lost=1;e.d=1;say('SO CLOSE','')}}
-function loseEmerald(){const e=R.em;if(!e||e.lost||e.got||e.had)return;e.lost=1;e.d=sign(e.u)||1;Snd.sfx('shatter');say('IT GOT SCARED AWAY','')}
+ const left=R.c.len-R.z;if(R.phi<.1){if(abs(e.u-R.u)<46)nearEm(.0016*min(1,9200/R.c.len));if(R.path)nearEm(.0014);if(left<900&&e.c>=.6)nearEm(.03)}
+ e.k=lerp(e.k||0,e.c,.08);e.z=R.z+lerp(640,34,e.k);e.u=lerp(sin(e.t*.026)*96,R.u,smooth((e.k-.75)*4));e.h=36+sin(e.t*.09)*6;
+ const st=floor(e.c*3);if(st>e.said&&st<3){e.said=st;say(st===1?'CLOSER':'ALMOST','');Snd.sfx('star',st+1)}
+ if(e.c>=1&&e.k>.97){e.got=1;Rec.d.em.push(R.name);Rec.save();const n=Rec.d.em.length;Snd.sfx('emerald');G.flash=.9;G.shake=8;R.burst={t:12,u:e.u};G.rings+=10;say('CHAOS EMERALD',n+' OF 7');if(n===7){goldHero();setTimeout(()=>say('NOW HOLD 50 RINGS','SUPER SONIC'),2300)}}
+ else if(left<60&&e.c<1){e.lost=1;e.d=1;say(e.c>.3?'SO CLOSE':'IT GOT AWAY','')}}
+function loseEmerald(){const e=R.em;if(!e||e.lost||e.got||e.had)return;nearEm(-.12);say('IT FLINCHED','KEEP CHASING')}
 function gem(g,i,x,y,s,on){const c=EMC[i];g.beginPath();gemPath.forEach(q=>g.lineTo(x+q[0]*s,y+q[1]*s));g.closePath();if(on){g.fillStyle=c[0];g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();g.fillStyle=c[2];g.beginPath();g.moveTo(x-13*s,y-5*s);g.lineTo(x-7*s,y-12*s);g.lineTo(x-4*s,y-5*s);g.fill()}else{g.strokeStyle='rgba(200,214,255,.5)';g.lineWidth=1.6;g.stroke()}}
 // ---------- SUPER ----------
 const canSuper=()=>!G.super&&Rec.d.em.length>=7&&G.rings>=50&&['play','road'].includes(G.mode)&&!G.busy&&!(G.boss&&['dead','flee','end'].includes(G.boss.st));

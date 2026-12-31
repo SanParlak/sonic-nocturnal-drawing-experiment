@@ -98,8 +98,8 @@ class Unfinished{
   this.sheet={k,r,s,m,to:q=>{const x=(q[0]-m[0])*s,y=(q[1]-m[1])*s;return[C[0]+x*cs-y*sn,C[1]+x*sn+y*cs]},from:q=>{const x=q[0]-C[0],y=q[1]-C[1];return[(x*cs+y*sn)/s+m[0],(-x*sn+y*cs)/s+m[1]]}};
   this.sheet.g=evenly(c.map(this.sheet.to),64);this.st='open';this.t=0;G.ink=100;Snd.sfx('scratch');Snd.sfx('star',this.max-this.hp)}
  claim(s,raw){if(this.st!=='open'||s.kind==='tap')return false;const g=this.sheet.g,u=evenly(raw,90),near=(p,q)=>{let m=1e9;for(const z of q)m=min(m,hypot(z[0]-p[0],z[1]-p[1]));return m};
-  const d1=g.map(q=>near(q,u)),cov=d1.filter(d=>d<34).length/g.length,d2=u.map(q=>near(q,g)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;if(cov<.2)return false;
-  G.words.push({kind:'free',p:s.p.map(q=>[q[0]-s.x0,q[1]-s.y0]),w:s.w,h:s.h});const okay=cov>=(this.miss>1?.5:.7)&&pathLen(raw)<pathLen(g)*2.4;
+  const d1=g.map(q=>near(q,u)),cov=d1.filter(d=>d<46).length/g.length,d2=u.map(q=>near(q,g)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;if(cov<.2)return false;
+  G.words.push({kind:'free',p:s.p.map(q=>[q[0]-s.x0,q[1]-s.y0]),w:s.w,h:s.h});const okay=cov>=(this.miss?.35:.5)&&pathLen(raw)<pathLen(g)*3;
   G.sk.go('free',[heroC(),...s.p],{max:okay?19:12});
   if(!okay){this.miss++;pop(450,340,'MISSED','#2c2c38',20);Snd.sfx('deny');this.sheet=null;this.next();return true}
   const d=(mean(d1)+mean(d2))/2,acc=clamp(1-(d-2.6)/33,.05,1);this.miss=0;this.shot={p:raw.map(q=>q.slice()),acc};this.mine[this.sheet.k]=resample(raw,3).map(this.sheet.from);this.acc[this.sheet.k]=acc;this.rot[this.sheet.k]=this.sheet.r;this.st='cut';this.t=0;return true}
