@@ -95,12 +95,12 @@ function hurt(fromX){const a=G.hero;if(a.hurt||G.over||G.super||G.sk.run||G.mode
 function wake(){fadeTo(()=>{const W=G.W,l=W.lamps.filter(l=>l.on).pop();G.hero.place(l?l.x:W.start[0],(l?l.y:W.start[1])-60);G.hero.hurt=90;G.sk.run=null;G.ink=100;G.shield=1;if(G.boss)G.boss.reset&&G.boss.reset()},G.W.real?'SHAKE IT OFF':'YOU TURN OVER IN YOUR SLEEP')}
 
 function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rolling||G.over>0||G.super;
- for(const s of W.surfaces){s.age=(s.age||0)+1;if(s.mv){const ph=G.wt*s.mv[2]+(s.ph||s.x0*.01),nx=sin(ph)*s.mv[0],ny=(1-cos(ph))*.5*s.mv[1];if(s.bx===undefined){s.bx=s.x0;s.bw=s.x1-s.x0}const ox=s.x0,oy=s.dy;s.x0=s.bx+nx;s.x1=s.x0+s.bw;s.dy=ny;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
+ for(const s of W.surfaces){s.age=(s.age||0)+1;if(s.mv){const ph=G.wt*s.mv[2]+(s.ph||s.x0*.01),nx=sin(ph)*s.mv[0],ny=(1-cos(ph))*.5*s.mv[1]+(s.sink?s.sunk=clamp((s.sunk||0)+(a.lane===s?1:-1.4),0,150):0)*(s.sink?clamp(((s.sunk||0)-50)/60,0,1.2):0);if(s.bx===undefined){s.bx=s.x0;s.bw=s.x1-s.x0}const ox=s.x0,oy=s.dy;s.x0=s.bx+nx;s.x1=s.x0+s.bw;s.dy=ny;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
   if(s.rail&&--s.life<=0){s.off=true;if(a.lane===s)a.leave()}}
  if(W.surfaces.some(s=>s.rail&&s.off))W.surfaces=W.surfaces.filter(s=>!(s.rail&&s.off));
  for(const s of W.solids){if(s.no)s.no--;if(s.opening){s.opening++;s.h=max(0,s.h-(s.h>400?14:5));if(s.h<=0)s.off=true}else if(s.kind==='crack'&&!s.off&&abs(a.speed)>9.2&&a.ground&&abs(a.x+a.speed*2-s.x-s.w/2)<44&&a.y>s.y)smash(s)}
  const R=run?30:20;
- for(const r of W.rings){if(r.got||r.tr&&!(run&&run.tr===r.tr))continue;if(r.loose!==undefined){r.vy+=.14;r.x+=r.vx;r.y+=r.vy;const f=W.floorAt(r.x);if(r.y>f-7&&r.vy>0){r.y=f-7;r.vy*=-.7}if(--r.loose<0){r.got=1;continue}if(r.loose>200)continue}
+ for(const r of W.rings){if(r.got||r.hid||r.tr&&!(run&&run.tr===r.tr))continue;if(r.loose!==undefined){r.vy+=.14;r.x+=r.vx;r.y+=r.vy;const f=W.floorAt(r.x);if(r.y>f-7&&r.vy>0){r.y=f-7;r.vy*=-.7}if(--r.loose<0){r.got=1;continue}if(r.loose>200)continue}
   const dx=h[0]-r.x,dy=h[1]-r.y;if(abs(dx)>420||abs(dy)>420){if(!r.mag)continue}const d=hypot(dx,dy);if(r.mag||(G.shield&&d<80&&!r.loose)){r.mag=(r.mag||0)+.6;const v=min(d,3+r.mag);r.x+=dx/(d||1)*v;r.y+=dy/(d||1)*v}
   if(d<R){r.got=1;if(!r.ghost)G.rings++;G.ringN=(G.ringN||0)+1;G.ink=min(100,G.ink+3);Snd.sfx('ring',G.ringN);spark(r.x,r.y,5,['#ffe27a','#fff'],1.6);G.score+=10}}
  for(const e of W.ents){if(e.dead)continue;e.ox=e.x;e.oy=e.y;if(abs(e.x-a.x)>760)continue;e.t++;const dx=h[0]-e.x,dy=h[1]-e.y,d=hypot(dx,dy);

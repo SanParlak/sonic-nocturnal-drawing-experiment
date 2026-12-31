@@ -1,10 +1,10 @@
-"""Builds San Francisco or New York from the exact path the player runs, lights it and renders it side on.
+"""Builds San Francisco, New York, Rio or Vice Coast from the exact path the player runs, lights it and renders it side on.
    python city.py level.json out_dir first last [scale]     (needs: pip install bpy numpy pillow)"""
 import bpy,json,math,random,sys,os
 from math import sin,cos,pi,radians,atan2,hypot
 D=json.load(open(sys.argv[1]));OUT=sys.argv[2];C0,C1=int(sys.argv[3]),int(sys.argv[4]);SCL=float(sys.argv[5]) if len(sys.argv)>5 else 2
 K=20.;PT=radians(15);c_,s_=cos(PT),sin(PT);FL=D['fl'];VOID=9e4;CW=512
-NY=D.get('id')=='ny';RIO=D.get('id')=='rio';HMAX=D.get('h',1700)-40
+NY=D.get('id')=='ny';RIO=D.get('id') in('rio','vice');VICE=D.get('id')=='vice';HMAX=D.get('h',1700)-40
 UND=[p for p in D['props'] if p['k']=='under']
 for p in UND:                              # the street that runs past far below a gap
     for i in range(int(p['x']//8),int((p['x']+p['l'])//8)):FL[i]=p['y']
@@ -392,7 +392,7 @@ def build(lo,hi):
                 q+=62+r.random()*50
 if __name__=='__main__':
     import time
-    if NY or RIO:exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'newyork.py' if NY else 'rio.py')).read())
+    if NY or RIO:exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'newyork.py' if NY else 'vice.py' if VICE else 'rio.py')).read())
     build(C0*CW,(C1+1)*CW);flush();[setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials if RIO or NY and C0>19];(lights(True) if any(p['k']=='statue' and p['x']+p['l']+500>C0*CW and p['x']-1500<(C1+1)*CW for p in D['props']) else lights());os.makedirs(OUT,exist_ok=True);T=time.time()
     for i in range(C0,C1+1):
         xs=[f for f in FL[max(0,i*64-2):(i+1)*64+2] if f<VOID] or ([] if NY or RIO else [1200]);lo,hi=(min(xs)-330,min(max(xs)+130,HMAX)) if xs else (1e9,-1e9)
@@ -409,8 +409,10 @@ if __name__=='__main__':
                 if p['x']-120<(i+1)*CW and p['x']+p['l']+120>i*CW:lo=min(lo,p['top'])
             elif p['k']=='fort':
                 if p['x']<(i+1)*CW and p['x']+p['l']>i*CW:hi=max(hi,p['y']+130)
+            elif p['k']=='hoop':
+                if p['x']-60<(i+1)*CW and p['x']+300>i*CW:lo=min(lo,min(q[1] for q in p['p'])-70)
             elif 'top' in p and p['x']+p.get('l',300)>i*CW and p['x']-(0 if 'l' in p else 300)<(i+1)*CW:lo=min(lo,p['top'])
         for s in D['surf']:
-            if s['x1']+(190 if s['k']=='blimp' else 0)>i*CW and s['x0']-(190 if s['k']=='blimp' else 0)<(i+1)*CW and not s['mv'] and s['k']!='stone':lo=min(lo,s['y']-120);hi=max(hi,s['y']+{'blimp':290,'gondola':150,'canopy':760}.get(s['k'],90))
+            if s['x1']+(190 if s['k']=='blimp' else 0)>i*CW and s['x0']-(190 if s['k']=='blimp' else 0)<(i+1)*CW and not s['mv'] and s['k']!='stone':lo=min(lo,s['y']-120);hi=max(hi,s['y']+{'blimp':290,'gondola':150,'canopy':760,'mast':320 if VICE else 90}.get(s['k'],90))
         if hi<lo:print('CHUNK',i,'nothing there',flush=True);continue
         lo,hi=int(lo),int(hi);camera((i+.5)*CW,(lo+hi)/2,CW,hi-lo);sc.render.filepath=f'{OUT}/r{i:02d}.png';bpy.ops.render.render(write_still=True);json.dump([lo,hi],open(f'{OUT}/r{i:02d}.json','w'));print('CHUNK',i,lo,hi,round(time.time()-T,1),flush=True)

@@ -5,11 +5,11 @@ A dual-screen 16-bit action platformer for phones, computers and controllers. Th
 **Play:** serve this folder (`python3 -m http.server`) and open it in a browser. There is nothing to install or build.
 
 - **Part One** is the dream. All of its art is drawn by code in `js/`.
-- **Part Two** is awake, in real places. The seven emeralds have scattered, one to each city. San Francisco, New York and Rio de Janeiro are open. Trace a trail of rings on the sketchpad and he light-speed dashes along it; no city can be passed without drawing.
+- **Part Two** is awake, in real places. The seven emeralds have scattered, one to each city. San Francisco, New York, Rio de Janeiro and Vice Coast are open. Trace a trail of rings on the sketchpad and he light-speed dashes along it. From Vice Coast on, a city is half platforming and half drawing: the way out is a sign on the street, the emerald is somewhere high above it, and nobody jumps the gaps in the third-person road for you.
 
 ## How the cities are made
 
-Each street is a 3D scene built along the exact path you run on, rendered in Blender, then reduced to 15-bit colour. The finished pictures are in `assets/city/` (San Francisco and shared props) `assets/ny/` and `assets/rio/`; the scripts below are only needed to make them again (`pip install bpy==5.3.1 pillow numpy scikit-image`).
+Each street is a 3D scene built along the exact path you run on, rendered in Blender, then reduced to 15-bit colour. The finished pictures are in `assets/city/` (San Francisco and shared props) `assets/ny/`, `assets/rio/` and `assets/vice/`; the scripts below are only needed to make them again (`pip install bpy==5.3.1 pillow numpy scikit-image`).
 
 | Script | Makes |
 | --- | --- |
@@ -17,6 +17,8 @@ Each street is a 3D scene built along the exact path you run on, rendered in Ble
 | `tools/newyork.py` | New York's buildings, signs, crane and spire (loaded by `city.py`) |
 | `tools/statue.py` | the Statue of Liberty, sculpted from distance fields (its output goes to `newyork.py` through the `STATUE` variable) |
 | `tools/rio.py` | Rio's promenade, hillside houses, arches, forest and rock (loaded by `city.py`) |
+| `tools/vice.py` | Vice Coast's hotels, beach, swamp, port, loops and tower (loaded by `city.py`) |
+| `tools/viceview.py` | the skyline over the bay, the yachts, alligators, cars and cranes |
 | `tools/rioview.py` | the mountains and the hillside behind Rio, the tram and the carnival |
 | `tools/manhattan.py` | the skyline behind them, all invented towers |
 | `tools/bay.py` | San Francisco's bay, bridge and hillside, from real elevation tiles |

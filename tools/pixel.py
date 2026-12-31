@@ -3,8 +3,8 @@ import sys,os,json
 import numpy as np
 from PIL import Image,ImageFilter,ImageEnhance
 B=(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])+.5)/16-.5
-def grade(im,sat=1.18,con=1.12,bri=1):
-    a=im.getchannel('A');r=im.convert('RGB');r=ImageEnhance.Color(r).enhance(sat);r=ImageEnhance.Contrast(r).enhance(con);r=ImageEnhance.Brightness(r).enhance(bri);r.putalpha(a);return r
+def grade(im,sat=1.18,con=1.12,bri=1,mid=None):
+    a=im.getchannel('A');r=im.convert('RGB');r=ImageEnhance.Color(r).enhance(sat);r=ImageEnhance.Contrast(r).enhance(con) if mid is None else Image.blend(Image.new('RGB',r.size,(mid,)*3),r,con);r=ImageEnhance.Brightness(r).enhance(bri);r.putalpha(a);return r
 def crunch(im,w,h,cut=True,sharp=90,dith=.75,colors=160):
     p=im.convert('RGBA');q=np.asarray(p).astype(float)/255;q[...,:3]*=q[...,3:];p=[Image.fromarray(q[...,i].astype('float32'),'F').resize((w,h),Image.LANCZOS if im.width>=w*1.4 else Image.BICUBIC) for i in range(4)];q=np.stack([np.asarray(x) for x in p],-1);A=np.clip(q[...,3],0,1);rgb=np.clip(q[...,:3]/np.maximum(A,.02)[...,None],0,1)
     r=Image.fromarray((rgb*255).astype('uint8')).filter(ImageFilter.UnsharpMask(1,sharp,2));rgb=np.asarray(r).astype(float)/255
@@ -23,7 +23,7 @@ def gild(im,i,lo,hi,D):
         im=Image.fromarray(a.astype('uint8'),'RGBA')
     return im
 def street(src,out,D):
-    fl=D['fl'];ny=D.get('id') in('ny','rio');rio=D.get('id')=='rio';W=len(fl)*8;base=[None]*W   # base: how far down a front is still in the light
+    fl=D['fl'];ny=D.get('id') in('ny','rio','vice');rio=D.get('id')=='rio';W=len(fl)*8;base=[None]*W   # base: how far down a front is still in the light
     for p in D['props']:
         x0,l=int(p['x']),int(p.get('l',0))
         if p['k']=='bld':n=[f for f in(fl[max(0,x0//8-4)],fl[min(len(fl)-1,(x0+l)//8+4)]) if f<9e4];b=max(n+[p['y']+(200 if not ny else 0)]) if not ny else p['y']+150
@@ -36,9 +36,9 @@ def street(src,out,D):
         for x in range(x0,min(W,x0+l)):base[x]=max(base[x] or 0,b)
     os.makedirs(out,exist_ok=True);R=[]
     for f in sorted(x for x in os.listdir(src) if x.startswith('r') and x.endswith('.json')):
-        i=int(f[1:-5]);lo,hi=json.load(open(f'{src}/{f}'));im=grade(Image.open(f'{src}/r{i:02d}.png').convert('RGBA'));im=gild(im,i,lo,hi,D);im=crunch(im,512,hi-lo);a=np.asarray(im).astype(float).copy()
+        i=int(f[1:-5]);lo,hi=json.load(open(f'{src}/{f}'));im=grade(Image.open(f'{src}/r{i:02d}.png').convert('RGBA'),mid=96 if D.get('id')=='vice' else None);im=gild(im,i,lo,hi,D);im=crunch(im,512,hi-lo);a=np.asarray(im).astype(float).copy()
         ys=np.arange(lo,hi)[:,None];g=np.array([(base[min(W-1,i*512+x)] or fl[min(len(fl)-1,(i*512+x)//8)]) for x in range(512)]);g=np.where(g>9e4,D.get('h',1700)-490,g)[None,:]
-        k=np.clip((ys-g-44)/(430 if ny else 95),0,1)**(1 if ny else .8);d=np.array([0x1f,0x4a,0x4c] if rio else [0x3a,0x34,0x58] if ny else [0x15,0x16,0x1f]);t=np.tile(B,((hi-lo)//4+1,129))[:hi-lo,:512];k=np.clip(np.round((k+t*.12)*12)/12,0,1);
+        k=np.clip((ys-g-44)/(430 if ny else 95),0,1)**(1 if ny else .8);d=np.array([0x2a,0x20,0x50] if D.get('id')=='vice' else [0x1f,0x4a,0x4c] if rio else [0x3a,0x34,0x58] if ny else [0x15,0x16,0x1f]);t=np.tile(B,((hi-lo)//4+1,129))[:hi-lo,:512];k=np.clip(np.round((k+t*.12)*12)/12,0,1);
         if g.min()<9e4:a[...,:3]=a[...,:3]*(1-k[...,None])+d*k[...,None]
         pal(Image.fromarray(a.astype('uint8'),'RGBA'),200).save(f'{out}/c{i:02d}.png',optimize=True);R.append([i,lo,hi])
     json.dump(R,open(f'{out}/chunks.json','w'));print(R[:3],sum(os.path.getsize(f'{out}/{x}') for x in os.listdir(out))//1024,'KB')
