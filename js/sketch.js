@@ -46,7 +46,7 @@ class Sketch extends MoonCastAbility{
   const old=W.surfaces.filter(f=>f.rail);if(old.length>2)old[0].life=min(old[0].life,20);W.surfaces.push(new Surface(x0,ys,{rail:1,way:d,life:660,age:0}))}
  lasso(s){let n=0;for(const e of G.W.ents)if(!e.dead&&FOES[e.k]&&inside(s.p,e.x,e.y)){e.pull=[(s.x0+s.x1)/2,(s.y0+s.y1)/2,14+n*4];n++}
   for(const r of G.W.rings)if(!r.got&&inside(s.p,r.x,r.y))r.mag=1;for(const e of G.W.ents)if(e.k==='jar'&&!e.dead&&inside(s.p,e.x,e.y))e.mag=1;if(n>2)pop((s.x0+s.x1)/2,(s.y0+s.y1)/2-30,n+' IN ONE LINE','#8ff6ff')}
- tap(){const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
+ tap(){if(G.W.fly)return flyTap();const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
   if(a.ground||a.grace||a.winding||a.speed===0&&G.stick[1]>.5&&a.ground){G.tapQ=1;return}
   const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
   if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});this.run.target=best;return}
@@ -63,7 +63,7 @@ class Sketch extends MoonCastAbility{
   if(a.lane&&a.lane.trap&&v>=11.9)breakTrap(a.lane)}
  _jump(){Snd.sfx('jump')} _wind(a){Snd.sfx('spin',a.winding/13)} _release(){Snd.sfx('release')} _loop(){G.score+=50} _rail(a,b){if(b.rail){Snd.sfx('ring',3)}}
  _wall_contact(a){}
- _custom_state(a){const r=this.run;if(!r){if(this.drop&&!a.ground){a.speed=0;a.vy=14;for(const s of G.W.surfaces)if(s.trap&&!s.off&&s.has(a.x)&&a.y<=s.at(a.x)&&a.y+15>s.at(a.x)){breakTrap(s);spark(a.x,a.y,12,['#fff2d0','#cda878'],4)}}return true}
+ _custom_state(a){const r=this.run;if(!r&&G.W.fly){flyStep(a);return false}if(!r){if(this.drop&&!a.ground){a.speed=0;a.vy=14;for(const s of G.W.surfaces)if(s.trap&&!s.off&&s.has(a.x)&&a.y<=s.at(a.x)&&a.y+15>s.at(a.x)){breakTrap(s);spark(a.x,a.y,12,['#fff2d0','#cda878'],4)}}return true}
   const W=G.W;r.t++;r.v=toward(r.v,r.max,G.super?1.3:.45);const last=(r.p.length-1)*3,steps=ceil(r.v/3);a.rolling=true;
   for(let k=0;k<steps;k++){r.d=min(last,r.d+r.v/steps);const u=r.d/3,i=min(r.p.length-2,floor(u)),A=r.p[i],B=r.p[i+1],f=u-i;let x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f)+18;
    if(r.target&&!r.target.dead&&r.t>2){} r.ang=atan2(B[1]-A[1],B[0]-A[0]);if(abs(B[0]-A[0])>.4)a.dir=sign(B[0]-A[0]);
