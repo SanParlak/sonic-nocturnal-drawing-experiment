@@ -13,13 +13,16 @@ const TRAIL={
  star:[[0,0],[.18,.02],[.32,-.42],[.46,-1],[.6,-.45],[.74,.04],[.5,-.3],[.2,-.62],[.46,-.63],[.82,-.62],[.56,-.32],[.38,-.04],[.62,.12],[.86,.05],[1,0]],
  zig:[[0,0],[.5,-.02],[.86,-.02],[.94,-.1],[.8,-.2],[.4,-.26],[.12,-.32],[.08,-.42],[.24,-.48],[.6,-.52],[.88,-.6],[.92,-.7],[.8,-.8],[.5,-.86],[.44,-.96],[.62,-1.02],[1,-1]],
  ribbon:[[0,0],[.2,-.26],[.42,-.12],[.52,.26],[.44,.46],[.31,.3],[.38,-.04],[.62,-.32],[.86,-.24],[1,0]],
+ dive:tsin(40,t=>{const a=t*TAU*2.2,k=min(1,t*6)*min(1,(1-t)*4);return[t+.42*sin(a)*k,-(1-cos(a))*.0]}),
  up:tsin(40,t=>{const a=t*TAU*2,k=min(1,t*6)*min(1,(1-t)*3);return[t*t*1+.36*sin(a)*k,-t]}),
  helix:tsin(46,t=>{const a=t*TAU*3;return[.5+cos(a+PI)*.5*(1-t*.45)+t*.0-.0,-t*.94-sin(a)*.1]})};
 Object.assign(Build.prototype,{
  // trail(shape, from, to, height): the shape is hung between the two points
- trail(sh,dx,dy,ex,ey,h,o={}){const X=this.x+dx,Y=this.y+dy,w=ex-dx,ry=ey-dy,S=TRAIL[sh],n=S.length-1,raw=spline(S.map((p,i)=>[X+p[0]*w,Y+p[1]*h+ry*(o.lin?i/n:smooth(i/n))])),p=resample(raw,6),W=this.W;p.push(raw[raw.length-1]);
-  const t={sh,p,len:p.length*6,rings:[],lit:0,cool:0,...o},m=max(6,round(t.len/36));for(let i=0;i<m;i++){const q=p[min(p.length-1,round((i+.5)/m*(p.length-1)))],r={x:q[0],y:q[1],tr:t,k:i/m};t.rings.push(r);W.rings.push(r)}
+ trail(sh,dx,dy,ex,ey,h,o={}){const X=this.x+dx,Y=this.y+dy,w=ex-dx,ry=ey-dy,S=TRAIL[sh]||[[0,0]],n=S.length-1,raw=spline(o.pts?o.pts.map(p=>[this.x+p[0],this.y+p[1]]):S.map((p,i)=>[X+p[0]*w,Y+p[1]*h+ry*(o.lin?i/n:smooth(i/n))])),p=resample(raw,6),W=this.W;p.push(raw[raw.length-1]);
+  const t={sh,p,len:p.length*6,rings:[],lit:0,cool:0,...o},m=max(6,round(t.len/36));for(let i=0;i<m;i++){const q=p[min(p.length-1,round((i+.5)/m*(p.length-1)))],r={x:q[0],y:q[1],tr:t,k:i/m,bk:o.back&&o.back((i+.5)/m)?1:0};t.rings.push(r);W.rings.push(r)}
   const b=[1e9,1e9,-1e9,-1e9];for(const q of p){b[0]=min(b[0],q[0]);b[1]=min(b[1],q[1]);b[2]=max(b[2],q[0]);b[3]=max(b[3],q[1])}t.box=b;W.trails=W.trails||[];const l=W.trails[W.trails.length-1];if(l&&l.chain)t.prev=l;W.trails.push(t);return this},
+ // round and round something tall: C is its middle, r its half width, a0 where on the circle it starts (-1 left, 1 right)
+ wind(C,r0,r1,y0,y1,turns,a0,o={}){const f=t=>a0*PI/2+a0*-1*t*turns*TAU,pts=tsin(max(12,ceil(turns*18)),t=>{const a=f(t),q=lerp(r0,r1,t);return[C+sin(a)*q,lerp(y0,y1,t)+cos(a)*q*.16*min(1,t*6,(1-t)*6)]});return this.trail('wind',pts[0][0],y0,pts[pts.length-1][0],y1,1,{pts,soft:1,back:t=>cos(f(t))<-.05,...o})},
  // a hole nobody can jump: falling in puts you back on the edge
  hole(l,d,o={}){(this.W.holes=this.W.holes||[]).push({x0:this.x,x1:this.x+l,y:this.y+(o.at||300),...o});return d?this.pit(l,d):this.gap(l)},
  gem(dx,dy,i){this.W.gem={x:this.x+dx,y:this.y+dy,i};return this}});
@@ -41,22 +44,28 @@ const dimRings=()=>{for(const t of G.W.trails||[])if(t.lit){t.lit=0;for(const r 
  S.tap=function(p){if(this.hang>0||this.run&&this.run.kind==='trail')return;return tap0.call(this,p)};
  S.end=function(cut){const r=this.run,a=this.a;if(!r||r.kind!=='trail')return end0.call(this,cut);this.run=null;const t=r.tr,n=r.p.length,A=r.p[max(0,n-6)],B=r.p[n-1],l=hypot(B[0]-A[0],B[1]-A[1])||1,vx=(B[0]-A[0])/l,vy=(B[1]-A[1])/l;t.cool=200;this.flut=false;this.hop=0;G.ink=100;
   if(r.full){G.score+=500;G.wave={x:a.x,y:a.y,r:6};spark(a.x,a.y-18,30,['#fff','#ffe27a','#8ff6ff'],5,{g:.02});G.shake=7;Snd.sfx('boom');if(t.chain){this.hang=t.chain===1?480:t.chain;a.speed=vx*1.5;a.vy=0;a.ground=false;a.rolling=false;a.dir=1;Snd.sfx('magic');return}}
+  if(t.soft&&r.full){a.launch(clamp(vx*3,-1.6,1.6),-1.5,false);return}
   a.cap=max(a.cap,10);a.launch(vx*(r.full?9:6.5),clamp(vy*8,-7.5,4),false);if(!r.full)a.vy=min(a.vy,-3.4)};
  S._custom_state=function(a){if(this.hang>0&&!this.run){if(!Pad.pen||!Pad.pen.moved)this.hang--;a.speed*=.93;a.x+=a.speed;a.vy=0;a.y+=sin(G.wt*.07)*.35;a.ground=false;a.rolling=false;a.hurt=max(a.hurt,2);if(G.wt%5===0)spark(a.x+(Math.random()-.5)*26,a.y-4,1,['#8ff6ff','#fff'],.8,{g:.03});return false}
   if(this.run&&this.run.kind==='trail'&&G.wt%2===0)spark(a.x,a.y-18,2,['#ffe27a','#fff','#8ff6ff'],2.4,{g:0});return step0.call(this,a)}}
 function updateTrails(W,a){
  for(const t of W.trails||[])if(t.cool>0&&--t.cool===0)for(const r of t.rings)if(r.got){r.got=0;r.ghost=1;r.mag=0}
  const run=G.sk.run;if(G.tr&&Pad.pen&&Pad.pen.moved)a.hurt=max(a.hurt,2); // nothing may touch him while he is tracing
- for(const q of W.holes||[])if(!run&&a.x>q.x0+2&&a.x<q.x1-2&&(a.y>q.y||a.lane&&a.lane.water)){if(q.sea)splash(a.x,q.y,18);Snd.sfx('slow');G.sk.hang=0;G.sk.drop=false;const n=min(3,G.rings);G.rings-=n;const x=G.safe[2]?G.safe[0]:G.safe[0]-46;a.place(x,(G.safe[2]?G.safe[1]:min(W.floorAt(x),G.safe[1]))-4);a.hurt=70;a.lock=14;G.ink=100;G.stuck=(G.stuck||0)+1;spark(a.x,a.y-18,20,INKC,3);say('AGAIN','');return}
+ for(const q of W.holes||[])if(!run&&!(q.tr&&(q.tr.used||G.safe[1]>q.y))&&a.x>q.x0+2&&a.x<q.x1-2&&(a.y>q.y||a.lane&&a.lane.water)){if(q.sea)splash(a.x,q.y,18);Snd.sfx('slow');G.sk.hang=0;G.sk.drop=false;const n=min(3,G.rings);G.rings-=n;const x=G.safe[2]?G.safe[0]:G.safe[0]-46;a.place(x,(G.safe[2]?G.safe[1]:min(W.floorAt(x),G.safe[1]))-4);a.hurt=70;a.lock=14;G.ink=100;G.stuck=(G.stuck||0)+1;spark(a.x,a.y-18,20,INKC,3);say('AGAIN','');return}
+ // slipping off a climb: back to the last foothold, not all the way down
+ for(const q of W.climbs||[])if(!run&&!a.ground&&G.safe[2]&&G.sk.hang<=0&&a.x>q[0]&&a.x<q[1]&&a.y>G.safe[1]+430&&G.safe[0]>q[0]&&G.safe[0]<q[1]){Snd.sfx('slow');G.sk.drop=false;a.place(G.safe[0],G.safe[1]-4);a.hurt=50;a.lock=10;G.ink=100;spark(a.x,a.y-18,20,INKC,3);say('AGAIN','');return}
  if(a.ground&&a.lane&&a.lane.rest)G.safe=[(a.lane.x0+a.lane.x1)/2,a.lane.at((a.lane.x0+a.lane.x1)/2),1];
  // the thing he came for
  const e=W.gem;if(e&&!e.got){const h=heroC();if(hypot(h[0]-e.x,h[1]-e.y)<54){e.got=1;G.sk.run=null;G.sk.hang=600;a.place(e.x-10,e.y+22);a.ground=false;const id=G.chap;if(!Rec.d.em2.includes(id)){Rec.d.em2.push(id);Rec.save()}Snd.sfx('emerald');G.flash=1;G.shake=10;G.pose='win';for(let i=0;i<60;i++)spark(e.x,e.y,1,[EMC[e.i][0],EMC[e.i][2],'#fff'],6,{g:0,l:50});say('CHAOS EMERALD',Rec.d.em2.length+' OF 7');G.busy=true;setTimeout(()=>{if(G.W===W)finishAct('part2')},2100)}}}
 // where the paper should look so that the whole trail fits on it
-function trailView(){const t=G.tr;if(!t||G.super&&0)return null;const h=heroC(),b=t.box,x0=min(b[0],h[0])-40,x1=max(b[2],h[0])+40,y0=b[1]-40,y1=max(b[3],h[1])+44,low=Pad.stickTop||Gp.on?26:150,uh=Pad.h-low-14,s=clamp(min(Pad.w/(x1-x0),uh/(y1-y0)),.26,Pad.s0),my=14+uh/2;return{s,x:(x0+x1)/2,y:(y0+y1)/2-(my-Pad.h*Pad.cy)/s,k:min(Scr.near*.86,Scr.w/(x1-x0),Scr.h/(y1-y0+30)),tx:(x0+x1)/2,ty:(y0+y1)/2}}
+// a finger on the first rings always means the line, even beside the thumbstick
+const onFirst=(x,y)=>!!G.tr&&G.tr.p.slice(0,14).some(q=>{const z=w2p(q[0],q[1]);return hypot(z[0]-x,z[1]-y)<28});
+function trailView(){const t=G.tr;if(!t)return null; // a dive starts at the top, clear of the stick, so it may use the whole pad
+ const h=heroC(),b=t.box,x0=min(b[0],h[0])-40,x1=max(b[2],h[0])+40,y0=b[1]-40,y1=max(b[3],h[1])+44,low=Pad.stickTop||Gp.on||b[3]-t.p[0][1]>(b[3]-b[1])*.8?26:Pad.h<340?100:150,uh=Pad.h-low-14,s=clamp(min(Pad.w/(x1-x0),uh/(y1-y0)),.17,Pad.s0),my=14+uh/2;return{s,x:(x0+x1)/2,y:(y0+y1)/2-(my-Pad.h*Pad.cy)/s,k:min(Scr.near*.86,Scr.w/(x1-x0),Scr.h/(y1-y0+30)),tx:(x0+x1)/2,ty:(y0+y1)/2}}
 // ---------- what it looks like ----------
 function drawTrails(g,cx,cy,w,h){const W=G.W,T=G.T;for(const t of W.trails||[]){const b=t.box;if(b[0]>cx+w+20||b[2]<cx-20||b[1]>cy+h+20||b[3]<cy-20)continue;const on=t===G.tr,run=G.sk.run&&G.sk.run.tr===t;if(run)continue;const n=t.p.length,hd=(T*2.6)%(n+60);
   for(let i=2;i<n;i+=2){const p=t.p[i],d=hd-i,q=d>0&&d<26?1-d/26:0;g.fillStyle=q>0?`rgba(255,255,255,${.35+q*.65})`:on?'rgba(255,226,122,.55)':'rgba(255,240,200,.28)';const s=q>.5?2:1;g.fillRect(round(p[0]-cx),round(p[1]-cy),s,s)}
-  g.globalCompositeOperation='lighter';for(const r of t.rings){if(r.got||r.x<cx-20||r.x>cx+w+20)continue;const d=hd/n-r.k,q=d>0&&d<.12?1-d/.12:0;if(r.on||q>.2)g.drawImage(r.on?A.glow.cyan:A.glow.gold,round(r.x-cx-30),round(r.y-cy-30),60,60)}g.globalCompositeOperation='source-over'}
+  g.globalCompositeOperation='lighter';for(const r of t.rings){if(r.got||r.bk||r.x<cx-20||r.x>cx+w+20)continue;const d=hd/n-r.k,q=d>0&&d<.12?1-d/.12:0;if(r.on||q>.2)g.drawImage(r.on?A.glow.cyan:A.glow.gold,round(r.x-cx-30),round(r.y-cy-30),60,60)}g.globalCompositeOperation='source-over'}
  const e=W.gem;if(e&&!e.got){const x=round(e.x-cx),y=round(e.y-cy+sin(T*.05)*4);if(x>-140&&x<w+140){g.globalCompositeOperation='lighter';g.globalAlpha=.8+sin(T*.09)*.2;g.drawImage(A.glow.big,x-110,y-110,220,220);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=EMC[e.i][2];for(let i=0;i<8;i++){const a=i*TAU/8+T*.012,r0=30+sin(T*.1+i)*4;for(let k=0;k<9;k+=2)g.fillRect(round(x+cos(a)*(r0+k*3)),round(y+sin(a)*(r0+k*3)),k<5?2:1,k<5?2:1)}g.drawImage(A.em[e.i],x-26,y-24,51,48)}}}
 function padTrails(g){const W=G.W,T=G.T;for(const t of W.trails||[]){const b=t.box,c=Pad.cam;if(b[0]>c.x+Pad.w/Pad.s||b[2]<c.x-Pad.w/Pad.s)continue;const on=t===G.tr;g.lineCap=g.lineJoin='round';g.strokeStyle=on?'rgba(255,212,92,.5)':'rgba(255,212,92,.22)';g.lineWidth=on?trTol()*Pad.s*1.1:5;g.globalAlpha=on?.28:.6;g.beginPath();t.p.forEach((p,i)=>{if(i%2)return;const q=w2p(...p);i?g.lineTo(...q):g.moveTo(...q)});g.stroke();g.globalAlpha=1;
   for(const r of t.rings){if(r.got)continue;const q=w2p(r.x,r.y);g.strokeStyle=r.on?'#fff':'#ffd45c';g.lineWidth=r.on?3.4:2.4;g.beginPath();g.arc(q[0],q[1],r.on?8:on?6.5:4,0,TAU);g.stroke()}
@@ -65,3 +74,5 @@ function padTrails(g){const W=G.W,T=G.T;for(const t of W.trails||[]){const b=t.b
  const e=W.gem;if(e&&!e.got){const q=w2p(e.x,e.y);gem(g,e.i,q[0],q[1],1.3+sin(T*.08)*.08,1)}}
 // a line that follows the rings is already paid for
 function trailInk(x,y){const t=G.tr;if(!t||G.mode!=='play')return false;const q=p2w(x,y),T=trTol()*1.35,h=heroC();if(hypot(q[0]-h[0],q[1]-h[1])<150)return true;for(let i=0;i<t.p.length;i+=3)if(hypot(t.p[i][0]-q[0],t.p[i][1]-q[1])<T)return true;return false}
+// on the far side of something: draw it again, over him
+function hidden2D(){const r=G.sk&&G.sk.run,t=r&&r.tr;return!!(t&&t.back&&t.back(clamp((r.d-hypot(r.p[0][0]-t.p[0][0],r.p[0][1]-t.p[0][1]))/t.len,0,1)))}

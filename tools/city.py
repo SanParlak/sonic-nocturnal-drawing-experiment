@@ -4,7 +4,7 @@ import bpy,json,math,random,sys,os
 from math import sin,cos,pi,radians,atan2,hypot
 D=json.load(open(sys.argv[1]));OUT=sys.argv[2];C0,C1=int(sys.argv[3]),int(sys.argv[4]);SCL=float(sys.argv[5]) if len(sys.argv)>5 else 2
 K=20.;PT=radians(15);c_,s_=cos(PT),sin(PT);FL=D['fl'];VOID=9e4;CW=512
-NY=D.get('id')=='ny';HMAX=D.get('h',1700)-40
+NY=D.get('id')=='ny';RIO=D.get('id')=='rio';HMAX=D.get('h',1700)-40
 UND=[p for p in D['props'] if p['k']=='under']
 for p in UND:                              # the street that runs past far below a gap
     for i in range(int(p['x']//8),int((p['x']+p['l'])//8)):FL[i]=p['y']
@@ -256,7 +256,7 @@ def camera(cx,cy,W,H,spp=int(os.environ.get('SPP',72))):
     if not o:o=bpy.data.objects.new('c',ca);sc.collection.objects.link(o)
     ca.type='ORTHO';ca.ortho_scale=max(W,H)/K;ca.clip_end=400;z=-cy/(K*c_);o.location=(cx/K,-120*c_,z+120*s_);o.rotation_euler=(pi/2-PT,0,0);sc.camera=o
     sc.render.engine='CYCLES';sc.cycles.samples=spp;sc.cycles.use_denoising=True;sc.cycles.max_bounces=4;sc.render.film_transparent=True;sc.render.resolution_x=int(W*SCL);sc.render.resolution_y=int(H*SCL);sc.render.image_settings.color_mode='RGBA';sc.render.use_persistent_data=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35;sc.cycles.pixel_filter_type='BLACKMAN_HARRIS';sc.cycles.filter_width=1.2
-EXTRA={}
+EXTRA={};LEDGE={};GROUND=None
 def cliff(p):      # a retaining wall across the end of the street, with everything that tells you to turn round
     r=random.Random(int(p['x']));X=p['x']/K;zt=gz(X+.5);zb=gz(X-.5);Y=-4.6
     bare=p.get('bare')
@@ -319,7 +319,7 @@ def build(lo,hi):
         x+=8
     for a,b in solid:
         a2,b2=max(a,lo-300),min(b,hi+300)
-        if b2>a2:road(a2,b2);
+        if b2>a2:(GROUND or road)(a2,b2);
     for i,p in enumerate(D['props']):
         k=p['k'];x=p['x'];l=p.get('l',100)
         if not near(x,l):continue
@@ -360,7 +360,8 @@ def build(lo,hi):
     for s in D['surf']:
         if not near(s['x0'],s['x1']-s['x0']) or s['mv']:continue
         a,b=s['x0']/K,s['x1']/K;S=s['y'];k=s['k']
-        if k=='awning':awning(s)
+        if k in LEDGE:LEDGE[k](s)
+        elif k=='awning':awning(s)
         elif k in('beam','girder'):ibeam(a,b,0,zs(S,-.45))
         elif k=='escape':
             y=5;z=zs(S,y);[box('metal','#2a2c34',a+j*.16,a+j*.16+.08,y,y+1.3,z-.06,z) for j in range(int((b-a)/.16))];box('metal','#2a2c34',a,b,y-.05,y+.03,z-.14,z)
@@ -391,17 +392,25 @@ def build(lo,hi):
                 q+=62+r.random()*50
 if __name__=='__main__':
     import time
-    if NY:exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'newyork.py')).read())
-    build(C0*CW,(C1+1)*CW);flush();lights();os.makedirs(OUT,exist_ok=True);T=time.time()
+    if NY or RIO:exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'newyork.py' if NY else 'rio.py')).read())
+    build(C0*CW,(C1+1)*CW);flush();[setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials if RIO or NY and C0>19];(lights(True) if any(p['k']=='statue' and p['x']+p['l']+500>C0*CW and p['x']-1500<(C1+1)*CW for p in D['props']) else lights());os.makedirs(OUT,exist_ok=True);T=time.time()
     for i in range(C0,C1+1):
-        xs=[f for f in FL[max(0,i*64-2):(i+1)*64+2] if f<VOID] or ([] if NY else [1200]);lo,hi=(min(xs)-330,min(max(xs)+130,HMAX)) if xs else (1e9,-1e9)
+        xs=[f for f in FL[max(0,i*64-2):(i+1)*64+2] if f<VOID] or ([] if NY or RIO else [1200]);lo,hi=(min(xs)-330,min(max(xs)+130,HMAX)) if xs else (1e9,-1e9)
         for p in D['props']:
-            if p['k']=='bld' and p['x']+p['l']>i*CW and p['x']<(i+1)*CW:lo=min(lo,p['y']-(420 if NY else 330));hi=max(hi,min(HMAX,p['y']+(640 if NY else 520)))
+            if p['k']=='bld' and p['x']+p['l']>i*CW and p['x']<(i+1)*CW:lo=min(lo,p['y']-(420 if NY else 330));hi=max(hi,min(HMAX,p['y']+(640 if NY or RIO else 520)))
             if p['k']=='cliff' and p['x']<(i+1)*CW and p['x']+560>i*CW:hi=max(hi,min(HMAX,p['y']+130))
+            if p['k']=='arches' and p['x']+p['l']>i*CW and p['x']<(i+1)*CW:hi=max(hi,p['y']+600)
+            if p['k']=='loaf' and p['x']-310<(i+1)*CW and p['x']+p['l']>i*CW:lo=min(lo,p['y']-60);hi=max(hi,p['y']+640)
+            if p['k']=='wire' and p['x']<(i+1)*CW and p['x1']+100>i*CW:
+                for X in(max(p['x'],i*CW),min(p['x1']+100,(i+1)*CW)):q=-p['zq']*K*c_;q=q+70*max(0,(p['xg']-X)/900) if X<p['xg'] else q+(p['y1']-60-q)*(X-p['xg'])/(p['x1']+100-p['xg']);lo=min(lo,int(q-90));hi=max(hi,int(q+70))
             if p['k']=='crane':
                 if p['x']+760>i*CW and p['x']-220<(i+1)*CW:lo=min(lo,p['top']-120);hi=max(hi,p['y']+(560 if p['x']+20>i*CW and p['x']-20<(i+1)*CW else 60))
+            elif p['k']=='statue':
+                if p['x']-120<(i+1)*CW and p['x']+p['l']+120>i*CW:lo=min(lo,p['top'])
+            elif p['k']=='fort':
+                if p['x']<(i+1)*CW and p['x']+p['l']>i*CW:hi=max(hi,p['y']+130)
             elif 'top' in p and p['x']+p.get('l',300)>i*CW and p['x']-(0 if 'l' in p else 300)<(i+1)*CW:lo=min(lo,p['top'])
         for s in D['surf']:
-            if s['x1']>i*CW and s['x0']<(i+1)*CW and not s['mv']:lo=min(lo,s['y']-120);hi=max(hi,s['y']+90)
+            if s['x1']+(190 if s['k']=='blimp' else 0)>i*CW and s['x0']-(190 if s['k']=='blimp' else 0)<(i+1)*CW and not s['mv'] and s['k']!='stone':lo=min(lo,s['y']-120);hi=max(hi,s['y']+{'blimp':290,'gondola':150,'canopy':760}.get(s['k'],90))
         if hi<lo:print('CHUNK',i,'nothing there',flush=True);continue
         lo,hi=int(lo),int(hi);camera((i+.5)*CW,(lo+hi)/2,CW,hi-lo);sc.render.filepath=f'{OUT}/r{i:02d}.png';bpy.ops.render.render(write_still=True);json.dump([lo,hi],open(f'{OUT}/r{i:02d}.json','w'));print('CHUNK',i,lo,hi,round(time.time()-T,1),flush=True)

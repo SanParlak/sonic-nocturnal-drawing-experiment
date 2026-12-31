@@ -1,5 +1,5 @@
 'use strict';
-const P2ON=['sf','ny'];
+const P2ON=['sf','ny','rio'];
 // ---------- NEW YORK: dusk, and the only way is up ----------
 MATOF.ny='city';
 SKYBASE.ny='#2a2448';
@@ -27,7 +27,24 @@ LEVELS.ny=()=>{const b=new Build('ny',4600,4300),W=b.W,R=(x0,y0,x1,y1,n)=>b.line
  b.roof(860,{n:4});b.lamp(120);R(240,-60,620,-60,8);b.ent('boost',560,0);b.ent('moth',430,-120,{r:20});b.flat(860);
  // and up the side of the tallest one
  b.W.trig.push({x:b.x-170,k:'road',cfg:'spire',to:b.x+130});b.wallUp(700,B());b.roof(1500,{n:5});b.lamp(150);b.put('spire',800,{top:b.y-1330});
- b.demo(170,700,'IT IS UP THERE',null);b.trail('swoop',330,-46,690,-330,130,{chain:900});b.trail('helix',690,-330,910,-330,480,{chain:900});b.trail('up',740,-781,785,-781,330,{chain:0});b.gem(800,-1140,1);b.flat(1500);
+ // the needle is only the diving board: over to the blimp, and down, and down
+ b.demo(170,700,'UP, AND OFF THE NEEDLE',null);b.trail('swoop',330,-46,690,-330,130,{chain:900});b.trail('helix',690,-330,910,-330,480,{chain:900});b.trail('up',740,-781,785,-781,330,{chain:900});b.trail('ribbon',785,-1111,1500,-760,200,{soft:1});b.ledge('blimp',1420,-712,330,{rest:1});
+ b.demo(1420,1760,'DIVE',null);b.trail('dive',1690,-758,2150,360,1);const dive=W.trails[W.trails.length-1];b.flat(1500);
+ // the harbour. She has been standing there the whole time
+ {const x0=b.x,y0=b.y;(W.holes=W.holes||[]).push({x0,x1:x0+1500,y:y0+430,tr:dive});b.step(2700);W.sea=[x0,x0+700,b.y+66];b.gap(700);b.put('island',0,{l:1500});W.harbour=x0;
+  for(let i=0;i<14;i++)b.ring(b.x+60+i*22,y0+520+i*150)}
+ b.lamp(1090);R(820,-60,1300,-60,8);b.ent('snail',1080,0,{r:80});b.star(1080,-300,'THE GULL',[[-70,-10],[-36,-34],[-6,-6],[26,-36],[66,-14],[24,-14],[-4,12],[-38,-16]]);b.flat(1500);
+ b.demo(-420,20,'TO HER FEET',null);b.trail('loop',-250,-46,110,-290,190);b.put('fort',0,{l:1720,h:240});b.step(-240);b.flat(420);b.lamp(-210);
+ b.trail('zig',-330,-46,70,-46,700);b.step(-700);
+ // she is ninety metres tall, and there is only one way up: round and round
+ {const C=350,F=[[-292,-590,130],[250,-1180,150],[-6,-1706,190],[-330,-2196,170]];b.put('statue',0,{l:700,top:b.y-2660,c:b.x+C});W.over=[b.x-40,b.x+740,b.y-40];W.climbs=[[b.x-420,b.x+1100]];b.lamp(60);
+  const L=F.map(q=>b.lift(C+q[0]-q[2]/2,q[1],q[2],{kind:'city',skin:'stone',rest:1}));
+  b.demo(0,700,'ROUND AND ROUND HER',null);b.wind(C,-0+330,300,-46,-660,1,-1);
+  b.wind(C,300,262,-640,-1250,1.5,-1);
+  b.trail('swoop',C+300,-1226,C+70,-1500,300,{pts:[[C+290,-1226],[C+400,-1290],[C+440,-1450],[C+360,-1600],[C+210,-1600],[C+190,-1480],[C+300,-1420],[C+420,-1560],[C+380,-1760],[C+230,-1850],[C+90,-1820],[C+20,-1770]],soft:1});
+  b.trail('up',C-60,-1752,C-330,-1752,0,{pts:[[C-60,-1752],[C-150,-1830],[C-200,-1930],[C-330,-1980],[C-440,-1930],[C-420,-1840],[C-300,-1840],[C-215,-1960],[C-250,-2110],[C-380,-2150],[C-460,-2240],[C-420,-2330],[C-340,-2270]],soft:1});
+  b.trail('halo',C-330,-2242,C-330,-2500,0,{pts:[[C-300,-2242],[C-200,-2290],[C-190,-2400],[C-290,-2470],[C-420,-2450],[C-480,-2350],[C-430,-2270],[C-310,-2300],[C-240,-2420],[C-290,-2540],[C-330,-2580]],chain:900});b.gem(-0+C-332,-2600,1)}
+ b.flat(700);W.holes.push({x0:b.x,x1:b.x+900,y:b.y+260});b.step(700);b.flat(600);b.step(240);b.flat(300);
  for(const[x,r,p]of W.cars||[]){const L=r.length*8,s=new Surface(x,r.map((v,i)=>b.W.fl[round(x/8)+i]-v),{kind:'city',skin:'car'});p.l=L;W.surfaces.push(s)}
  b.done();W.deco=[];W.start=[150,4300];W.real=1;return W};
 SONGS.ny={bpm:116,pad:1,ch:[[38,60,65,69,76],[43,59,65,69,74],[36,59,64,67,74],[45,61,67,70,76],[41,60,64,69,76],[40,62,67,71,74],[46,62,65,69,72],[45,61,64,67,73]],bass:'x..5..o.x.5.o..5',arp:'..3..1..2..4..1.',at:'triangle',in:0,ld:4,
@@ -36,7 +53,7 @@ SONGS.ny={bpm:116,pad:1,ch:[[38,60,65,69,76],[43,59,65,69,74],[36,59,64,67,74],[
 // the skyline sinks as he climbs: from the street the towers are a wall, from the top they are a carpet
 function nySky(g,w,h,o){const S=City.im,k=S['ny/sky'],W=G.W,fl=o.hz?(o.flat??0):1,al=clamp(o.climb??((W.start[1]-140-G.cam.y)/3300),0,1);g.fillStyle='#6a4a78';g.fillRect(0,0,w,h);if(k&&k.ok)g.drawImage(k,clamp((o.x||0)*.012,0,max(0,k.width-w))|0,lerp(k.height-h-70,60,al)|0,min(w,k.width),h,0,0,w,h);
  const lay=(n,sp,y,c)=>{const f=S['ny/'+n];if(!f||!f.ok)return;y=round(y);for(let X=-((((o.x||0)*sp)%f.width)+f.width)%f.width|0;X<w;X+=f.width)g.drawImage(f,X,y);if(y+f.height<h){g.fillStyle=c;g.fillRect(0,y+f.height,w,h)}};
- const hy=h*(o.hz||0);lay('far',.05,lerp(hy-190,lerp(h*.16,h*.5,al),fl),'#5c4872');lay('town',.17,lerp(hy+30+al*90,lerp(h*.1,h*.74,al),fl),'#3a3458')}
+ const hy=h*(o.hz||0);const sk=W.harbour&&!o.hz?smooth(clamp(((o.x||0)+w-W.harbour+300)/1300,0,1)):0,fy=lerp(hy-190,lerp(h*.16,h*.5,al),fl);lay('far',.05,fy,sk>.02?'#3a3a66':'#5c4872');if(sk>.02){const y0=fy+300;for(let r=0;r<14;r++){const y=y0+r*r*2.4;if(y>h)break;for(let i=0;i<w/26;i++){const u=hash(i,r+7);if(sin(G.T*.03+u*40)<0)continue;g.fillStyle=u>.7?'rgba(255,180,130,.6)':'rgba(150,120,176,.45)';g.fillRect(round((i*26+u*30-(o.x||0)*.05%26)),round(y),6+u*14|0,1)}}}lay('town',.17,lerp(hy+30+al*90,lerp(h*.1,h*.74,al),fl)+sk*(h+60),'#3a3458')}
 // ---------- UP THE SIDE ----------
 // the third dimension here is a wall: the road is forty floors of windows, and it goes up
 ROADS.spire={len:10800,theme:'ny',song:'ny',c0:['#5a4c44','#4a3e3a'],c1:['#ffd890','#e8b040'],edge:'#ffe6b0',side:'#2a2030',fog:'#8a5a78',wallE:'#ffb040',title:'STRAIGHT UP',wall:1,no:['gaps','leap','strike','bridge','bounce']};SIGN.spire='swing';

@@ -119,8 +119,92 @@ def girder(p):
 def tank2(p):pass
 EXTRA.update(block=block,subway=subway,crane=crane,spire=spire,girder=girder)
 mat('neon',.5,emit=1.5);mat('gold',.3,.85,noise=(.1,2));MATS['lit'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.5
-def lights():
+def lights(her=False):
     import mathutils
     def sun(v,e,col,ang):l=bpy.data.lights.new('s','SUN');l.energy=e;l.angle=radians(ang);l.color=col;o=bpy.data.objects.new('s',l);o.rotation_euler=mathutils.Vector(v).to_track_quat('Z','Y').to_euler();sc.collection.objects.link(o)
-    sun((-.86,-.46,.2),3.4,(1,.46,.24),2);sun((.5,-.7,.6),.5,(.45,.55,1),30)
+    sun((-.86,-.46,.2),2.2 if her else 3.4,(1,.46,.24),2);sun((.5,-.7,.6),.5,(.45,.55,1),30)
+    if her:sun((-.3,-.86,.36),3.3,(1,.70,.46),14);sun((.75,-.6,.2),1.3,(.55,.62,1),20)
     w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;N=w.node_tree.nodes;N['Background'].inputs[0].default_value=(.24,.26,.62,1);N['Background'].inputs[1].default_value=.75
+# ---- the harbour ----
+mat('verd',.62,.25,noise=(.34,.55),spec=.4);mat('flame',.4,emit=.85);mat('stone',.85,noise=(.22,.8),mortar=(1.6,.8,.03,'z'));mat('grass',.9,noise=(.5,1.2),bump=.6)
+def statue_mesh(X,zb,y0=2.):
+    """She is turned to face the camera, which looks down at everything else by 15 degrees, so she reads as seen from the ground."""
+    import numpy as np
+    f=os.environ.get('STATUE') or os.path.join(OUT,'statue.npz');q=np.load(f)
+    for n,m,col in(('body','verd','#5fa593'),('head','verd','#6cb3a0'),('crown','verd','#6cb3a0'),('torch','verd','#5fa593'),('tab','verd','#4f9484'),('flame','flame','#ffb040')):
+        v,t=q[n+'V'],q[n+'F'];w=np.empty_like(v);w[:,0]=X+v[:,0];w[:,1]=y0+v[:,1]*c_+v[:,2]*s_;w[:,2]=zb-y0*s_/c_+v[:,2]*c_-v[:,1]*s_
+        me=bpy.data.meshes.new(n);me.vertices.add(len(w));me.vertices.foreach_set('co',w.ravel());me.loops.add(t.size);me.loops.foreach_set('vertex_index',t.ravel());me.polygons.add(len(t));me.polygons.foreach_set('loop_start',np.arange(0,t.size,3,dtype='i4'));me.polygons.foreach_set('loop_total',np.full(len(t),3,'i4'));me.update(calc_edges=True);me.polygons.foreach_set('use_smooth',np.ones(len(t),bool))
+        # old copper: pale where rain runs over it, dark where it pools
+        c=np.tile(np.array(lin(col),'f'),(len(v),1));no=np.empty(len(v)*3,'f');me.vertices.foreach_get('normal',no);no=no.reshape(-1,3)
+        if m=='verd':
+            k=np.clip(.72+.5*no[:,2]-.2*no[:,1],.42,1.25);st=np.sin(v[:,0]*3.1+np.sin(v[:,2]*.21)*2)*np.sin(v[:,0]*1.27+v[:,1]);k*=1-.22*np.clip(st,0,1);c[:,:3]*=k[:,None]
+        else:
+            h=np.clip((v[:,2]-110)/14,0,1)[:,None];c[:,:3]=np.array(lin('#ffe08a')[:3])*(1-h)+np.array(lin('#ff8a28')[:3])*h
+        at=me.color_attributes.new('Col','FLOAT_COLOR','POINT');at.data.foreach_set('color',c.ravel());me.materials.append(MATS[m]);o=bpy.data.objects.new(n,me);sc.collection.objects.link(o)
+    U=lambda x,y,z:(X+x,y0+y*c_+z*s_,zb-y0*s_/c_+z*c_-y*s_)
+    for i in range(7):                    # seven rays, seven seas
+        a=radians(15+i*25);d=(cos(a),sin(a));L=10.5 if i==3 else 9.6;A=[(d[0]*5.6,d[1]*4.6+81)];n=(-d[1],d[0]);b=.95;p0=(d[0]*5.4,82.4+d[1]*2.0);p1=(p0[0]+d[0]*L,p0[1]+d[1]*L)
+        for y,s in((2.4,1),(3.2,-1)):face('verd','#7cc0ac',[U(p0[0]+n[0]*b,y,p0[1]+n[1]*b),U(p0[0],y-.7*s,p0[1]),U(p1[0],y,p1[1])][::s]);face('verd','#4f9484',[U(p0[0],y-.7*s,p0[1]),U(p0[0]-n[0]*b,y,p0[1]-n[1]*b),U(p1[0],y,p1[1])][::s])
+
+def GROUND(x0,x1):
+    H=[p for p in D['props'] if p['k'] in('island','fort')]
+    if not H or x1<H[0]['x']:return road(x0,x1)
+    f=next(p for p in H if p['k']=='fort');e=f['x']+f['l'];cut=[x for x in(H[0]['x'],f['x'],f['x']+420,f['x']+1120,f['x']+1720,1e9) if x0<x<x1]
+    for a,b in zip([x0]+cut,cut+[x1]):
+        z=gz((a+9)/K);lawn=a<f['x'] or a>=e;ped=f['x']+420<=a<f['x']+1120
+        if ped:continue                      # the pedestal builds itself
+        strip('stone','#a89e90',a,b,-4.6,-40,-4.6,.1);strip('trim','#d8cdb8',a,b,-4.8,-.3,-4.8,.18);strip('trim','#d8cdb8',a,b,-4.8,.18,-4.2,.18)
+        if lawn:
+            strip('conc','#a39a90',a,b,-4.2,.12,.6,.12);strip('trim','#cfc4b0',a,b,.6,.2,.8,.2);strip('grass','#4f6a3c',a,b,.8,.18,16,.18);rail(a+4,b-4,-4.3,'#3a4a4a',1.0) if 0 else None
+            for x in range(int(a)+70,int(b)-50,170):tree(x/K,7+(x%3),z,5.2+(x%5)*.3,x)
+            for x in range(int(a)+150,int(b)-60,340):
+                X=x/K;box('wood','#6a5040',X,X+2.4,2.2,2.7,z+.5,z+.6);box('wood','#6a5040',X,X+2.4,2.7,2.78,z+.65,z+1.15);[box('metal','#2a2c34',X+o,X+o+.1,2.2,2.7,z,z+.5) for o in(.2,2.1)]
+                cyl('metal','#24302c',X+5,3.4,z,z+3.9,.08);blob('hot','#ffe0a0',X+5,3.4,z+4.1,.3,1,random,6)
+        else:
+            strip('conc','#9a9288',a,b,-4.2,.1,14,.1)
+            for x in range(int(a)+30,int(b)-20,60):X=x/K;box('stone','#a89e90',X-.7,X+.7,-4.8,-4.2,z+.18,z+.95)
+            for x in range(int(a)+90,int(b)-60,150):X=x/K;cyl('metal','#24302c',X,6,z,z+3.9,.08);blob('hot','#ffe0a0',X,6,z+4.1,.3,1,random,6)
+def fort(p):        # eleven points, like a star somebody cut out of granite
+    a=p['x']/K;b=(p['x']+p['l'])/K;h=p['h']/(K*c_);zt=gz(a+1)
+    for u,v,s in((a,a+21,1),(b-30,b,-1)):
+        n=3
+        for i in range(n):
+            q=u+(v-u)*i/n;w=(v-u)/n;P=[(q,-4.6),(q+w/2,-7.2),(q+w,-4.6)]
+            for A,B,c in((P[0],P[1],'#b8ac9a'),(P[1],P[2],'#847c78')):face('stone',c,[(A[0],A[1],zt-h-.1),(B[0],B[1],zt-h-.1),(B[0],B[1],zt-.35),(A[0],A[1],zt-.35)]);face('trim','#d8cdb8',[(A[0],A[1]-.12,zt-.35),(B[0],B[1]-.12,zt-.35),(B[0],B[1]-.12,zt+.1),(A[0],A[1]-.12,zt+.1)])
+            face('conc','#a39a90',[(P[0][0],-4.6,zt+.1),(P[1][0],-7.2,zt+.1),(P[2][0],-4.6,zt+.1)])
+def statue(p):
+    a=p['x']/K;l=p['l']/K;b=a+l;zt=gz(a+1);X=p['c']/K;h=700/(K*c_);z0=zt-h;Y=-4.6;C='#b3a48e';T='#d9cbb0'
+    def slab(e,z,w,col='#c4b59c',m='conc'):box(m,col,a-e,b+e,Y-e,9+e,z,z+w)
+    box('stone',C,a+1.6,b-1.6,Y+1.4,9,z0,zt);slab(1.6,z0,2.2,'#a89a86','stone');slab(1.1,z0+2.2,.5,T,'trim')
+    for i in range(3):                    # and the point of the star she stands on
+        q=a-1.7+i*(l+3.4)/3;w=(l+3.4)/3;P=[(q,-4.6),(q+w/2,-7.2),(q+w,-4.6)]
+        for A,B,c in((P[0],P[1],'#b8ac9a'),(P[1],P[2],'#847c78')):face('stone',c,[(A[0],A[1],z0-24),(B[0],B[1],z0-24),(B[0],B[1],z0-.3),(A[0],A[1],z0-.3)]);face('trim','#d8cdb8',[(A[0],A[1]-.12,z0-.35),(B[0],B[1]-.12,z0-.35),(B[0],B[1]-.12,z0+.1),(A[0],A[1]-.12,z0+.1)])
+        face('conc','#a39a90',[(P[0][0],-4.6,z0+.1),(P[1][0],-7.2,z0+.1),(P[2][0],-4.6,z0+.1)])
+    for i in range(4):box('stone','#a89a86',a+.2+i*.32,b-.2-i*.32,Y+.2+i*.3,9,z0+2.7+i*1.1,z0+3.8+i*1.1)
+    box('trim',T,a+.7,b-.7,Y+.7,9,z0+7.1,z0+7.6)
+    # the loggia: dark, lamplit, four columns each side
+    q0,q1=z0+13,z0+25;box('plain','#1a1620',a+5,b-5,Y+1.3,Y+1.42,q0,q1);face('lit','#ffb860',[(a+6,Y+1.28,q0+.3),(b-6,Y+1.28,q0+.3),(b-6,Y+1.28,q0+3.6),(a+6,Y+1.28,q0+3.6)])
+    for i in range(6):x=a+5.4+i*(l-10.8)/5;cyl('conc',T,x,Y+.8,q0,q1,.85,.7,14);box('trim',T,x-1,x+1,Y-.2,Y+1.8,q0-.5,q0);box('trim',T,x-1,x+1,Y-.2,Y+1.8,q1,q1+.6)
+    box('trim',T,a+4,b-4,Y-.1,9,q0-1.1,q0-.5);box('trim',T,a+3.4,b-3.4,Y-.3,9,q1+.6,q1+1.7);prism('conc',C,[(a+4,q1+1.7),(b-4,q1+1.7),(X,q1+4.4)],Y+.2,Y+2)
+    for z in(z0+9.6,z0+30.5):
+        for i in range(12):x=a+2.6+i*(l-5.2)/11;prism('trim',T,[(x+cos(k/12*2*pi)*.78,z+sin(k/12*2*pi)*.78) for k in range(12)],Y+1.1,Y+1.5);prism('gold','#c89a50',[(x+cos(k/8*2*pi)*.32,z+sin(k/8*2*pi)*.32) for k in range(8)],Y+1,Y+1.2)
+    for x in(a+2.4,b-3.2):
+        for i in range(9):box('trim',T if i%2 else '#a3947e',x-.5,x+1.3,Y+.9,Y+1.6,z0+13+i*1.4,z0+14.2+i*1.4)
+    slab(-1.0,zt-3.2,.7,T,'trim');slab(-.4,zt-2.5,.9,C);slab(.35,zt-1.6,.7,T,'trim');slab(0,zt-.9,.9,'#b8a993')
+    for i in range(int(l/1.1)):box('trim',T,a+.3+i*1.1,a+.75+i*1.1,Y-.25,Y+.4,zt-2.1,zt-1.65)
+    statue_mesh(X,zt+.05)
+def blimp(s):
+    a,b=s['x0']/K,s['x1']/K;X=(a+b)/2;y=1.2;zt=zs(s['y'],y);R_=5.6;L=16.5;zc=zt-R_+.35;n,m=30,28;g=[]
+    for i in range(n+1):
+        t=i/n;u=-1+2*t;r_=R_*max(0,1-abs(u)**2.5)**.55;g.append([(X+u*L,y+cos(j/m*2*pi)*r_,zc+min(sin(j/m*2*pi)*r_,R_-.4)) for j in range(m)])
+    for i in range(n):
+        for j in range(m):k=(j+1)%m;face('car','#e9e2d6' if j%7 else '#c8b8b0',[g[i][j],g[i+1][j],g[i+1][k],g[i][k]])
+    for i in range(int((b-a)/.5)):box('timber','#9a8468',a+i*.5+.02,a+i*.5+.48,y-1.6,y+1.8,zt-.12,zt)
+    for x in(a,b):tube('metal','#c8ccd4',(x,y+1.7,zt),(x,y+1.7,zt+1),.05)
+    tube('metal','#c8ccd4',(a,y+1.7,zt+1),(b,y+1.7,zt+1),.05);bulbs(a,b,zt-.2,y-1.7,'#ffd890',.8)
+    for z0,z1,yy in((zc+1,zc+6.4,y),(zc-6.4,zc-1,y)):prism('car','#d2452c',[(X-L*.72,zc+(1.8 if z0>zc else -1.8)),(X-L*.99,z1 if z0>zc else z0),(X-L*1.08,z1 if z0>zc else z0),(X-L*.97,zc)],yy-.15,yy+.15)
+    box('car','#d2452c',X-L*1.02,X-L*.8,y-5.4,y-1,zc-.12,zc+.12);box('car','#4a5664',X-3.4,X+3.6,y-1.3,y+1.3,zc-R_-1.5,zc-R_+.6);[box('hot','#ffd890',X-3+i*1.05,X-2.3+i*1.05,y-1.34,y-1.3,zc-R_-.9,zc-R_-.1) for i in range(6)]
+    if not bpy.data.materials.get('ntb'):simple('ntb','#ffd45c',1.6)
+    text('SWEET DREAMS',X,y-R_-.05,zc-1.0,3.0,'ntb');neon('neon','#ff5a8c',[(X-9.8,y-R_+.1,zc-1.9),(X+9.8,y-R_+.1,zc-1.9)],.09)
+def drawnow(p):pass
+LEDGE={'blimp':blimp};EXTRA.update(island=drawnow,fort=fort,statue=statue)
