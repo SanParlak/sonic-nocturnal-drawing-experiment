@@ -50,7 +50,7 @@ const LEVELS={
   b.demo(0,560,'STICK TO RUN. TAP THE PAPER TO JUMP',null);
   b.flat(300).line(40,-24,200,-24,6).flat(260).hill(260,34).flat(60);
   // the first sentence: an arc
-  b.demo(-90,120,'START ON HIM. DRAW AN ARC',arcPts(20,-22,262,-196,70)).curve(t=>[50+t*190,-60-t*140-sin(t*PI)*62],5).flat(150).step(-170).flat(260);b.lamp(-190);
+  b.demo(-90,120,'START IN HIS RING. HE RIDES THE LINE',arcPts(20,-22,262,-196,70)).curve(t=>[50+t*190,-60-t*140-sin(t*PI)*62],5).flat(150).step(-170).flat(260);b.lamp(-190);
   b.plat(-120,-178,240,{fn:t=>-sin(t*PI)*14});b.line(-90,-216,90,-216,6);
   // counting sheep: a zigzag
   b.demo(-60,380,'ZIGZAG THROUGH THE SHEEP',[[20,-20],[100,-96],[180,-26],[260,-96],[340,-26],[420,-96]]);
@@ -62,7 +62,7 @@ const LEVELS={
   b.pit(680,260);b.ent('pillow',-620,260,{p:13.2});b.ent('pillow',-26,260,{p:13.2});b.ent('moth',-430,150);b.ent('moth',-250,130);b.line(-520,232,-160,232,9);b.ent('jar',-340,244);b.plat(-520,60,170);
   b.step(-50).flat(170).lamp(30);
   // draw away from him: a rail
-  b.demo(-190,-24,'DRAW AWAY FROM HIM. THE LINE STAYS',Array.from({length:20},(_,i)=>{const t=i/19;return[80+t*440,-4-t*56+sin(t*PI)*30]}),{rail:1});
+  b.demo(-190,-24,'START OUTSIDE HIS RING FOR A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[80+t*440,-4-t*56+sin(t*PI)*30]}),{rail:1});
   b.curve(t=>[60+t*480,-26-t*56+sin(t*PI)*34],10);b.pit(520,300);b.ent('pillow',-460,300,{p:14});b.ent('pillow',-26,300,{p:14});b.ent('snail',-260,300,{r:90});b.line(-380,270,-140,270,7);
   b.step(-60).flat(260);b.ent('moth',-60,-70);b.plat(-260,-210,150);b.ent('jar',-190,-236);
   // the tower: a twister

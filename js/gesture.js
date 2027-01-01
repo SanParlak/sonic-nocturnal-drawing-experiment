@@ -1,6 +1,6 @@
 'use strict';
 // Reads a finished (or unfinished) stroke as a word in the drawing language.
-const MOVES={arc:'MOON ARC',dash:'SLIPSTREAM',rise:'MOONRISE',stomp:'COMET DROP',zigzag:'SHATTERSTEP',spiral:'DREAM TWISTER',infinity:'ETERNITY',circle:'HALO',rings:'LIGHT SPEED DASH',rail:'MOONLIGHT RAIL',free:'FREEHAND',star:'CONSTELLATION'};
+const MOVES={arc:'MOON ARC',dash:'SLIPSTREAM',rise:'MOONRISE',stomp:'COMET DROP',zigzag:'SHATTERSTEP',spiral:'DREAM TWISTER',infinity:'ETERNITY',circle:'HALO',rings:'LIGHT SPEED DASH',rail:'PLATFORM',free:'FREEHAND',star:'CONSTELLATION'};
 function strokeStats(raw){
  const L0=pathLen(raw),step=clamp(L0/70,4,14),p=resample(raw,step),n=p.length;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of p){x0=min(x0,q[0]);x1=max(x1,q[0]);y0=min(y0,q[1]);y1=max(y1,q[1])}
  let turn=0,pos=0,neg=0,peak=0,low=0;const k=max(1,min(3,floor(n/8))),an=[];for(let i=k;i<n;i+=1)an.push(atan2(p[i][1]-p[i-k][1],p[i][0]-p[i-k][0]));

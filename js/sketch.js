@@ -6,16 +6,19 @@ function spark(x,y,n,cols,sp=3,o={}){for(let i=0;i<n;i++){const a=Math.random()*
 function pop(x,y,s,col='#ffe27a',size=10){G.pops.push({x,y,s,col,size,l:54})}
 const INKC=['#ffffff','#8ff6ff','#3fd6ff','#b48cff'];
 
+// how close to him a line has to start to be HIS line (blue). Anywhere else it is a platform (yellow)
+const goR=()=>max(104,54/(Pad.s||1));
 class Sketch extends MoonCastAbility{
  _setup(a){this.a=a;this.run=null}
  // what would this stroke mean, right now?
- read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;s.near=hypot(raw[0][0]-h[0],raw[0][1]-h[1])<95;
+ read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;{const Q=Pad.pen||G.lastPen;s.near=Q&&Q.w===raw&&Q.near!==undefined?Q.near:hypot(raw[0][0]-h[0],raw[0][1]-h[1])<goR()}
   s.hits=[];if(!['circle','spiral','infinity','zigzag'].includes(s.kind)){for(let i=0;i<s.p.length;i++)for(const r of W.rings)if(!r.got&&!r.hid&&!r.tr&&!s.hits.includes(r)&&hypot(r.x-s.p[i][0],r.y-s.p[i][1])<24)s.hits.push(r)}
   if(s.hits.length>=7&&s.hits.length*46>s.L*.55)s.kind='rings';
   s.mode='move';const Q=Pad.pen||G.lastPen,quick=Q&&performance.now()-Q.t<300;s.flick=s.kind==='rings'?null:readFlick(s,quick);
   for(const f of W.surfaces)if(f.phantom&&f.off){let n=0;for(let i=0;i<=12;i++){const x=lerp(f.x0+16,f.x1-16,i/12);if(distTo(s.p,x,f.at(x))<40)n++}if(n>=8){s.mode='real';s.phantom=f;return s}}
   if(s.kind==='circle')s.mode=inside(s.p,h[0],h[1])?'shield':'lasso';
   else if(!s.near&&!s.flick&&!['rings','spiral','infinity','zigzag'].includes(s.kind)&&s.w>56&&s.w>s.h*.7)s.mode='rail';
+  if(G.boss&&G.boss.aims&&G.boss.aims(s)){s.mode='hit';s.flick=null}
   return s}
  cast(raw){const a=this.a,W=G.W,s=this.read(raw),h=heroC();
   if(s.kind==='tap')return this.tap(raw[0]);
