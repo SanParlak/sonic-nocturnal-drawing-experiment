@@ -93,7 +93,7 @@ function bolt(x,y){G.bolt={x,y,t:16,s:Math.random()*999};Snd.sfx('thunder');G.sh
 function updateSea(W,a,h,run){
  // ferris gondolas carry him
  for(const s of W.surfaces)if(s.orb){const[cx,cy,r,sp,ph]=s.orb,t=G.wt*sp+ph,ox=s.x0,oy=s.dy,L=s.x1-s.x0;s.x0=cx+cos(t)*r-L/2;s.x1=s.x0+L;s.dy=sin(t)*r;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
- if(W.swim){const i=floor(a.x/8);let m=1e9;for(let k=max(0,i-40);k<min(W.fl.length,i+40);k++)m=min(m,W.fl[k]);if(a.y<m-1000){a.y=max(a.y,m-1040);a.vy=max(a.vy,.5);if(run)G.sk.end(true)}}
+ if(W.swim){const i=floor(a.x/8);let m=1e9;for(let k=max(0,i-40);k<min(W.fl.length,i+40);k++)m=min(m,W.fl[k]);if(a.y<m-2400){a.y=max(a.y,m-2440);a.vy=max(a.vy,.5);if(run)G.sk.end(true)}}
  a.wade=0;let under=null;for(const s of W.water||[])if(a.x>=s.x0&&a.x<=s.x1)under=s;
  if(under&&!run){const y=under.at(a.x);if(a.lane===under){const v=abs(a.speed);if(v<4.4){a.wade=1;a.speed=clamp(a.speed,-3.1,3.1);G.skips=0;if(G.wt%22===0&&v>.4)splash(a.x,a.y,2)}else if(G.wt%3===0)spark(a.x-a.dir*6,a.y,2,['#fff','#bff0e4'],2.2,{vy:-1.6,vx:-a.speed*.2,g:.14})}
   else if(a.y>y+8){if(a.ground){a.launch(a.speed*.5,-4,false)}a.vy=toward(a.vy,-5.4,1.1);a.speed*=.97;if(a.y+a.vy<y+8){a.y=y;a.vy=0;a.ground=true;a.lane=under;a.speed*=.6;splash(a.x,y,14)}else if(G.wt%5===0)spark(a.x,a.y-20,1,['#fff'],.6,{g:-.05})}}

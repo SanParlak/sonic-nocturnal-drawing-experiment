@@ -9,7 +9,7 @@ const THINK={lull:[[900,'THIS IS A DREAM','SO THE INK IS MINE'],[4700,'HOW DID I
  deep:[[1400,'IT WAS THIS QUIET','THAT NIGHT'],[7300,'THERE WAS A LIGHT','']],
  storm:[[1300,'ALMOST THERE',''],[8000,'IT CAN HEAR ME COMING','']],
  bean:[[150,'STRAIGHT UP','TO THE ONLY WITNESS']]};
-function thinkTick(){const L=THINK[G.chap],W=G.W,a=G.hero;if(!L||G.boss||sayT||Pad.pen||G.sk.run||G.slow>.05)return;W.thought=W.thought||0;const t=L[W.thought];if(!t)return;
+function thinkTick(){const L=THINK[G.chap],W=G.W,a=G.hero;if(!L||G.boss||G.tally||G.busy||sayT||Pad.pen||G.sk.run||G.slow>.05)return;W.thought=W.thought||0;const t=L[W.thought];if(!t)return;
  if(G.time<40||a.x<t[0]||W.thAt&&G.time-W.thAt<240)return;
  // started from a lamp further on: only the newest thought is worth having
  while(L[W.thought+1]&&a.x>=L[W.thought+1][0])W.thought++;const q=L[W.thought++];W.thAt=G.time;say(q[1],q[2])}

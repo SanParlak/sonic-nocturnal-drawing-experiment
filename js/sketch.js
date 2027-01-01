@@ -57,7 +57,7 @@ class Sketch extends MoonCastAbility{
   if(a.ground||a.grace||a.winding||a.speed===0&&G.stick[1]>.5&&a.ground){G.tapQ=1;return}
   const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
   if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});if(this.run)this.run.target=best;return}
-  if(!this.flut||G.W.swim){this.flut=true;a.vy=G.W.swim?-3.1:-4.4;a.rolling=false;Snd.sfx('hop');spark(a.x,a.y,8,INKC,1.6,{vy:1})}}
+  if(!this.flut||G.W.swim){this.flut=true;a.vy=G.W.swim?-3.1*max(.12,1-max(0,(G.gap||0)-700)/600):-4.4;a.rolling=false;Snd.sfx('hop');spark(a.x,a.y,8,INKC,1.6,{vy:1})}}
  end(cut){const a=this.a,r=this.run;if(!r)return;this.run=null;const n=r.p.length,i=min(n-1,max(1,floor(r.d/3))),A=r.p[max(0,i-5)],B=r.p[i],l=hypot(B[0]-A[0],B[1]-A[1])||1,v=min(r.v*.86,G.super?16:12);let vx=(B[0]-A[0])/l*v,vy=(B[1]-A[1])/l*v;
   if(r.exit&&!cut){[vx,vy]=r.exit}if(r.kind==='infinity'&&!cut){if(canSuper())goSuper();G.over=330;Snd.sfx('boost');G.flash=.5;G.shake=8;a.cap=15}a.cap=max(a.cap,min(15,abs(vx)+.5));
   // if the line ends on a ledge, he sticks the landing
