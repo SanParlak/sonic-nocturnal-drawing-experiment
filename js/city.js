@@ -55,14 +55,21 @@ LEVELS.sf=()=>{const b=new Build('sf',1960,1480),W=b.W,R=(x0,y0,x1,y1,n)=>b.line
  for(const[x,r,p]of W.cars){const L=r.length*8,s=new Surface(x,r.map((v,i)=>b.W.fl[round(x/8)+i]-v),{kind:'city',skin:'car'});p.l=L;W.surfaces.push(s)}
  {const p=W.props.filter(p=>p.k==='pier'),q=W.water[0];W.sea=[p[0].x+4,p[1].x+p[1].l-4,q.ys[0]]}b.done();W.deco=[];W.start=[150,1480];W.real=1;return W};
 // ---------- PICTURES ----------
-const City={im:{},ch:{},n:0,need:0,marks:[],
- get(n){if(this.im[n])return this.im[n];const i=this.im[n]=new Image();this.need++;i.hz0=172;i.onload=i.onerror=()=>{i.ok=i.width>0;this.n++};i.src='assets/'+(n.includes('/')?n:'city/'+n)+'.png';return i},
- load(){if(this.on)return;this.on=1;for(const n of['sky','far','north','town','fog','room','shelf','cable','boat','beam','drone0','drone1','bot0','bot1','cop0','cop1','cop2','seal0','seal1','lamp0','lamp1','scope','tower','tower3'])this.get(n);this.town('sf');try{this.marks=JSON.parse(localStorage.getItem('nocturnal.chalk')||'[]').filter(m=>Array.isArray(m.p)).slice(-70)}catch(e){this.marks=[]}
+const City={base:[],late:{},im:{},ch:{},n:0,need:0,marks:[],
+ get(n){if(this.im[n])return this.im[n];const i=this.im[n]=new Image();this.need++;i.hz0=172;i.at=0;const u='assets/'+(n.includes('/')?n:'city/'+n)+'.png',end=()=>{if(!i.done){i.done=1;this.n++}};
+  // a phone can drop a request without a word, so any picture can be asked for again
+  i.ask=()=>{i.at++;i.src=u+(i.at%2?'':'?r='+i.at)};i.onload=()=>{i.ok=i.width>0;end()};i.onerror=()=>{if(i.at<5)setTimeout(()=>{if(!i.ok)i.ask()},300*i.at);else end()};i.ask();return i},
+ load(){if(this.on)return;this.on=1;for(const n of['sky','far','north','town','fog','room','shelf','cable','boat','beam','drone0','drone1','bot0','bot1','cop0','cop1','cop2','seal0','seal1','lamp0','lamp1','scope','tower','tower3'])this.base.push(this.get(n));try{this.marks=JSON.parse(localStorage.getItem('nocturnal.chalk')||'[]').filter(m=>Array.isArray(m.p)).slice(-70)}catch(e){this.marks=[]}
   A.HR=litHero(A.H);A.deco.sf=[];const F=(a,b)=>[a,b].map(n=>this.im[n]);A.skin.sf={moth:[...F('drone0','drone1'),...F('drone0','drone1')],sheep:F('bot0','bot1'),pillow:F('seal0','seal1')}},
  // each city brings its own pictures, and only when somebody goes there
  town(id){const p=id==='sf'?'':id+'/';if(id!=='sf')for(const n of EXTRAPIC[id])this.get(p+n);for(const c of CHUNKS[id])this.get(p+'c'+String(c[0]).padStart(2,'0'))},
- here(id){return id==='sf'?this.on&&this.n>=this.need:EXTRAPIC[id].every(n=>this.im[id+'/'+n]&&this.im[id+'/'+n].complete)&&CHUNKS[id].every(c=>{const i=this.im[id+'/c'+String(c[0]).padStart(2,'0')];return i&&i.complete})},
- ready(fn,id){this.load();if(id&&id!=='sf')this.town(id);if(this.n>=this.need)return fn();$('load').textContent='The city is waking up';$('load').hidden=false;const t=setInterval(()=>{if(this.n>=this.need){clearInterval(t);$('load').hidden=true;fn()}},60)},
+ pics(id){return id?[...this.base,...(id==='sf'?[]:EXTRAPIC[id]).map(n=>this.get(id+'/'+n)),...CHUNKS[id].map(c=>this.get((id==='sf'?'':id+'/')+'c'+String(c[0]).padStart(2,'0')))]:this.base},
+ here(id){return!!this.on&&(!!this.late[id||'']||this.pics(id).every(i=>i.done))},
+ // wait only for what this place needs, ask again for anything that stalls, and never wait for ever
+ ready(fn,id){this.load();const P=this.pics(id);clearInterval(this.wt);$('load').hidden=true;if(this.here(id))return fn();let n0=-1,q=0;const t0=performance.now();$('load').hidden=false;
+  const look=()=>{const n=P.filter(i=>i.done).length,now=performance.now();if(n!==n0){n0=n;q=now}$('load').textContent='The city is waking up. '+floor(n/P.length*100)+'%';
+   if(n<P.length&&now-q>3500){q=now;for(const i of P)if(!i.done)i.ask()}
+   if(n>=P.length||now-t0>15000){this.late[id||'']=1;clearInterval(this.wt);$('load').hidden=true;fn()}};look();if(!$('load').hidden)this.wt=setInterval(look,80)},
  // each stretch of street becomes a canvas, because he is going to draw on it
  chunk(c){const k=c[0],th=G.W.theme;if(this.th!==th){this.ch={};this.th=th}if(this.ch[k])return this.ch[k];const im=this.im[(th==='sf'?'':th+'/')+'c'+String(k).padStart(2,'0')];if(!im||!im.ok)return null;const v=mkCanvas(im.width,im.height);v.getContext('2d').drawImage(im,0,0);v.lo=c[1];v.x=k*512;for(const p of(G.W.props||[]).filter(p=>p.k==='dig')){const g=v.getContext('2d'),y=p.y+p.d+10-v.lo,x0=max(0,p.x-v.x),x1=min(512,p.x+p.l-v.x);if(x1>x0){const q=g.createLinearGradient(0,y,0,y+90);q.addColorStop(0,'#3a3028');q.addColorStop(1,'#15161f');g.globalCompositeOperation='destination-over';g.fillStyle=q;g.fillRect(x0,y,x1-x0,v.height-y);g.globalCompositeOperation='source-over'}}this.ch[k]=v;for(const m of this.marks)if((m.v||'sf')===th)this.stroke(v,m);return v},
  stroke(v,m){const g=v.getContext('2d');g.globalCompositeOperation='source-atop';g.fillStyle=m.c;const p=m.p;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(max(a[0],b[0])<v.x-8||min(a[0],b[0])>v.x+520)continue;const n=max(1,hypot(a[0]-b[0],a[1]-b[1]));for(let k=0;k<n;k++){const x=lerp(a[0],b[0],k/n)-v.x,y=lerp(a[1],b[1],k/n)-v.lo;for(let q=0;q<5;q++)if(hash(x*3+q*17|0,y*3+q*5|0)>.3)g.fillRect(round(x+(hash(q,x|0)-.5)*4),round(y+(hash(q+9,y|0)-.5)*4),1,1)}}g.globalCompositeOperation='source-over'},
