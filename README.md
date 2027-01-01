@@ -7,6 +7,8 @@ A dual-screen 16-bit action platformer for phones, computers and controllers. Th
 - **Part One** is the dream. All of its art is drawn by code in `js/`.
 - **Part One is built in zones** (`js/zones.js`), twelve places in all: Lullaby Hills, Inkwell, Tidepaper Coast and the Sky, then a bonus drawing. It is all side-scrolling. Every open-air act has a ground route, a middle route and a sky route, and its emerald is hidden on the highest one.
 - **Ink**: every line launches him, wherever it starts (blue). To lay a platform (yellow), hold the pen still until the ring fills, then draw. On a keyboard hold Shift, on a controller hold R1/RB or L1/LB.
+- **The story** (`js/story.js`): something happened to him that he does not remember, and now he is dreaming. He knows it, so what he draws comes true. The villains are his own memories. He is trying to reach the Moon, the only one who saw. A torn photograph comes back after each zone, and at the end the player draws the door he leaves by.
+- Hold up or down while standing to look above or below.
 - **Between places** there is a score screen, then something happens that carries him into the next place, then its title (`js/passage.js`).
 - **Bosses are fist fights** (`js/fight.js`): once a boss is open, the shape you draw on it picks the blow, and mixing blows builds a combo. The Sleepless Dragon (`js/dragon.js`) is a running fight where yellow lines steer it into pincushions. The Rubout (`js/rubout.js`) erases your ink until you get behind it. The Moon (`js/luna.js`) knocks the emeralds out of you, and you have seconds to draw them back.
 - Part Two is locked while Part One is finished (`P2LOCK` in `js/awake.js`), except its last fight. All emeralds are handed out once for testing (`Rec.load` in `js/super.js`).

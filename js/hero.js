@@ -33,7 +33,7 @@ function heroHead(g,x,y,rot,o){g.save();g.translate(x,y);g.rotate(rot);const q=(
   E(g,HC.i,6.6+lx,-.4+ly,1.9,3);E(g,HC.k,7+lx,-.3+ly,1.1,2.2);E(g,HC.w,6.3+lx,-1.7+ly,.7);
   if(ey!=='wide'){g.strokeStyle=HC.b;g.lineWidth=2.8;g.beginPath();g.moveTo(.4,-6.2);g.lineTo(9.6,ey==='focus'?-3.4:-5);g.stroke()}}
  E(g,HC.k,11.4,2,2,1.7,-.2);E(g,HC.w,11.2,1.3,.6,.5);
- g.strokeStyle=HC.k;g.lineWidth=.9;g.beginPath();if(o.mouth==='open'){E(g,'#7a1238',7.6,6.8,2,1.5)}else if(o.mouth==='o')E(g,'#7a1238',8.6,6.6,1.2,1.4);else{g.moveTo(5,6.4);g.quadraticCurveTo(8,8.4,10,5.6);g.stroke()}
+ g.strokeStyle=HC.k;g.lineWidth=.9;g.beginPath();if(o.mouth==='open'){E(g,'#7a1238',7.6,6.8,2,1.5)}else if(o.mouth==='o')E(g,'#7a1238',8.6,6.6,1.2,1.4);else{g.moveTo(6.2,6.9);g.lineTo(9.8,6.5);g.stroke()}
  g.restore()}
 // pose: [hipX,hipY,lean,headRot, armF1,armF2, armB1,armB2, legF1,legF2,footF, legB1,legB2,footB]
 function heroPose(p,o={}){const S=60,ox=31,oy=52;return pixelate(S,S,g=>{g.translate(ox,oy);if(o.sq){g.scale(1/o.sq,o.sq)}if(o.rot){g.translate(0,-18);g.rotate(o.rot);g.translate(0,18)}
@@ -67,23 +67,27 @@ function bakeHero(){const H={};
  const st=[-1,-13,.05,0,.5,1.1,-.5,.3,.22,-.1,0,-.3,-.15,0];
  const mod=(p,o)=>{p=p.slice();for(const k in o)p[k]+=o[k];return p};
  H.idle=[0,1,2,1].map((k,i)=>heroPose(mod(st,{1:k*.35,4:k*.06,3:k*.02}),{eye:'open'}));H.idle.push(heroPose(st,{eye:'blink'}));
- H.bored=[0,1].map(k=>heroPose(mod(st,{3:-.25,4:1.4+k*.2,5:1.5}),{eye:'open',ly:-1,mouth:'o'}));
+ H.bored=[0,1].map(k=>heroPose(mod(st,{3:-.25,4:1.4+k*.2,5:1.5}),{eye:'open',ly:-1}));
+ // looking up: a dip, a stretch, then right up on his toes arms thrown back. Down: he folds, hands on his knees, nose over the edge
+ H.lookUp=[[-1,-12.2,.16,.12,.7,1.4,-.3,.5,.45,-.35,0,-.3,-.5,0],[-1,-13.4,-.1,-.3,.9,1.3,-.5,.1,.22,-.1,0,-.3,-.15,0],[-1.5,-14.2,-.26,-.62,-.55,-.05,-1.1,-.6,.2,.06,.28,-.24,.02,.34],[-1.5,-14.8,-.3,-.74,-.75,-.3,-1.3,-.9,.18,.06,.4,-.22,.02,.46],[-1.5,-14.5,-.29,-.7,-.65,-.18,-1.2,-.75,.18,.06,.36,-.22,.02,.4]].map((p,i)=>heroPose(p,{eye:i?'wide':'open',ly:i?-1.5:0,lx:i>1?-.6:0,q:[0,-1.4,-3,-3.6,-2.8][i],hand:i>1?'open':0,sq:[.95,1.03,1.05,1.06,1.05][i]}));
+ H.lookDown=[[-1,-12,.2,.1,.6,.9,-.2,.4,.5,-.4,0,-.3,-.55,0],[-2,-9.6,.62,.24,.5,.5,.2,.3,1.1,-.85,0,.5,-1.2,0],[-3.4,-8.2,.98,.16,.62,.1,.35,0,1.35,-1.05,0,.8,-1.45,0],[-3.6,-7.8,1.04,.24,.62,.06,.35,-.04,1.4,-1.08,0,.85,-1.5,0],[-3.4,-8.1,1,.14,.62,.1,.35,0,1.36,-1.05,0,.8,-1.46,0]].map((p,i)=>heroPose(p,{eye:i>1?'wide':'open',ly:i?1.3:.6,lx:i>1?.5:0,q:[1,3,4.4,5,4][i],sq:i===1?.94:1}));
  const cyc=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*TAU));
- H.walk=cyc(8,t=>{const s=sin(t),c=cos(t);return heroPose([-1,-13-abs(c)*.8,.16,0,-s*.9+.1,-s*.8+.9,s*.9,s*.8+.7,s*.75,s*.6-.25-max(0,c)*.7,max(0,-s)*.5-.1,-s*.75,-s*.6-.25-max(0,-c)*.7,max(0,s)*.5-.1])});
- H.run=cyc(8,t=>{const s=sin(t),c=cos(t);return heroPose([-2,-13.5-abs(c)*1.6,.5,-.22,-s*1.2-.4,-s*1.1+1.3,s*1.2-.4,s*1.1+1.2,s*1.25+.2,s*.9-.35-max(0,c)*1.4,max(0,-s)*.9-.15,-s*1.25+.2,-s*.9-.35-max(0,-c)*1.4,max(0,s)*.9-.15],{eye:'focus',q:1.5+c*.5})});
- H.dash=cyc(4,t=>{const S=60;const base=heroPose([-3,-14,.85,-.5,-1.7,-1.5,-1.9,-1.4,.1,.1,0,.1,.1,0],{eye:'focus',q:2.5+sin(t)*.6});
+ H.walk=cyc(8,t=>{const s=sin(t),c=cos(t);return heroPose([-1,-12.6-abs(c)*1.5,.18+abs(s)*.06,-.04-abs(s)*.06,-s*.9+.1,-s*.8+.9,s*.9,s*.8+.7,s*.75,s*.6-.25-max(0,c)*.7,max(0,-s)*.5-.1,-s*.75,-s*.6-.25-max(0,-c)*.7,max(0,s)*.5-.1])});
+ // he pushes off, hangs, and drops into the next stride: the body dips and stretches, the head stays level, the quills arrive late
+ H.run=cyc(12,t=>{const s=sin(t),c=cos(t),air=abs(c),hit=abs(s),lag=sin(2*t-1.1);return heroPose([-2+lag*.5,-12.1-air*3.6,.56+hit*.16-air*.06,-.3-hit*.15+air*.05,-s*1.5-.25,-s*1.15+1.55,s*1.5-.25,s*1.15+1.45,s*1.42+.22,s*1-.4-max(0,c)*1.7,max(0,-s)*1.1-.15,-s*1.42+.22,-s*1-.4-max(0,-c)*1.7,max(0,s)*1.1-.15],{eye:'focus',q:1.6+lag*2.2,sq:1+(air-.55)*.11})});
+ H.dash=cyc(4,t=>{const S=60,fl=sin(t);const base=heroPose([-3+cos(t)*.6,-14-abs(fl)*.9,.92+fl*.05,-.6-fl*.06,-1.75+fl*.22,-1.45+fl*.34,-2-fl*.22,-1.4-fl*.3,.1,.1,0,.1,.1,0],{eye:'focus',q:2.8+fl*1.8,hand:'open',handB:'open'});
   const c=mkCanvas(S,S),g=c.getContext('2d');g.drawImage(base,0,0);g.clearRect(16,41,34,19);
   const w=pixelate(S,S,g=>{g.translate(31,47);g.rotate(-.06);for(const[k,cx]of[[0,-7],[1,7]]){E(g,k?HC.r:HC.rd,cx,0,8.6,5.4);E(g,'#5a0f3a',cx,0,5,2.4);for(let i=0;i<3;i++){const a=t+k*1.5+i*TAU/3;E(g,i?HC.rl:HC.w,cx+cos(a)*6.6,sin(a)*4,2.2,1.3,a+1.5)}}});g.drawImage(w,0,0);return c});
  H.ball=Array.from({length:8},(_,k)=>heroBall(k));
  H.skid=[0,1].map(k=>heroPose([2,-11,-.55,.45,1.4,1.7+k*.2,1.1,1.5,1.1,1.0,-.2,-.2,-1,0.1],{eye:'wide',mouth:'open',hand:'open'}));
- H.up=[0,1].map(k=>heroPose([0,-15,.02,-.3,2.7+k*.12,2.9,-2.6,-2.9,.25,-.5,.7,-.1,-.7,.8],{eye:'open',ly:-1,mouth:'open',hand:'open'}));
- H.fall=[0,1].map(k=>heroPose([0,-15,.1,.1,2.1+k*.3,2.5,-2-k*.3,-2.4,.8,-.4,.2,-.2,-.9,.4],{eye:'wide',ly:1,q:2.6+k,hand:'open'}));
+ H.up=[0,1].map(k=>heroPose([0,-15,.02,-.3,2.7+k*.12,2.9,-2.6,-2.9,.25,-.5,.7,-.1,-.7,.8],{eye:'focus',ly:-1,q:-2+k,hand:'open'}));
+ H.fall=[0,1].map(k=>heroPose([0,-15,.1,.1,1.5+k*.25,1.9+k*.3,-2-k*.3,-2.4,.8,-.4,.2,-.2,-.9,.4],{eye:'wide',ly:1,q:2.6+k,hand:'open'}));
  H.hurt=[heroPose([0,-16,-.7,.2,2.1,2.4,1.6,2,1.2,.8,-.5,.7,.2,-.4],{eye:'shut',mouth:'open',hand:'open'})];
- H.surf=[0,1].map(k=>heroPose([-1,-10-k*.5,.3,-.1,1.75+k*.1,1.9,-1.8-k*.1,-1.6,1.05,-.35,.1,-.85,-.95,.1],{eye:'focus',hand:'open',mouth:'open'}));
+ H.surf=[0,1].map(k=>heroPose([-1,-10-k*.5,.3,-.1,1.75+k*.1,1.9,-1.8-k*.1,-1.6,1.05,-.35,.1,-.85,-.95,.1],{eye:'focus',hand:'open'}));
  H.crouch=[heroPose([-1,-9,.6,.2,.9,1.6,.3,1.2,1.3,-.9,0,.8,-1.4,0],{eye:'focus',ly:1})];
- H.fly=[0,1].map(k=>heroPose([-6,-17,1.25,-.8,1.75,1.65,-1,-.6,-1.35-k*.12,-1.5,-1.1,-1.2,-1.7+k*.15,-1.2],{eye:'focus',q:-1+k,mouth:'open'}));
- H.conduct=Array.from({length:8},(_,k)=>{const a=k/8*TAU;return heroPose([-1,-13,.02,-.12*cos(a)*0-.08,a,a,-.7,-.2,.3,.1,0,-.35,-.2,0],{eye:'wide',lx:sin(a),ly:cos(a),hand:'point',mouth:'open'})});
- H.win=[0,1].map(k=>heroPose([-1,-13-k*.4,0,-.1,1.7,2.9+k*.15,-.9,1.1,.3,.05,0,-.45,-.1,0],{eye:'happy',mouth:'open',hand:'point'}));
+ H.fly=[0,1].map(k=>heroPose([-6,-17,1.25,-.8,1.75,1.65,-1,-.6,-1.35-k*.12,-1.5,-1.1,-1.2,-1.7+k*.15,-1.2],{eye:'focus',q:-1+k}));
+ H.conduct=Array.from({length:8},(_,k)=>{const a=k/8*TAU;return heroPose([-1,-13,.02,-.12*cos(a)*0-.08,a,a,-.7,-.2,.3,.1,0,-.35,-.2,0],{eye:'wide',lx:sin(a),ly:cos(a),hand:'point'})});
+ H.win=[0,1].map(k=>heroPose([-1,-13-k*.4,0,-.1,1.7,2.9+k*.15,-.9,1.1,.3,.05,0,-.45,-.1,0],{eye:'focus',hand:'point'}));
  H.sleep=[0,1].map(k=>heroPose([-4,-6,-.35,.5+k*.03,.9,1.7,.4,1.2,1.45,1.0,-.5,1.6,.7,-.4],{eye:'shut',mouth:'o',sq:1-k*.015}));
  // fists and feet
  H.guard=[0,1].map(k=>heroPose([-1,-12.5-k*.5,.22,-.08,1.1,2.5+k*.1,.5,2.2,.6,-.1,0,-.7,-.5,.1],{eye:'focus'}));

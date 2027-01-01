@@ -13,7 +13,7 @@ function snapCam(){const a=G.hero;if(!a)return;G.cam.x=a.x+40;G.cam.y=a.y-46;G.c
 function moveCam(dt){Scr.az=toward(Scr.az||0,G.W.arena&&G.boss&&!G.W.fly?1:0,dt*1.2);const a=G.hero,c=G.cam,k=viewK();c.w=Scr.w/k;c.h=Scr.h/k;if(G.mode==='title'||G.mode==='select'){return}if(surfCam(dt))return;if(G.W.fly&&G.mode==='play'){c.x=430;c.y=415;const free=Pad.stickTop||Gp.on;if(!Pad.pen){Pad.s=min(Pad.w/870,(Pad.h-34-(free?16:92))/600);Pad.cam.x=430;Pad.cam.y=120-(34-Pad.h*Pad.cy)/Pad.s}return}if(!Pad.pen){G.tr=trailNow();G.trL=null;const v=trailView()||(G.trL=loopView());if(v)G.trV=v;G.trk=toward(G.trk||0,v?1:0,dt*2);if(!G.trk&&!v)G.trV=null;Pad.z=toward(Pad.z||1,v?v.s/Pad.s0:G.super&&!G.boss?.55:1,dt*1.6)}const run=G.sk&&G.sk.run,f=min(1,dt*60);
  let tx=a.x+clamp(a.speed*13+a.dir*24,-120,120),ty=a.y-44+clamp(a.vy*7,-50,60)+(G.W.life?seaDip(G.W,a):0);if(run){tx=a.x+clamp((run.p[min(run.p.length-1,floor(run.d/3)+36)][0]-a.x)*.8,-100,100);ty=a.y-30}
  const bx=G.boss&&G.boss.sheet?450:G.boss&&G.boss.mid?G.boss.mid(a):G.boss?clamp((a.x+G.boss.x)/2,a.x-250,a.x+250):0;if(G.boss){tx=bx;ty=(G.boss.base||(G.boss.mid?816:748))-c.h/2}else if(G.lockCam){tx=G.lockCam[0];ty=G.lockCam[1]}
- const sh=G.boss&&G.boss.sheet;if(!Pad.pen)Pad.s=sh?lerp(Pad.s,Pad.ss,min(1,.2*f)):G.boss?lerp(Pad.s,Pad.bs,min(1,.2*f)):Pad.s0*(Pad.z||1);if(sh&&!Pad.pen){Pad.cam.x+=(450-Pad.cam.x)*.25*f;Pad.cam.y+=(455-((Pad.h-(Pad.stickTop?30:140))/2+16-Pad.h*Pad.cy)/Pad.s-Pad.cam.y)*.25*f}
+ const pk=a.peek&&!G.boss&&!Pad.pen?a.peek:0;if(pk){ty+=pk*min(190,c.h*.42);Pad.cam.y+=pk*min(190,c.h*.42)*.14*f}const sh=G.boss&&G.boss.sheet;if(!Pad.pen)Pad.s=sh?lerp(Pad.s,Pad.ss,min(1,.2*f)):G.boss?lerp(Pad.s,Pad.bs,min(1,.2*f)):Pad.s0*(Pad.z||1);if(sh&&!Pad.pen){Pad.cam.x+=(450-Pad.cam.x)*.25*f;Pad.cam.y+=(455-((Pad.h-(Pad.stickTop?30:140))/2+16-Pad.h*Pad.cy)/Pad.s-Pad.cam.y)*.25*f}
  const penning=G.slow>.3||Pad.pen;if(!penning&&(G.tr||G.trL)&&G.trV&&!sh){Pad.cam.x+=(G.trV.x-Pad.cam.x)*.14*f;Pad.cam.y+=(G.trV.y-Pad.cam.y)*.14*f;tx+=clamp((G.trV.tx-tx)*.45,-70,110);ty+=clamp((G.trV.ty-ty)*.45,-80,40)}else if(!penning&&!sh){Pad.cam.x+=((G.boss?bx:a.x+a.dir*46+a.speed*8)-Pad.cam.x)*.14*f;Pad.cam.y+=((G.boss?700-(Pad.h*(1-Pad.cy)-(Pad.stickTop?60:150))/Pad.s:a.y-70)-Pad.cam.y)*.14*f}
  if(penning&&!G.lockCam&&!(G.boss&&G.boss.mid)&&G.slow>.05){tx=Pad.cam.x;ty=Pad.cam.y;if((G.tr||G.trL)&&G.trV){tx=G.trV.tx;ty=G.trV.ty}}
  c.x+=(tx-c.x)*(penning?.16:.13)*f;c.y+=(ty-c.y)*(abs(ty-c.y)>90?.2:.11)*f;
@@ -33,9 +33,9 @@ function heroFrame(a){const H=HH(),T=G.T,r=G.sk&&G.sk.run,sp=abs(a.speed);if(sur
  if(a.winding)return[H.ball[T&7],0,1];if(a.rolling)return[H.ball[floor(a.x*.05+(a.ground?0:T*.5))&7],0,1];
  if(!a.ground)return a.vy<0?[H.up[(T>>3)&1],0]:[H.fall[(T>>2)&1],0];
  if(Pad.pen&&Pad.pen.moved&&sp<1.5){const l=Pad.pen.w[Pad.pen.w.length-1],q=atan2((l[0]-a.x)*a.dir,l[1]-a.y+18);return[H.conduct[round(q/(TAU/8))&7],a.angle]}
- if(a.skid)return[H.skid[(T>>2)&1],a.angle];if(G.stick[1]>.6&&sp<.5)return[H.crouch[0],0];
+ if(a.skid)return[H.skid[(T>>2)&1],a.angle];if(a.look){const k=abs(a.look),L=a.look<0?H.lookUp:H.lookDown;return[L[k<.3?0:k<.65?1:k<1?2:3+((T>>4)&1)],a.angle]}
  if(sp<.25){a.idle=(a.idle||0)+1;return a.idle>420?[H.bored[(T>>4)&1],a.angle]:[(T%170<7)?H.idle[4]:H.idle[(T>>4)&3],a.angle]}a.idle=0;
- const f=a.anim=(a.anim||0)+sp*.045;return sp<4?[H.walk[floor(f*1.7)&7],a.angle]:sp<9?[H.run[floor(f)&7],a.angle]:[H.dash[(T>>1)&3],a.angle]}
+ const f=a.anim=(a.anim||0)+sp*.045;return sp<4?[H.walk[floor(f*1.7)&7],a.angle]:sp<9?[H.run[floor(f*1.5)%12],a.angle]:[H.dash[(T>>1)&3],a.angle]}
 function drawHero(g,cx,cy,al){const a=G.hero;if(a.hurt&&!a.hurting&&(a.hurt>>2)&1&&!G.sk.run)return;const x=lerp(a.ox,a.x,al)-cx,y=lerp(a.oy,a.y,al)-cy+(a.wade?13:0),[im,rot,ball]=heroFrame(a),R0=round(rot/(PI/16))*PI/16;
  g.save();g.translate(round(x),round(y));if(G.sk.run&&!ball){g.translate(0,-18);g.rotate(R0);g.scale(a.dir,1);g.drawImage(im,-31,-34)}else{g.rotate(ball?0:R0);g.scale(a.dir,1);if(a.winding)g.scale(1.06,.94);g.drawImage(im,-31,-52+(ball&&!a.ground?0:ball?3:0))}g.restore();
  if(G.super){g.globalCompositeOperation='lighter';g.globalAlpha=.8+sin(G.T*.3)*.2;g.drawImage(A.glow.gold,round(x)-66,round(y)-84,132,132);g.globalAlpha=1;g.globalCompositeOperation='source-over'}if(G.peel){for(let i=0;i<22;i++){const q=G.T*.5+i*.29;g.fillStyle=i&1?'#f2314f':'#fff';g.fillRect(round(x+sin(q)*17),round(y-4+sin(q*2)*5),3,2)}}
@@ -125,6 +125,7 @@ function tick(){G.wt++;const a=G.hero;if(G.freeze>0){G.freeze--;return}
  if(G.ev)return tickEv();if(G.lift)return liftTick();if(G.tally)tallyTick();
  if(G.wake)tickWake();tickSuper();
  const gone=G.W.exit&&G.W.exit.t;if(gone)tickExit();const st=gone?[1,0]:G.busy?[0,0]:G.stick,down=st[1]>.55&&abs(st[0])<.6;if(a.hurting)a.hurting--;const tap=G.tapQ;G.tapQ=0;a.advance(down?0:st[0],down,!!tap);
+ {const k=a.ground&&!G.busy&&G.mode==='play'&&!G.W.fly&&!G.sk.run&&!a.winding&&!a.rolling&&!a.skid&&!Pad.pen&&abs(a.speed)<.6&&abs(st[0])<.3?st[1]<-.5?-1:st[1]>.55?1:0:0;a.look=toward(a.look||0,k,k?.11:.2);a.lkT=k&&abs(a.look)>=1?(a.lkT||0)+1:0;a.peek=toward(a.peek||0,a.lkT>16?k:0,.045)}thinkTick();
  if(!G.busy||G.mode==='title')updateEnts();if(G.boss&&!G.fading){G.boss.update()}
  if(a.ground)G.ink=min(100,G.ink+(a.lane&&a.lane.rail?1.2:.85));else if(!G.sk.run)G.ink=min(100,G.ink+.14);if(G.boss)G.ink=min(100,G.ink+.25);
  if(G.over){G.over--;if(G.over%3===0)G.trail.push([a.x,a.y-18,14,'infinity'])}else if(abs(a.speed)>9&&G.wt%2)G.trail.push([a.x,a.y-18,8,'fast']);

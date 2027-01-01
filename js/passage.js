@@ -101,4 +101,4 @@ function seaRise(g,w,h,k,T){const c=['#dffcf4','#8fe0d8','#3ab0c0','#1a78b0','#1
 // ---------- what follows what ----------
 const ORDER=['lull','lull2','bell','ink','ink2','blot','tide','deep','storm','bean','luna'];
 const TITLE={lull:'LULLABY HILLS\nACT 1 CLEAR',lull2:'LULLABY HILLS\nACT 2 CLEAR',bell:'THE DRAGON SLEEPS\nBOSS CLEAR',ink:'INKWELL\nACT 1 CLEAR',ink2:'INKWELL\nACT 2 CLEAR',blot:'THE RUBOUT, RUBBED OUT\nBOSS CLEAR',tide:'TIDEPAPER COAST\nACT 1 CLEAR',deep:'TIDEPAPER COAST\nACT 2 CLEAR',storm:'STORMGLASS LIGHTHOUSE\nACT 1 CLEAR',bean:'THE BEANSTALK\nACT 2 CLEAR'};
-function passOn(){const id=G.chap,go=ORDER[ORDER.indexOf(id)+1];tally(TITLE[id]||'ACT CLEAR',()=>{const nx=()=>{if(['blot','luna','blank'].includes(go))loadChap(go);else into(go,ENTRY[go]&&ENTRY[go]())};PASS[id]?PASS[id](nx):nx()})}
+function passOn(){const id=G.chap,go=ORDER[ORDER.indexOf(id)+1];tally(TITLE[id]||'ACT CLEAR',()=>{const on=f=>MEMORY[id]?remember(id,f):f(),nx=()=>{if(['blot','luna','blank'].includes(go))loadChap(go);else into(go,ENTRY[go]&&ENTRY[go]())};on(()=>PASS[id]?PASS[id](nx):nx())})}
