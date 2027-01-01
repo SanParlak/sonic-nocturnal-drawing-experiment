@@ -5,6 +5,8 @@ A dual-screen 16-bit action platformer for phones, computers and controllers. Th
 **Play:** serve this folder (`python3 -m http.server`) and open it in a browser. There is nothing to install or build.
 
 - **Part One** is the dream. All of its art is drawn by code in `js/`.
+- **Part One is built in zones**: two acts and a boss, joined without a cut (`js/zones.js`). Lullaby Hills is the finished model: Act 1 runs past a sleeping clock tower, Act 2 is the same hills after it wakes, and the Alarmist is fought by tracing moves Sonic then performs (`js/duel.js`). Every open-air act has a ground route, a middle route and a sky route, and its emerald is hidden on the highest one. In third person nobody runs, jumps or survives a hole for you.
+- Part Two is locked while Part One is finished (`P2LOCK` in `js/awake.js`), except its last fight. All emeralds are handed out once for testing (`Rec.load` in `js/super.js`).
 - **Part Two** is awake, in real places. The seven emeralds have scattered, one to each city: San Francisco, New York, Rio de Janeiro, Vice Coast and Tokyo. The last two are the eyes of the Last Train, which only stops for somebody who has the other five. Tokyo and the train are drawn in code, like the dream. Trace a trail of rings on the sketchpad and he light-speed dashes along it. From Vice Coast on, a city is half platforming and half drawing: the way out is a sign on the street, the emerald is somewhere high above it, and nobody jumps the gaps in the third-person road for you.
 
 ## How the cities are made

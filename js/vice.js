@@ -92,7 +92,7 @@ const CWP={
  lift(z,q,p){z=ceil(z/44)*44;p('slab',z+44,0,0,{L:264,hw:170,H:64});p('gap',z+308,0,0,{L:264});for(let k=0;k<9;k++)p('ring',z+250+k*42,0,k<2?92:92+sin((k-1)/7*PI)*30);return 1000},
  holes(z,q,p){z=ceil(z/44)*44;let s=q()<.5?-1:1;for(let j=0;j<3;j++){p('gap',z+j*352+88,s*80,0,{L:176,half:1});for(let k=0;k<4;k++)p('ring',z+j*352+100+k*46,-s*80);s=-s}return 1240}};
 Object.assign(PIECES,CWP);
-ROADS.causeway={len:14200,theme:'vice',song:'vice',c0:['#4a4a52','#3a3a42'],c1:['#5ff0e0','#ff5fb0'],edge:'#ffe6c0',side:'#2a2a44',fog:'#e88aa0',wallE:'#ff5fb0',title:'THE BRIDGES ARE UP',causeway:1,manual:1,use:['traffic','convoy','bridge1','bridge2','lift','holes','wave','swing','bounce','diamond']};SIGN.causeway='bridge2';
+ROADS.causeway={len:14200,theme:'vice',song:'vice',c0:['#4a4a52','#3a3a42'],c1:['#5ff0e0','#ff5fb0'],edge:'#ffe6c0',side:'#2a2a44',fog:'#e88aa0',wallE:'#ff5fb0',title:'THE BRIDGES ARE UP',causeway:1,use:['traffic','convoy','bridge1','bridge2','lift','holes','wave','swing','bounce','diamond']};SIGN.causeway='bridge2';
 // how close he is to the next hole he is lined up with
 const nextGap=()=>R.gap.find(g=>!g.sky&&g.z+g.L>R.z&&g.z-R.z<900&&(!g.half||R.u*g.u>-900));
 function causewayScene(q){const I=n=>City.im['vice/'+n],c=R.c;for(let x=620,i=0;x<c.len+700;x+=190,i++)for(const s of[-1,1])R.scn.push(i%3===1?{z:x,u:s*176,h:0,im:City.im.lamp1,sc:2,lamp:1}:{z:x+(s>0?60:0),u:s*188,h:-4,im:I('palm'),sc:1.5});for(let x=1000;x<c.len+800;x+=420+q()*260){const s=q()<.5?-1:1;R.scn.push({z:x,u:s*(560+q()*420),h:-64,im:I(q()<.5?'yacht':'isle'),isle:1,sc:2.2})}for(const g of R.gap)if(!g.half)for(const s of[-1,1])for(const e of[g.z-14,g.z+g.L+14])R.scn.push({z:e,u:s*204,h:0,im:I('barrier'),sc:1.7})}

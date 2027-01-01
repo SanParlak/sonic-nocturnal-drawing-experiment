@@ -54,7 +54,7 @@ class Alarmist extends Brawler{
  tick(up){const h=heroC(),a=atan2(h[1]-this.y,h[0]-this.x);let b=this.hour,n=0;do b=up||this.y>600?-PI/2+(hash(++this.n,3)-.5)*2.7:a+(hash(++this.n,5)<.5?-1:1)*(1.1+hash(this.n,7)*.9);while(++n<9&&(abs(atan2(sin(b-this.hour),cos(b-this.hour)))<.7||this.y+sin(b)*100>680));this.hour=b;Snd.sfx('star',this.n%7)}
  hit(n,why){const p=this.ph,lo=(3-p)*6;this.hp=max(lo,this.hp-n);this.flash=22;Snd.sfx('hit');Snd.sfx('bell');Snd.sfx('boom');G.shake=13;G.freeze=9;G.score+=400*n;spark(this.x,this.y,26,['#ffc83d','#f2314f','#fff'],6);pop(this.x,this.y-88,why,'#ffe27a',20);
   if(this.st==='bed')return this.die();
-  if(this.hp<=0){this.bells=[];this.stabs=[];this.rain=[];this.waves=[];this.go('bed');say('FINISH HIM','ONE LINE, STRAIGHT THROUGH')}
+  if(this.hp<=0){this.bells=[];this.stabs=[];this.rain=[];this.waves=[];this.go('bed');say('FINISH HIM','ONE LAST LINE')}
   else if(this.ph!==p){this.seq=-1;this.go('dizzy');say(this.ph===2?'NOW HE IS AWAKE TOO':'HE IS RUNNING LATE','')}
   else if(this.combo>=3)this.go('burst');else{this.t=min(this.t,20);this.tick(this.st==='stuck')}}
  die(){this.hp=0;this.go('dead');G.freeze=16;G.flash=1;Snd.play(null);say('GOOD NIGHT','')}

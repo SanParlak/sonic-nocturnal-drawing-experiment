@@ -84,7 +84,7 @@ class Sketch extends MoonCastAbility{
 function spline(q){const o=[];for(let i=0;i<q.length-1;i++){const a=q[max(0,i-1)],b=q[i],c=q[i+1],d=q[min(q.length-1,i+2)];for(let k=0;k<10;k++){const t=k/10,t2=t*t,t3=t2*t;o.push([0,1].map(n=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t2+(3*b[n]-a[n]-3*c[n]+d[n])*t3)))}}o.push(q[q.length-1]);return o}
 
 // ---------- things that happen ----------
-const FOES={sheep:1,moth:1,snail:1,owl:1,ray:1};
+const FOES={tick:1,sheep:1,moth:1,snail:1,owl:1,ray:1};
 function killFoe(e){if(e.dead)return;if(!G.hero.ground&&G.mode==='play'){G.sky=(G.sky||0)+1;if(G.sky>2){G.ink=min(100,G.ink+10);G.score+=50*G.sky;if(G.sky%4===0){say('SKY CHAIN','×'+G.sky);Snd.sfx('star',G.sky)}}}e.dead=true;G.kills++;G.hit++;G.hitT=70;const k=G.hit;Snd.sfx('pop',k-1);G.score+=100*min(8,k);G.ink=min(100,G.ink+14);G.freeze=max(G.freeze||0,2);
  spark(e.x,e.y,16,e.k==='sheep'?['#fff','#d5d9ff','#aab4ea']:e.k==='moth'?['#ffcf4a','#c86ad8','#fff']:['#8ff0e0','#ffb020','#fff'],3.4);pop(e.x,e.y-16,e.k==='sheep'?String(e.n||k):k>1?'×'+k:'100',e.k==='sheep'?'#ffffff':'#ffe27a',e.k==='sheep'?20:10)}
 function smash(s){if(s.off)return;s.off=true;Snd.sfx('tear');Snd.sfx('boom');G.shake=10;G.score+=300;for(let i=0;i<6;i++)spark(s.x+s.w/2,s.y+i*16+8,7,['#fff2d0','#f6dfb0','#cda878'],6,{vx:G.hero.dir*3,g:.2,s:3,l:40})}
@@ -124,6 +124,6 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
  updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);if(W.step)W.step(a);if(W.trails)updateTrails(W,a);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
- for(const t of W.trig)if(!t.used&&a.x>t.x-(t.k==='road'?8:0)&&!run&&!(a.lane&&a.lane.head)&&(t.k!=='road'||a.ground)){t.used=1;if(t.k==='road')return springRoad(t)}
+ for(const t of W.trig)if(!t.used&&a.x>t.x-(t.k==='road'?8:0)&&!run&&!(a.lane&&a.lane.head)&&(t.k!=='road'||a.ground)){t.used=1;if(t.k==='road')return t.go?springOn(t):springRoad(t)}
  if(a.ground&&!a.lane&&!a.loop&&W.floorAt(a.x-20)<VOID/2&&W.floorAt(a.x+20)<VOID/2)G.safe=[a.x,a.y];
  if(a.y>W.h+80){Snd.sfx('slow');G.sk.run=null;const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-300);a.hurt=80;say(W.real?'BACK ON YOUR FEET':'THE DREAM LOOPS','');spark(a.x,a.y,20,INKC,3);G.ink=max(G.ink,70);snapCam()}}

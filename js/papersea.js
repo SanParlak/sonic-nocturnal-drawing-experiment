@@ -53,7 +53,7 @@ Object.assign(LEVELS,{
   b.demo(-80,240,'GATHER THEM IN A CIRCLE',ringPts(210,-100,84),{fix:1});for(let i=0;i<6;i++){const a=i/6*TAU;b.ent('moth',210+cos(a)*42,-100+sin(a)*40,{r:8})}b.flat(420);b.ferris(300,30,130,5,-.009);b.ferris(640,-60,150,6,.007);b.pit(960,360);b.ent('pillow',-930,360,{p:10.4});b.ent('pillow',-480,360,{p:10.4});b.ent('pillow',-26,360,{p:10.4});b.curve(t=>[-900+t*840,-120-sin(t*PI*3)*80],24);b.ent('owl',-480,330);b.flat(220).lamp(-140);
   // the whole carnival
   {const p=Array.from({length:7},(_,i)=>[190+i*70,-70-(i&1?100:0)-sin(i/6*PI)*50]),c=b.bulbs(p,{big:1});b.darkness(1000,c);b.demo(-40,760,'LIGHT THE WHOLE CARNIVAL',p,{fix:1});b.flat(820);b.ent('snail',-360,0,{r:80});c.gate=b.gate(-40,1100)}
-  b.line(20,-24,260,-24,8);b.slope(300,60).loop(88).flat(420);b.ent('door',-190,0,{go:'storm'});
+  b.line(20,-24,260,-24,8);b.slope(300,60).loop(88).flat(420);b.ent('door',-190,0,{go:'bean'});
   const W=b.done();W.start=[90,1000];W.swim=1;W.phys={air_gravity_strength:.1,jump_velocity:4.6,fall_cap:4.2};return W},
  storm(){const b=new Build('storm',3100,2700);
   b.flat(460).lamp(-370);b.line(-240,-24,-80,-24,5);

@@ -9,14 +9,14 @@ class World{
  solidAt(x,y,r=12){for(const s of this.solids)if(!s.off&&x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h)return s;return null}
  // pre-drawn terrain columns
  chunk(i){let c=this.chunks[i];if(c)return c;const W=128,H=this.h,p=new PX(W,H),m=MAT[this.mat],x0=i*W,L0=LOOK[this.mat],dk=L0.dark;
-  for(let x=0;x<W;x++){const X=x0+x,f=this.floorAt(X);if(f<VOID/2){const t=floor(f),bl=L0.fuzz?floor(hash(X,7)*L0.fuzz):0;for(let k=1;k<=bl;k++)p.set(x,t-k,k<3?L0.f1:L0.f0);
+  for(let x=0;x<W;x++){const X=x0+x,f=this.floorAt(X);if(f<VOID/2){const t=floor(f),PX0=X+(this.mx||0),PY0=this.my||0,bl=L0.fuzz?floor(hash(PX0,7)*L0.fuzz):0;for(let k=1;k<=bl;k++)p.set(x,t-k,k<3?L0.f1:L0.f0);
     // cliff faces get a lit rim
-    const l=this.floorAt(X-6),r=this.floorAt(X+6);for(let y=max(0,t);y<H;y++){const d=y-t;let q=d>340?dk:m(X,y,d);if(d>14&&((l>y&&l-f>40)||(r>y&&r-f>40)))q=mix32(q,L0.rim,.35);p.d[y*W+x]=q}}}
+    const l=this.floorAt(X-6),r=this.floorAt(X+6);for(let y=max(0,t);y<H;y++){const d=y-t;let q=d>340?dk:m(PX0,y+PY0,d);if(d>14&&((l>y&&l-f>40)||(r>y&&r-f>40)))q=mix32(q,L0.rim,.35);p.d[y*W+x]=q}}}
   for(const L of this.loops)if(L.x+300>x0&&L.x-60<x0+W)for(let s=0;s<L.len;s+=.5){const q=L.at(s),nx=-sin(q[2]),ny=cos(q[2]);if(s<30||s>L.len-30)continue;for(let t=0;t<17;t+=.7){const xx=floor(q[0]+nx*t)-x0,yy=floor(q[1]+ny*t);if(xx>=0&&xx<W&&yy>=0&&yy<H&&yy<L.y-1)p.d[yy*W+xx]=t>15?L0.seam:t<9?m(s|0,t|0,t|0):((s>>4)&1?L0.l0:L0.l1)}}
   return this.chunks[i]=p.canvas()}
  bakeSome(cx){const n=ceil(this.w/128),c=floor(cx/128);for(let d=0;d<n;d++)for(const i of[c+d,c-d])if(i>=0&&i<n&&!this.chunks[i]){this.chunk(i);return}}
- surfaceArt(s){if(s.art)return s.art;if(s.cloud)return cloudArt(s);if(s.drum||s.fall)return climbArt(s);const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
-  for(let x=0;x<w;x++){const f=s.at(s.x0+x)-s.dy-t+6,e=min(x,w-1-x),tp=min(1,sqrt(e/34)),bot=f+10+(th-8)*tp+vnoise(x*.13,s.x0&255)*9*tp;if(e<2)continue;for(let y=floor(f);y<bot;y++)p.set(x,y,y>bot-2?L0.seam:m(x+floor(s.x0),y+floor(t),y-floor(f)));if(L0.fuzz){const bl=floor(hash(x+s.x0,7)*(L0.fuzz-1));for(let k=1;k<=bl;k++)p.set(x,f-k,L0.f1)}if(L0.tas&&(x&15)===8&&tp>.9){for(let k=0;k<6;k++)p.set(x,bot+k,L0.rim);p.ell(x+.5,bot+7,2,2,L0.f1)}}
+ surfaceArt(s){if(s.art)return s.art;if(s.cloud)return cloudArt(s);if(s.hand)return s.ay=0,s.art=mkCanvas(1,1);if(s.drum||s.fall)return climbArt(s);const w=(s.ys.length-1)*8,t=min(...s.ys),b=max(...s.ys),th=s.th||34,p=new PX(w,ceil(b-t)+th+34),m=MAT[this.mat],L0=LOOK[this.mat];s.ay=t-6;
+  for(let x=0;x<w;x++){const f=s.at(s.x0+x)-s.dy-t+6,e=min(x,w-1-x),tp=min(1,sqrt(e/34)),bot=f+10+(th-8)*tp+vnoise(x*.13,s.x0&255)*9*tp;if(e<2)continue;for(let y=floor(f);y<bot;y++)p.set(x,y,y>bot-2?L0.seam:m(x+floor(s.x0)+(this.mx||0),y+floor(t),y-floor(f)));if(L0.fuzz){const bl=floor(hash(x+s.x0,7)*(L0.fuzz-1));for(let k=1;k<=bl;k++)p.set(x,f-k,L0.f1)}if(L0.tas&&(x&15)===8&&tp>.9){for(let k=0;k<6;k++)p.set(x,bot+k,L0.rim);p.ell(x+.5,bot+7,2,2,L0.f1)}}
   return s.art=p.canvas()}
 }
 class Build{
@@ -58,7 +58,7 @@ const LEVELS={
   b.plat(80,-250,200);b.plat(360,-330,260);b.star(490,-430,'THE RABBIT',RABBIT);b.line(110,-290,250,-290,5);b.ent('jar',480,-352);
   b.slope(420,230).lamp(30).flat(120);b.ent('boost',-30,0);b.loop(80).flat(60).hill(320,56);b.ent('snail',-160,0,{r:50});b.flat(80);
   // the canyon: trace the rings
-  const rp=t=>[40+t*640,-70-sin(t*PI*2)*62-t*50];b.slope(140,-44);b.demo(-200,90,'TRACE THE RINGS',Array.from({length:30},(_,i)=>rp(i/29)));b.curve(rp,20);
+  const rp=t=>[40+t*640,-70-sin(t*PI*2)*62-t*50];b.slope(140,-44);b.trail('loop',30,-60,640,-120,230,{soft:1});
   b.pit(680,260);b.ent('pillow',-620,260,{p:13.2});b.ent('pillow',-26,260,{p:13.2});b.ent('moth',-430,150);b.ent('moth',-250,130);b.line(-520,232,-160,232,9);b.ent('jar',-340,244);b.plat(-520,60,170);
   b.step(-50).flat(170).lamp(30);
   // draw away from him: a rail
@@ -74,10 +74,10 @@ const LEVELS={
   // cloud islands: any sentence you like
   b.slope(200,-90);
   b.curve(t=>[t*560,-90-sin(t*PI)*130],14);b.pit(720,280);
-  b.plat(-660,40,150,{mv:[0,44,.018]});b.plat(-420,-60,150,{mv:[50,0,.014]});b.plat(-200,20,150,{mv:[0,50,.02]});b.plat(-560,-210,170);b.plat(-300,-290,200);b.star(-200,-400,'THE KEY',KEYP);
+  b.plat(-660,40,150,{mv:[0,44,.018]});b.plat(-420,-60,150,{mv:[50,0,.014]});b.plat(-200,20,150,{mv:[0,50,.02]});b.plat(-560,-210,170);b.plat(-300,-290,200);b.star(-200,-400,'THE KEY',KEYP);b.trail('heart',-720,-90,-40,-110,230,{soft:1});
   b.ent('pillow',-690,280,{p:14.4});b.ent('pillow',-360,280,{p:14.4});b.ent('pillow',-26,280,{p:14.4});for(let i=0;i<4;i++)b.ent('sheep',-620+i*170,190-(i&1)*70,{n:i+6});b.ent('moth',-480,-110);b.ent('moth',-120,-60);b.ent('jar',-505,-236);b.line(-540,-250,-420,-250,4);
-  b.flat(200).lamp(-120).hill(360,60).ent('snail',-180,-58,{r:0});b.slope(500,170);b.ent('boost',-420,-150,{hid:1});b.loop(84).flat(160).slope(200,-40).flat(420);b.ent('door',-200,0,{go:'bell'});
-  const W=b.done();W.start=[90,1080];return W},
+  b.flat(200).lamp(-120).hill(360,60).ent('snail',-180,-58,{r:0});b.slope(500,170);b.ent('boost',-420,-150,{hid:1});b.loop(84).flat(160).slope(200,-40).flat(1900);b.line(-1500,-24,-1240,-24,6);
+  const W=b.W;W.tow={x:b.x-800,y:b.y};W.next={id:'lull2',x:b.x-800};b.done();W.start=[90,1080];return W},
  ink(){const b=new Build('ink',1900,1300);
   b.flat(420).lamp(-300);b.line(60-260,-24,200-260,-24,6);
   // only the paper knows
