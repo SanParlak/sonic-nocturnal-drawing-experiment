@@ -5,7 +5,7 @@ A dual-screen 16-bit action platformer for phones, computers and controllers. Th
 **Play:** serve this folder (`python3 -m http.server`) and open it in a browser. There is nothing to install or build.
 
 - **Part One** is the dream. All of its art is drawn by code in `js/`.
-- **Part Two** is awake, in real places. The seven emeralds have scattered, one to each city. San Francisco, New York, Rio de Janeiro and Vice Coast are open. Trace a trail of rings on the sketchpad and he light-speed dashes along it. From Vice Coast on, a city is half platforming and half drawing: the way out is a sign on the street, the emerald is somewhere high above it, and nobody jumps the gaps in the third-person road for you.
+- **Part Two** is awake, in real places. The seven emeralds have scattered, one to each city: San Francisco, New York, Rio de Janeiro, Vice Coast and Tokyo. The last two are the eyes of the Last Train, which only stops for somebody who has the other five. Tokyo and the train are drawn in code, like the dream. Trace a trail of rings on the sketchpad and he light-speed dashes along it. From Vice Coast on, a city is half platforming and half drawing: the way out is a sign on the street, the emerald is somewhere high above it, and nobody jumps the gaps in the third-person road for you.
 
 ## How the cities are made
 
