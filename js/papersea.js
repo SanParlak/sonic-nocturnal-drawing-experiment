@@ -28,12 +28,12 @@ Object.assign(LEVELS,{
   // boats: any sentence you like
   b.star(330,-330,'THE CRANE',CRANEP);b.curve(t=>[t*700,-60-sin(t*PI)*90],14);b.sea(760,230);b.plat(-660,-30,140,{mv:[0,26,.03]});b.plat(-430,-70,140,{mv:[36,20,.02]});b.plat(-200,-40,140,{mv:[0,30,.026]});b.plat(-460,-230,170);b.ent('moth',-520,-120);b.ent('moth',-280,-140);b.line(-440,-262,-320,-262,4);
   b.flat(180).lamp(-90);b.ent('boost',-20,0);b.loop(84).flat(60).slope(220,-60).flat(120);b.wall(0).flat(120);b.demo(-250,-125,'DRAW A DASH. SMASH THROUGH',[[30,-24],[320,-26]]);
-  b.flat(260);b.W.trig.push({x:b.x-100,k:'road',cfg:'wave',to:b.x+80});b.flat(320).lamp(-60);
+  b.flat(260);b.rush(2).lamp(-60);
   // the kite field: wind to wind
   b.demo(-40,190,'WIND THEM UP, THEN LEAN',ringPts(150,-70,50),{fix:1});b.wheelAt(150,-70,400);b.line(150,-140,150,-350,7);b.flat(250);b.sea(980,240);b.plat(-900,-290,130);b.plat(-660,-120,150);b.wheelAt(-585,-190,330);b.line(-585,-250,-585,-440,6);b.plat(-400,-330,150);b.star(-585,-600,'THE BOAT',BOATP);b.ent('moth',-760,-260);b.ent('moth',-470,-260);b.ent('jar',-325,-354);b.plat(-170,-190,120);b.line(-960,-24,-60,-24,22);
   // the sea cliff: hop, bounce, strike
   b.flat(200).lamp(-90).zone(760);b.teach(-60,330,20,-230,'FLICK UP TO JUMP',[0,-110]);b.teach(330,720,20,-420,'FLICK DOWN TO BOUNCE',[0,110]);b.teach(60,720,-231,-560,'FLICK AT A BUD TO STRIKE',[90,-60]);b.lift(120,-150,150);b.lift(300,-290,130,{fall:1});b.drum(430,-40,120);b.bud(430,-470);b.bud(600,-510);b.lift(130,-430,130);b.ent('moth',380,-170);b.line(490,-110,490,-330,6);b.ent('jar',190,-456);b.flat(720).step(-560);
-  b.flat(220).lamp(-130);b.ent('snail',-40,0,{r:40}).dir=1;b.demo(-120,50,'START OUTSIDE HIS RING FOR A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[90+t*430,-4-t*90+sin(t*PI)*34]}),{rail:1});b.curve(t=>[80+t*430,-30-t*88+sin(t*PI)*32],10);b.sea(520,220);b.step(-100).flat(260);b.ent('moth',-120,-80);b.ent('moth',-60,-110);
+  b.flat(220).lamp(-130);b.ent('snail',-40,0,{r:40}).dir=1;b.demo(-120,50,'HOLD STILL TILL IT TURNS YELLOW, THEN DRAW A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[90+t*430,-4-t*90+sin(t*PI)*34]}),{rail:1});b.curve(t=>[80+t*430,-30-t*88+sin(t*PI)*32],10);b.sea(520,220);b.step(-100).flat(260);b.ent('moth',-120,-80);b.ent('moth',-60,-110);
   b.slope(480,300).hill(420,70).slope(420,210);b.ent('boost',-300,-120,{hid:1});b.loop(88).flat(100).loop(88).flat(80);b.curve(t=>[t*600,-24-abs(sin(t*PI*3))*60],16);b.sea(620,200);b.flat(420);b.ent('door',-190,0,{go:'deep'});
   const W=b.done();W.start=[90,1400];return W},
  deep(){const b=new Build('deep',1900,1000);
@@ -46,7 +46,7 @@ Object.assign(LEVELS,{
   b.flat(240).lamp(-140);
   // the lights are out
   {const p=[[250,-60],[370,-170],[500,-90],[620,-190]],c=b.bulbs(p);b.darkness(1240,c);b.demo(-80,190,'YOUR LINES GIVE LIGHT',[[30,-30],[120,-110],[230,-30]]);b.demo(260,1130,'FOUR BULBS. ONE LINE',p,{fix:1});b.flat(180);b.ent('owl',330,0);b.hill(300,60).flat(80).step(50).flat(220).slope(200,-90);b.ent('snail',-240,60,{r:60});b.ent('moth',-120,-60);b.flat(260);b.line(-900,-120,-60,-60,14);c.gate=b.gate(-50,1100)}
-  b.flat(260).lamp(-190);b.flat(200);b.W.trig.push({x:b.x-100,k:'road',cfg:'drain',to:b.x+90});b.flat(260).lamp(-60);
+  b.flat(260).lamp(-190);b.flat(200);b.flat(260).lamp(-60);
   // the drop, then the shaft
   b.demo(-60,60,'DRAW DOWN. DIVE',[[110,-40],[112,60],[111,200],[112,360]]);b.line(112,40,112,400,8);b.flat(24).step(460).flat(520);b.star(-330,-250,'THE SEAHORSE',HORSEP);b.ent('owl',-90,0);b.ent('jar',-420,-60);b.lamp(-260);
   b.demo(-120,120,'SPIN A SPIRAL TO RISE',Array.from({length:44},(_,i)=>{const t=i/43,a=t*TAU*2.2;return[60+cos(a)*(10+t*48),-90+sin(a)*(10+t*48)]}));b.line(150,-60,150,-420,10);b.flat(220).step(-420).flat(220).lamp(-140);
@@ -63,8 +63,8 @@ Object.assign(LEVELS,{
   {const c=Array.from({length:16},(_,i)=>{const t=i/15;return[110+t*240,-70+sin(t*PI)*34]});b.demo(-150,350,'JOIN THE RODS. YOUR LINE IS THE WIRE',c,{fix:1});const r=b.rods(110,0,350,0);b.flat(460);r.gate=b.gate(-50,360)}
   b.flat(160);b.demo(-60,170,'CIRCLE THE PINWHEEL',ringPts(130,-74,52),{fix:1});b.wheelAt(130,-74,520);b.line(130,-150,130,-480,10);b.flat(210).step(-400).flat(260).lamp(-190);b.ent('snail',-90,0,{r:50});
   // rails across the shaft: lightning rides them
-  b.demo(-130,30,'START OUTSIDE HIS RING FOR A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[90+t*470,-6-t*130+sin(t*PI)*40]}),{rail:1});b.curve(t=>[90+t*470,-36-t*126+sin(t*PI)*38],11);b.pit(560,320);b.ent('pillow',-530,320,{p:16});b.ent('pillow',-26,320,{p:16.4});b.ent('moth',-380,120);b.ent('moth',-180,80);b.plat(-330,60,120);b.step(-140).flat(280).lamp(-170);b.star(-120,-260,'THE LAMP',LIGHTP);
-  b.ent('boost',-60,0);b.loop(88).flat(60);b.W.trig.push({x:b.x-40,k:'road',cfg:'bolt',to:b.x+240});b.flat(400).lamp(-120);
+  b.demo(-130,30,'HOLD STILL TILL IT TURNS YELLOW, THEN DRAW A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[90+t*470,-6-t*130+sin(t*PI)*40]}),{rail:1});b.curve(t=>[90+t*470,-36-t*126+sin(t*PI)*38],11);b.pit(560,320);b.ent('pillow',-530,320,{p:16});b.ent('pillow',-26,320,{p:16.4});b.ent('moth',-380,120);b.ent('moth',-180,80);b.plat(-330,60,120);b.step(-140).flat(280).lamp(-170);b.star(-120,-260,'THE LAMP',LIGHTP);
+  b.ent('boost',-60,0);b.loop(88).flat(60);b.rush(3).lamp(-120);
   // the tower: tier on tier
   {const p=Array.from({length:16},(_,i)=>{const t=i/15;return[60+t*250,-70-t*120+sin(t*PI)*20]});b.demo(-120,60,'JOIN THE RODS. YOUR LINE IS THE WIRE',p,{fix:1});const r=b.rods(60,0,310,-120);b.flat(200);b.plat(60,-120,130);b.flat(260);r.gate=b.gate(-40,420)}
   b.flat(80);b.plat(20,-130,140);b.plat(200,-240,140);b.ent('moth',180,-180);b.demo(-60,260,'SPIN A SPIRAL TO RISE',Array.from({length:44},(_,i)=>{const t=i/43,a=t*TAU*2.2;return[60+cos(a)*(10+t*48),-90+sin(a)*(10+t*48)]}));b.line(290,-60,290,-320,8);b.flat(380).step(-340).flat(240).lamp(-170);b.ent('snail',-60,0,{r:40});

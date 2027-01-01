@@ -50,7 +50,7 @@ const LEVELS={
   b.demo(0,560,'STICK TO RUN. TAP THE PAPER TO JUMP',null);
   b.flat(300).line(40,-24,200,-24,6).flat(260).hill(260,34).flat(60);
   // the first sentence: an arc
-  b.demo(-90,120,'START IN HIS RING. HE RIDES THE LINE',arcPts(20,-22,262,-196,70)).curve(t=>[50+t*190,-60-t*140-sin(t*PI)*62],5).flat(150).step(-170).flat(260);b.lamp(-190);
+  b.demo(-90,120,'DRAW A LINE. HE RIDES IT',arcPts(20,-22,262,-196,70)).curve(t=>[50+t*190,-60-t*140-sin(t*PI)*62],5).flat(150).step(-170).flat(260);b.lamp(-190);
   b.plat(-120,-178,240,{fn:t=>-sin(t*PI)*14});b.line(-90,-216,90,-216,6);
   // counting sheep: a zigzag
   b.demo(-60,380,'ZIGZAG THROUGH THE SHEEP',[[20,-20],[100,-96],[180,-26],[260,-96],[340,-26],[420,-96]]);
@@ -62,7 +62,7 @@ const LEVELS={
   b.pit(680,260);b.ent('pillow',-620,260,{p:13.2});b.ent('pillow',-26,260,{p:13.2});b.ent('moth',-430,150);b.ent('moth',-250,130);b.line(-520,232,-160,232,9);b.ent('jar',-340,244);b.plat(-520,60,170);
   b.step(-50).flat(170).lamp(30);
   // draw away from him: a rail
-  b.demo(-190,-24,'START OUTSIDE HIS RING FOR A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[80+t*440,-4-t*56+sin(t*PI)*30]}),{rail:1});
+  b.demo(-190,-24,'HOLD STILL TILL IT TURNS YELLOW, THEN DRAW A PLATFORM',Array.from({length:20},(_,i)=>{const t=i/19;return[80+t*440,-4-t*56+sin(t*PI)*30]}),{rail:1});
   b.curve(t=>[60+t*480,-26-t*56+sin(t*PI)*34],10);b.pit(520,300);b.ent('pillow',-460,300,{p:14});b.ent('pillow',-26,300,{p:14});b.ent('snail',-260,300,{r:90});b.line(-380,270,-140,270,7);
   b.step(-60).flat(260);b.ent('moth',-60,-70);b.plat(-260,-210,150);b.ent('jar',-190,-236);
   // the tower: a twister
@@ -70,7 +70,7 @@ const LEVELS={
   b.line(150,-60,150,-330,8).flat(200).step(-330).flat(140).lamp(-80);b.star(150,-190,'THE WHALE',WHALE);b.flat(240);b.plat(-160,-90,160);
   // eternity
   b.slope(260,70);const inf=Array.from({length:40},(_,i)=>{const t=i/39*TAU;return[60+sin(t)*70,-80+sin(t*2)*34]});b.demo(-60,250,'DRAW ∞ AND HOLD ON',inf).flat(420).wall(-60).slope(360,200);b.line(-300,-150,-40,-40,8).loop(84).loop(84).flat(60).wall(-20).slope(300,120).flat(120);b.ent('boost',-60,0);b.line(0,-24,200,-24,6);
-  b.flat(300);b.W.trig.push({x:b.x-120,k:'road',cfg:'dream',to:b.x+80});b.flat(300).lamp(-60);
+  b.flat(300);b.rush(0).lamp(-60);
   // cloud islands: any sentence you like
   b.slope(200,-90);
   b.curve(t=>[t*560,-90-sin(t*PI)*130],14);b.pit(720,280);
@@ -97,11 +97,9 @@ const LEVELS={
   // the orrery
   b.curve(t=>[80+t*840,-70-sin(t*PI*3)*70],24);b.gap(1000);for(let i=0;i<4;i++)b.plat(-900+i*220,10,130,{mv:[i&1?0:56,i&1?74:26,.016+i*.002],ph:i*1.6});b.plat(-700,-230,170);b.plat(-380,-290,190);b.star(-280,-400,'THE HAND',HAND);b.ent('moth',-600,-110);b.ent('moth',-300,-130);b.ent('owl',-640,-230);
   b.flat(260).lamp(-190).slope(300,-120).flat(200);b.ent('snail',-80,0,{r:60});b.ent('owl',-240,0);
-  b.demo(-120,220,'IT WANTS FOREVER',null).flat(260).wall(-46,{kind:'seal',glyph:'infinity',h:300,w:44}).flat(60).slope(420,260);b.line(-380,-250,-40,-50,10).loop(86).flat(40).wall(-20).loop(86).wall(0).flat(60).slope(260,-90);b.flat(300);b.W.trig.push({x:b.x-120,k:'road',cfg:'well',to:b.x+80});b.flat(300).lamp(-60);
+  b.demo(-120,220,'IT WANTS FOREVER',null).flat(260).wall(-46,{kind:'seal',glyph:'infinity',h:300,w:44}).flat(60).slope(420,260);b.line(-380,-250,-40,-50,10).loop(86).flat(40).wall(-20).loop(86).wall(0).flat(60).slope(260,-90);b.flat(300);b.rush(1).lamp(-60);
   b.curve(t=>[20+t*620,-90-sin(t*PI)*170],18);b.pit(660,300);b.ent('pillow',-620,300,{p:15});b.ent('pillow',-26,300,{p:15});b.plat(-520,60,140);b.plat(-300,-60,140,{mv:[0,60,.018]});b.star(-320,-330,'THE CROWN',CROWN);for(let i=0;i<4;i++)b.ent('sheep',-520+i*120,160+(i&1)*60,{n:i+10});b.ent('owl',-230,-60);
   b.flat(300).lamp(-180).slope(260,60);b.demo(-40,240,'QUIETLY NOW',null).flat(260).wall(-46,{kind:'seal',glyph:'spiral',h:300,w:44}).flat(420);b.ent('door',-190,0,{go:'blot'});
   const W=b.done();W.start=[90,1300];return W},
- bell(){const b=new Build('bell',900,700);b.flat(820);const W=b.done();W.start=[150,700];W.arena=1;return W},
- blot(){const b=new Build('blot',900,700);b.flat(900);const W=b.done();W.start=[150,700];W.arena=1;return W},
  dawn(){const b=new Build('dawn',900,640);b.slope(400,-70).flat(200).slope(500,90);b.star(-500,-300,'YOU',RABBIT);const W=b.done();W.stars=[];W.start=[470,570];W.arena=1;return W}
 };

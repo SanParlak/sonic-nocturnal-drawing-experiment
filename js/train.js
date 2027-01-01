@@ -49,6 +49,8 @@ class LastTrain extends Brawler{
  get X0(){return carX(this.i)}get mx(){return this.X0+TR.L/2}get soft(){return true}get free(){return this.open||this.st==='last'}
  get calm(){return['intro','loose','last','home'].includes(this.st)}
  get verb(){return this.st==='last'?'ITS LAST RAIL':''}
+ // while it is coming, a line laid sideways is always a rail
+ wants(s){return['wind','charge','beam','tickets'].includes(this.st)&&s.w>56&&s.w>s.h*.7&&s.L>90&&!['zigzag','spiral','infinity','circle'].includes(s.kind)}
  // the camera keeps to the carriage he is standing on
  mid(a){const g=this.st==='loose'&&this.i<TR.n-1?TR.L+TR.G:0;return clamp(a.x*.55+(this.X0+TR.L/2)*.45,this.X0+220,this.X0+TR.L-220+g)}
  reset(){const q=this.hist[this.hist.length-1];Object.assign(this,{x:q[0],y:q[1],ox:q[0],oy:q[1],an:PI,f:-1,t:0,open:0,held:0,kick:null,combo:0,flash:0,path:null,beam:null,cap:null,jaw:0,sc:1,chp:TR.hp[this.i],seq:-1});this.gift();this.st='intro';if(G.W)G.W.start=[this.X0+130,TR.y]}

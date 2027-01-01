@@ -85,5 +85,11 @@ function bakeHero(){const H={};
  H.conduct=Array.from({length:8},(_,k)=>{const a=k/8*TAU;return heroPose([-1,-13,.02,-.12*cos(a)*0-.08,a,a,-.7,-.2,.3,.1,0,-.35,-.2,0],{eye:'wide',lx:sin(a),ly:cos(a),hand:'point',mouth:'open'})});
  H.win=[0,1].map(k=>heroPose([-1,-13-k*.4,0,-.1,1.7,2.9+k*.15,-.9,1.1,.3,.05,0,-.45,-.1,0],{eye:'happy',mouth:'open',hand:'point'}));
  H.sleep=[0,1].map(k=>heroPose([-4,-6,-.35,.5+k*.03,.9,1.7,.4,1.2,1.45,1.0,-.5,1.6,.7,-.4],{eye:'shut',mouth:'o',sq:1-k*.015}));
+ // fists and feet
+ H.guard=[0,1].map(k=>heroPose([-1,-12.5-k*.5,.22,-.08,1.1,2.5+k*.1,.5,2.2,.6,-.1,0,-.7,-.5,.1],{eye:'focus'}));
+ H.punch=[heroPose([2,-12.5,.5,-.34,1.62,1.58,-1.1,.4,.95,.1,0,-.8,-.95,.3],{eye:'focus',mouth:'open',q:2}),heroPose([1,-12.5,.3,-.2,-.9,.5,1.62,1.6,.7,0,0,-.9,-.7,.3],{eye:'focus',mouth:'open',q:1})];
+ H.kick=[heroPose([0,-14,-.62,.5,-.9,.2,-1.2,-1.6,1.72,1.66,-1.1,-.25,-.35,.1],{eye:'focus',mouth:'open',q:1}),heroPose([0,-14,-.3,.25,1.2,2.2,-1.1,-1.5,1.2,.2,-.4,-.3,-.5,.1],{eye:'focus'})];
+ H.upper=[heroPose([0,-17,-.12,-.3,2.9,3.05,-.5,.5,.5,-.7,.4,-.5,-1.1,.7],{eye:'focus',ly:-1,mouth:'open',q:-1})];
+ H.axe=[heroPose([0,-16,-.3,.45,-1,-1.5,-1.5,-2,1.1,.9,-.6,-.6,-1.5,.6],{eye:'focus',ly:1,mouth:'open',q:3}),heroPose([0,-16,-.5,.4,1.5,2.4,-1.3,-1.9,2.5,2.6,-2,-.4,-1,.4],{eye:'focus',ly:1})];
  H.back=cyc(8,t=>heroBack(t/TAU));H.backL=cyc(8,t=>heroBack(t/TAU,{tilt:-.25}));H.backR=cyc(8,t=>heroBack(t/TAU,{tilt:.25}));
  return H}

@@ -1,7 +1,7 @@
 'use strict';
 // ---------- ZONES: two acts and a boss, and nobody ever turns the lights off in between ----------
 // The next act is built out of sight with the same ground and the same tower in it. When he runs past, the worlds change places under his feet.
-const ZONES=[['Lullaby Hills',['lull','lull2','bell']],['Inkwell',['ink','blot']],['Tidepaper Coast',['tide','deep']],['The Sky',['bean','luna']]];
+const ZONES=[['Lullaby Hills',['lull','lull2','bell']],['Inkwell',['ink','ink2','blot']],['Tidepaper Coast',['tide','deep']],['The Sky',['storm','bean','luna']]];
 const joinShift=(W1,W2,X1)=>[W2.join.x-X1,W2.join.y-W1.floorAt(X1)];
 function prepare(id,X1){if(G.pre&&G.pre.from===G.W)return;const W=LEVELS[id](),[dx,dy]=joinShift(G.W,W,X1),o=G.W;W.mx=(o.mx||0)-dx;W.my=(o.my||0)-dy;if(W.mat==='alarm')AL.d0=1750+W.mx;
  // the ground both acts share keeps the very same flowers
@@ -15,15 +15,10 @@ function slideTo(id){const p=G.pre,o=G.hero,W1=G.W,c={...G.cam},pc={...Pad.cam},
  Object.assign(G.cam,c,{x:c.x+dx,y:c.y+dy});Object.assign(Pad.cam,{x:pc.x+dx,y:pc.y+dy});G.lastF=W.join.y;G.safe=[a.x,W.join.y];
  W.run=(W1.run||0)-dx;W.skyY=(W1.skyY??W1.start[1])+dy;W.moon0=(W1.moon0||0)+(G.cam.x/W.w-c.x/W1.w)*.16;G.mode='play';if(W.al&&W1.al)W.al.t=W1.al.t;save()}
 function nextAct(a){const W=G.W,n=W.next;if(!n||G.busy)return;if(a.x>n.x-3200)prepare(n.id,n.x);bakeAhead();
- if(a.x>n.x-(n.at||400)&&(!G.sk.run&&!Pad.pen&&!G.lift||a.x>n.x+300)){G.sk.run=null;Pad.pen=null;slideTo(n.id);if(n.then)n.then()}}
-// from one zone to the next: a spring, the sky, and the new ground coming up
-function dropInto(id){newWorld(id);const W=G.W,a=G.hero,X=W.start[0]+90;G.mode='play';if(W.fly||W.swim){G.busy=false;return}const f=W.floorAt(X);a.place(X-120,f-DROP);a.ground=false;a.rolling=true;G.busy=true;G.lift={k:'down',t:0,x:X,y:f}}
-const ZCARD={ink:['INKWELL','Act 1'],blot:['INKUBUS','It eats what you draw'],tide:['TIDEPAPER COAST','Act 1'],deep:['TIDEPAPER COAST','Act 2. Under it'],bean:['THE BEANSTALK','Act 1'],luna:['THE MOON','It has been watching you all night']};
-function arrive(id){$('hud').hidden=false;Snd.play(id==='luna'?'title':id);const c=ZCARD[id];if(c)card(...c);G.sk.run=null;save()}
-function passOn(go){const a=G.hero,W=G.W;Rec.lv(G.chap).won=1;Rec.save();say('ACT CLEAR',G.rings+' RINGS');G.words=G.words.slice(-60);
- liftOff(a.x,()=>{keepFrame();if(['blot','luna','blank'].includes(go)){loadChap(go);return}dropInto(go);arrive(go)})}
-function zoneSpring(x,cfg,go){const t={k:'road',cfg,x,at:x,to:x+40,go};G.W.trig.push(t);Snd.sfx('boom');Snd.sfx('spring');G.shake=8;const f=G.W.floorAt(x);spark(x,f-8,30,['#ffd45c','#fff','#8ff6ff'],5,{vy:-2});return t}
-function springOn(t){liftOff(t.at,()=>startRoad(t.cfg,()=>{G.mode='play';snapCam();moveCam(0);G.flash=max(G.flash,.28);arrive(t.go)},{from2D:1,sky:1,land:()=>dropInto(t.go)}))}
+ if(a.x>n.x-(n.at||400)&&a.ground&&!G.sk.run&&!Pad.pen&&!G.lift||a.x>n.x+300){G.sk.run=null;Pad.pen=null;tally(TITLE[G.chap],()=>{slideTo(n.id);G.hero.speed=5;if(n.then)n.then()})}}
+// what each place is called when he gets there
+const ZCARD={lull:['LULLABY HILLS','Act 1'],lull2:['LULLABY HILLS','Act 2'],ink:['INKWELL','Act 1. Where unread books dream'],ink2:['INKWELL','Act 2. The spill'],blot:['THE RUBOUT','It hates every line you draw'],tide:['TIDEPAPER COAST','Act 1. A sea you can skip across'],deep:['TIDEPAPER COAST','Act 2. What sank, and kept dancing'],storm:['STORMGLASS LIGHTHOUSE','The Sky, Act 1'],bean:['THE BEANSTALK','The Sky, Act 2. Up is the only way'],luna:['THE MOON','It has been watching you all night'],blank:['THE UNFINISHED','Bonus. Nobody finished drawing it']};
+function arrive(id){$('hud').hidden=false;Snd.play(id==='luna'?'title':id);if(ZCARD[id])card(...ZCARD[id]);G.sk.run=null;save()}
 // ---------- two skies over one act ----------
 let mdC=null;function moodSky(g,w,h,o){const[a,b]=G.W.sky2,k=smooth(clamp(G.mood||0,0,1));if(k<.99)drawSky(g,w,h,a,{...o,solo:1});if(k<.01)return;if(k>=.99)return drawSky(g,w,h,b,{...o,solo:1});
  if(!mdC||mdC.width<w||mdC.height<h){mdC=mkCanvas(max(w,mdC?mdC.width:0),max(h,mdC?mdC.height:0));mdC.g=mdC.getContext('2d');mdC.g.imageSmoothingEnabled=false}mdC.g.globalAlpha=1;drawSky(mdC.g,w,h,b,{...o,solo:1});g.globalAlpha=k;g.drawImage(mdC,0,0,w,h,0,0,w,h);g.globalAlpha=1}
@@ -47,6 +42,7 @@ function skyWay(W,id){const L=W.secrets;
 // ---------- the clock tower at the end of the hills ----------
 const AL={},FH=296; // how deep the tower has sunk into the quilt
 function bakeTower(){if(AL.tower)return;
+ A.bellet=A.bellet||pixelate(40,40,g=>{g.translate(20,20);g.scale(1.3,1.3);P(g,'#ffc83d',g=>{g.moveTo(-11,7);g.quadraticCurveTo(-8,3,-8,-3);g.bezierCurveTo(-8,-14,8,-14,8,-3);g.quadraticCurveTo(8,3,11,7)});P(g,'#fff3b0',g=>g.ellipse(-3,-4,2,5,.2,0,TAU));E(g,'#f2314f',0,9,3)});
  AL.tower=bigArt(260,620,g=>{const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   P(g,'#2b2068',g=>{g.moveTo(52,610);g.lineTo(62,210);g.lineTo(198,210);g.lineTo(208,610)});P(g,'#3d2d88',g=>{g.moveTo(66,610);g.lineTo(74,210);g.lineTo(150,210);g.lineTo(150,610)});P(g,'#5544a6',g=>{g.moveTo(66,610);g.lineTo(74,210);g.lineTo(88,210);g.lineTo(84,610)});
   for(let y=250;y<600;y+=44)for(let i=0;i<4;i++){const x=72+i*32+((y/44|0)&1)*12;if(hash(i,y)<.55)R(hash(i,y+1)<.5?'#8c3a7c':'#2a5a8c',x,y,22,16),R('#191246',x,y+15,22,2)}
@@ -133,7 +129,7 @@ LEVELS.lull2=()=>{const b=new Build('lull',2300,1750),W=b.W,ring=(x,y,r,a0=-2.6)
  b.slope(260,-70).flat(200).lamp(-70);b.line(40,-60,160,-90,4);b.trail('loops',20,-100,1020,-130,210,{soft:1});b.pit(1040,330);b.pendulum(-790,-330,330,.72,.021,0);b.pendulum(-270,-330,330,.72,.021,2.2);b.ent('pillow',-1012,330,{p:15});b.ent('pillow',-520,330,{p:15});b.ent('pillow',-28,330,{p:15});b.ent('moth',-760,180);b.ent('moth',-260,180);b.line(-900,290,-620,290,7);
  b.flat(260).lamp(-150);b.ent('owl',-40,0);
  // the minute hand
- b.flat(260);W.trig.push({x:b.x-120,k:'road',cfg:'tick',to:b.x+80});b.flat(340).lamp(-120);
+ b.flat(260);b.rush(4).lamp(-120);
  // the big wheel: step on, get carried up the cliff
  b.flat(620);b.wheel(-250,-292,205,4,.0115);b.line(-250,-50,-250,-50,1);for(let i=0;i<10;i++){const a=i/10*TAU;b.ring(-250+b.x+cos(a)*150,b.y-292+sin(a)*150)}b.step(-330).flat(300).lamp(-200);b.ent('tick',-60,-20);b.star(-60,-260,'THE ROOSTER',[[-40,40],[-50,6],[-28,-8],[-30,-40],[-10,-30],[0,-48],[14,-26],[34,-20],[18,-4],[46,10],[20,40]]);
  b.hill(380,70).slope(360,170);b.ent('boost',-320,-130,{hid:1});b.loop(88).flat(60).loop(88).flat(120);b.ent('snail',-50,0,{r:40});b.wall(0).flat(160);
@@ -142,7 +138,5 @@ LEVELS.lull2=()=>{const b=new Build('lull',2300,1750),W=b.W,ring=(x,y,r,a0=-2.6)
  b.pit(300,260);b.ent('pillow',-260,260,{p:13.4});b.ent('pillow',-28,260,{p:13.4});b.flat(260);b.ent('tick',-140,-20);b.ent('owl',-40,0);b.pit(340,260);b.ent('pillow',-300,260,{p:13.4});b.ent('pillow',-28,260,{p:13.4});b.plat(-230,-50,120,{mv:[0,60,.02]});b.flat(300).lamp(-60);
  // run
  b.slope(620,260);b.line(-520,-230,-60,-50,10);b.ent('boost',-440,-200,{hid:1});b.loop(92).flat(200);b.hill(420,80).slope(340,120);b.flat(1900);b.line(-1500,-24,-1100,-24,9);
- W.raids=[{x:2900},{x:b.x-5200},{x:b.x-2900}];b.done();works(W);W.start=[520,1750];W.al={st:'sleep',t:0};W.chapAl=1;W.sky2=['lull','bell'];W.moodT=0;W.next={id:'bell',x:b.x-800,at:290,then:startAlarmist};return W};
-function startAlarmist(){G.boss=new Alarmist();G.lockCam=null;G.mood=1;Snd.play('bell');card('THE ALARMIST','He hates that you are asleep')}
-{const b0=LEVELS.bell;LEVELS.bell=()=>{const W=b0();W.join={x:410,y:700};W.open=1;W.sky2=['lull','bell'];W.moodT=1;W.step=a=>{G.mood=toward(G.mood||0,W.moodT,.011)};return W}}
+ W.raids=[{x:2900},{x:b.x-5200},{x:b.x-2900}];b.done();works(W);W.start=[520,1750];W.al={st:'sleep',t:0};W.chapAl=1;W.sky2=['lull','bell'];W.moodT=0;W.next={id:'bell',x:b.x-800,at:290,then:startDragon};return W};
 SONGS.lull2={...SONGS.lull,bpm:160,dr:{k:'x...x...x...x.x.',s:'....x..x....x.xx',h:'x.xxx.xxx.xxx.xx'}};

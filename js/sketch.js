@@ -6,19 +6,21 @@ function spark(x,y,n,cols,sp=3,o={}){for(let i=0;i<n;i++){const a=Math.random()*
 function pop(x,y,s,col='#ffe27a',size=10){G.pops.push({x,y,s,col,size,l:54})}
 const INKC=['#ffffff','#8ff6ff','#3fd6ff','#b48cff'];
 
-// how close to him a line has to start to be HIS line (blue). Anywhere else it is a platform (yellow)
-const goR=()=>max(104,54/(Pad.s||1));
+// every line is HIS line (blue). Only a pen that was held still first lays a platform (yellow)
+const HOLD=.3;
+// a line that starts somewhere else is still his: he joins it where it passes him, or runs over to where it begins
+function joinLine(p,h){const d=q=>hypot(q[0]-h[0],q[1]-h[1]);let b=0,m=d(p[0]);if(m<70)return p.slice(2);for(let i=1;i<p.length*.6;i++)if(d(p[i])<m*.6&&d(p[i])<80){m=d(p[i]);b=i}return p.slice(b?b+1:0)}
 class Sketch extends MoonCastAbility{
  _setup(a){this.a=a;this.run=null}
  // what would this stroke mean, right now?
- read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;{const Q=Pad.pen||G.lastPen;s.near=Q&&Q.w===raw&&Q.near!==undefined?Q.near:hypot(raw[0][0]-h[0],raw[0][1]-h[1])<goR()}
+ read(raw){const h=heroC(),W=G.W,s=readStroke(raw);if(s.kind==='tap')return s;{const Q=Pad.pen||G.lastPen;s.plat=!!(Q&&Q.w===raw?Q.plat:raw.plat)||!!(G.boss&&G.boss.wants&&G.boss.wants(s));s.near=!s.plat}
   s.hits=[];if(!['circle','spiral','infinity','zigzag'].includes(s.kind)){for(let i=0;i<s.p.length;i++)for(const r of W.rings)if(!r.got&&!r.hid&&!r.tr&&!s.hits.includes(r)&&hypot(r.x-s.p[i][0],r.y-s.p[i][1])<24)s.hits.push(r)}
-  if(s.hits.length>=7&&s.hits.length*46>s.L*.55)s.kind='rings';
+  if(!s.plat&&s.hits.length>=7&&s.hits.length*46>s.L*.55)s.kind='rings';
   s.mode='move';const Q=Pad.pen||G.lastPen,quick=Q&&performance.now()-Q.t<300;s.flick=s.kind==='rings'?null:readFlick(s,quick);
   for(const f of W.surfaces)if(f.phantom&&f.off){let n=0;for(let i=0;i<=12;i++){const x=lerp(f.x0+16,f.x1-16,i/12);if(distTo(s.p,x,f.at(x))<40)n++}if(n>=8){s.mode='real';s.phantom=f;return s}}
-  if(s.kind==='circle')s.mode=inside(s.p,h[0],h[1])?'shield':'lasso';
-  else if(!s.near&&!s.flick&&!['rings','spiral','infinity','zigzag'].includes(s.kind)&&s.w>56&&s.w>s.h*.7)s.mode='rail';
-  if(G.boss&&G.boss.aims&&G.boss.aims(s)){s.mode='hit';s.flick=null}
+  if(s.plat&&s.w>40)s.mode='rail';
+  else if(s.kind==='circle')s.mode=inside(s.p,h[0],h[1])?'shield':'lasso';
+  if(G.boss&&G.boss.aims&&G.boss.aims(s)){s.mode='hit';s.flick=null}if(G.boss&&G.boss.mode){const m=G.boss.mode(s);if(m){s.mode=m;s.flick=null}}
   return s}
  cast(raw){const a=this.a,W=G.W,s=this.read(raw),h=heroC();
   if(s.kind==='tap')return this.tap(raw[0]);
@@ -33,14 +35,14 @@ class Sketch extends MoonCastAbility{
   if(s.mode==='real'){const f=s.phantom;f.off=false;f.age=0;word='MADE REAL';Snd.sfx('magic');for(let x=f.x0;x<f.x1;x+=10)spark(x,f.at(x),2,INKC,1.6);G.shake=4}
   else if(s.mode==='rail'){this.rail(s);word=MOVES.rail;Snd.sfx('magic')}
   else if(s.mode==='shield'){G.shield=1;Snd.sfx('shield');this.lasso(s)}
-  else if(s.mode==='lasso'){this.lasso(s);word=used?used:'HALO';if(s.near&&!used)this.go('circle',[h,...s.p,s.p[0]])}
+  else if(s.mode==='lasso'){this.lasso(s);word=used?used:'HALO';if(!used&&distTo(s.p,...h)<90)this.go('circle',[h,...s.p,s.p[0]])}
   else if(kind==='infinity'){const c=[h[0],min(h[1]-18,W.floorAt(h[0])-52)],d=a.dir||1,p=[h];for(let i=0;i<=120;i++){const t=i/120*TAU*2;p.push([c[0]+d*sin(t)*74,c[1]+sin(t*2)*30])}this.go('infinity',p,{max:17,exit:[d*14,-1.5]})}
   else if(kind==='spiral'){const d=sign(s.dx)||a.dir,p=[h];for(let i=1;i<=90;i++){const t=i/90,an=t*TAU*3.2;p.push([h[0]+sin(an)*(14+t*44)*d+t*40*d,h[1]-t*370])}this.go('spiral',p,{max:15,exit:[d*4.4,-7.5]})}
   else if(kind==='rings'){const q=[h];s.hits.forEach(r=>q.push([r.x,r.y]));this.go('rings',spline(q),{max:16})}
-  else this.go(kind,[h,...s.p.slice(s.near?2:0)]);
+  else this.go(kind,[h,...joinLine(s.p,h)]);
   if(s.mode==='rail'&&s.hits.length)0;
   this.note(kind==='circle'?'circle':s.mode==='rail'?'rail':kind,typeof used==='string'?used:word)}
- note(kind,word){const fresh=!G.used.has(kind);G.used.add(kind);G.chain++;G.chainT=150;const pts=100*G.chain+(fresh?500:0);G.score+=pts;say(word,G.chain>1?'×'+G.chain:fresh?'NEW WORD':'')}
+ note(kind,word){const fresh=!G.used.has(kind);G.used.add(kind);G.chain++;G.best=max(G.best||0,G.chain);G.chainT=150;const pts=100*G.chain+(fresh?500:0);G.score+=pts;say(word,G.chain>1?'×'+G.chain:fresh?'NEW WORD':'')}
  go(kind,p,o={}){const a=this.a,pts=resample(p.filter(q=>q),3);if(pts.length<4)return;this.run={kind,p:pts,d:0,v:clamp(abs(a.speed)*.8+3,6,G.super?16:11),max:(o.max||13.5)*(G.super?1.75:1),exit:o.exit,t:0,seen:0};
   a.ground=false;a.lane=null;a.loop=null;a.winding=0;a.hurt=0;a.lock=0;Snd.sfx('go',G.chain%6);const h=heroC();spark(h[0],h[1],12,INKC,3.5)}
  rail(s){const W=G.W,d=sign(s.dx)||1,q=[];let m=-1e9;for(const p of s.p){const k=p[0]*d;if(k>m+2){m=k;q.push(p)}}if(d<0)q.reverse();const x0=round(q[0][0]/8)*8,n=max(3,round((q[q.length-1][0]-x0)/8)),ys=[];let j=0;
@@ -91,7 +93,7 @@ function smash(s){if(s.off)return;s.off=true;Snd.sfx('tear');Snd.sfx('boom');G.s
 function breakTrap(s){if(s.off)return;s.off=true;Snd.sfx('tear');G.shake=9;G.score+=200;for(let x=s.x0;x<s.x1;x+=10)spark(x,s.at(x),2,['#fff2d0','#cda878'],3,{g:.2,s:3})}
 function openSeal(s){s.opening=1;Snd.sfx('magic');Snd.sfx('boom');G.shake=10;if(s.kind==='seal'){say('THE DOOR UNDERSTANDS','');G.score+=1000}}
 function wakeStar(c){c.done=true;Rec.add(G.chap,'st',c.name);c.glow=1;G.pages.add(G.chap+c.name);Snd.sfx('magic');G.flash=.35;G.score+=2000;say(c.name+' WAKES',G.W.stars.filter(s=>s.done).length+'/'+G.W.stars.length);G.ink=100;for(let i=0;i<12;i++)G.W.rings.push({x:c.c[0]+cos(i*TAU/12)*40,y:c.c[1]+sin(i*TAU/12)*40,mag:1,fly:1});for(const q of c.pts)spark(q[0],q[1],12,['#ffe27a','#fff','#8ff6ff'],3,{g:0})}
-function hurt(fromX){const a=G.hero;if(a.hurt||G.over||G.super||G.sk.run||G.mode!=='play')return false;if(G.boss)G.boss.hits=(G.boss.hits||0)+1;if(G.shield){G.shield=0;Snd.sfx('hurt');a.hurt=70;spark(a.x,a.y-18,20,['#8ff6ff','#fff'],4);}
+function hurt(fromX){const a=G.hero;if(a.hurt||G.over||G.super||G.sk.run||G.mode!=='play')return false;if(G.boss&&!(G.boss instanceof Fighter))G.boss.hits=(G.boss.hits||0)+1;G.hurts=(G.hurts||0)+1;if(G.shield){G.shield=0;Snd.sfx('hurt');a.hurt=70;spark(a.x,a.y-18,20,['#8ff6ff','#fff'],4);}
  else if(G.rings>0){Snd.sfx('hurt');const n=min(16,G.rings);G.rings-=min(G.rings,max(10,ceil(G.rings/2)));for(let i=0;i<n;i++){const an=-PI/2+(i-n/2)*.32;G.W.rings.push({x:a.x,y:a.y-20,vx:cos(an)*3.4,vy:sin(an)*5-1,loose:240})}a.hurt=110}
  else{Snd.sfx('hurt');wake();return true}
  a.launch(-(sign((fromX??a.x+a.dir)-a.x)||1)*2.6,-4.2,false);a.lock=26;a.hurting=30;G.chain=0;G.shake=6;return true}
@@ -124,6 +126,6 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
  updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);if(W.step)W.step(a);if(W.trails)updateTrails(W,a);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));
  for(const l of W.lamps)if(!l.on&&abs(a.x-l.x)<24&&abs(a.y-l.y)<90){l.on=true;Snd.sfx('lamp');spark(l.x,l.y-50,20,['#ffe27a','#fff'],2.4,{g:.02});save()}
- for(const t of W.trig)if(!t.used&&a.x>t.x-(t.k==='road'?8:0)&&!run&&!(a.lane&&a.lane.head)&&(t.k!=='road'||a.ground)){t.used=1;if(t.k==='road')return t.go?springOn(t):springRoad(t)}
+ for(const t of W.trig)if(!t.used&&a.x>t.x-(t.k==='road'?8:0)&&!run&&!(a.lane&&a.lane.head)&&(t.k!=='road'||a.ground)){t.used=1;if(t.k==='road')return springRoad(t)}
  if(a.ground&&!a.lane&&!a.loop&&W.floorAt(a.x-20)<VOID/2&&W.floorAt(a.x+20)<VOID/2)G.safe=[a.x,a.y];
  if(a.y>W.h+80){Snd.sfx('slow');G.sk.run=null;const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-300);a.hurt=80;say(W.real?'BACK ON YOUR FEET':'THE DREAM LOOPS','');spark(a.x,a.y,20,INKC,3);G.ink=max(G.ink,70);snapCam()}}
