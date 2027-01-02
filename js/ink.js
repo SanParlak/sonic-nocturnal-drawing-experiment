@@ -2,6 +2,10 @@
 // ---------- INK IS FOUND, NOT GIVEN. It never comes back by itself: it is in jars, in the thieves who stole it, and above all up high ----------
 // one full jar is this many steps of line. A big bottle fills a second jar on top of the first
 const TANK=12,INKMAX=200;
+// A boss tests how you draw, not how much you saved: in a fight the ink never runs out.
+// Inkubus is the exception. It is made of ink, and what you draw with has to be caught from it
+const freeInk=()=>!!G.super||!!G.boss&&!G.boss.gone&&!G.boss.tight;
+function noInk(){Snd.sfx('deny');if(G.mode!=='play')return;const h=heroC();pop(h[0],h[1]-52,'NO INK','#ff7aa8',16);if(G.dryAt===undefined||G.wt-G.dryAt>600||G.wt<G.dryAt){G.dryAt=G.wt;say('NO INK',G.boss?'CATCH WHAT IT SQUIRTS':'FIND A JAR')}}
 const addInk=n=>{G.ink=min(max(100,G.ink),G.ink+n)},atLeast=n=>{G.ink=max(G.ink,n)};
 function drop(x,y,n,o={}){const e={k:'jar',x,y,hx:x,hy:y,ox:x,oy:y,t:hash(round(x),7)*200|0,n,sm:n<60,...o};G.W.ents.push(e);return e}
 // a level, made worth walking through: half the rings, ink where a line is the only way, and somebody who wants it back
@@ -22,7 +26,7 @@ function stockInk(W,id){if(W.arena||W.fly||id==='blank'||id==='dawn'||id==='gate
 // every tick: wells fill up slowly for whoever has run dry, and nobody is ever left with nothing
 function tickInk(a){const W=G.W;if(G.mode!=='play'||G.busy||W.fly||G.super)return;
  for(const e of W.wells||[])if(e.dead){if(G.ink>=max(40,e.n)){e.back=0;continue}if((e.back=(e.back||0)+1)>420){e.back=0;e.dead=false;e.x=e.ox=e.hx;e.y=e.oy=e.hy;e.mag=0;e.t=0;if(!W.ents.includes(e))W.ents.push(e);spark(e.x,e.y,10,INKC,2)}}
- if(G.boss&&!G.boss.gone){if(G.boss.st==='end'||G.ink>=75||G.boss.free||W.ents.some(e=>e.k==='jar'&&!e.dead&&abs(e.x-a.x)<700)){return}if((G.dry=(G.dry||0)+1)>110){G.dry=0;const run=G.boss instanceof Fighter,x=run?G.cam.x+G.cam.w/2+40:clamp(a.x+(a.x>W.w/2?-1:1)*(130+Math.random()*160),60,W.w-60),f=W.floorAt(x);if(f<VOID/2)drop(x,f-(run&&hash(G.wt,5)<.5?92:24),50);}return}
+ if(G.boss&&!G.boss.gone){if(freeInk())G.ink=max(G.ink,100);return}
  if(G.ink>=14||G.sk.run||!a.ground){if(G.ink>=14)G.dry=0;return}
  if((G.dry=(G.dry||0)+1)>300){G.dry=0;if(W.ents.some(e=>e.k==='jar'&&!e.dead&&hypot(e.x-a.x,e.y-a.y)<300))return;const x=a.x+a.dir*70,f=groundUnder(x,a.y-30),y=groundUnder(a.x,a.y-30),X=abs(f-y)<60?x:a.x;drop(X,a.y-260,45,{fall:min(f,y)-22});Snd.sfx('star',2)}}
 function tickJar(e,dx,dy,d){if(e.fall!==undefined&&!e.mag){e.vy=min(5,(e.vy||0)+.12);e.y=min(e.fall,e.y+e.vy)}if(e.pop){e.y+=e.pop;e.x+=(e.px||0);e.pop+=.25;if(e.pop>2.6){e.pop=0;e.mag=1}}if(e.mag){e.x+=dx*.16;e.y+=dy*.16}
@@ -63,3 +67,10 @@ function goldLine(g,p,w=6){if(p.length<2)return;const path=()=>{g.beginPath();g.
  // it catches the light as it goes
  for(let i=(G.T>>1)%9;i<p.length;i+=9){const q=p[i],s=3+2.5*abs(sin(G.T*.2+i));g.fillStyle='#fff';g.globalAlpha=al*.9;g.beginPath();for(let k=0;k<8;k++){const a=k*PI/4,r=k&1?s*.35:s*1.5;g.lineTo(q[0]+cos(a)*r+jit(i,3)*3,q[1]+sin(a)*r+jit(i,4)*3)}g.fill()}g.restore()}
 const penLine=(g,p,c,w=5)=>G.super?goldLine(g,p,w+1):inkLine(g,p,c,w);
+
+// ---------- THE GAUGE: in the corner of the picture, and over his head whenever it matters ----------
+function inkHud(){const el=$('ink'),on=['play','road'].includes(G.mode)&&!G.tally&&!G.dead&&G.chap!=='dawn';el.hidden=!on;if(!on)return;
+ const free=freeInk(),c=free?'free':G.ink<9?'none':G.ink<30?'low':'',n=free?100:min(100,G.ink),m=free?0:clamp(G.ink-100,0,100),t=free?'FREE':G.ink<9?'NO INK':G.ink<30?'LOW INK':G.ink>100?'DOUBLE':'';
+ if(el.className!==c)el.className=c;$('inkn').style.width=n+'%';$('inkm').style.width=m+'%';if($('inkt').textContent!==t)$('inkt').textContent=t}
+function inkOver(g,cx,cy){if(G.mode!=='play'||freeInk()||G.busy||G.tally||G.hideHero)return;const low=G.ink<30,pen=Pad.pen&&Pad.pen.moved;if(!low&&!pen)return;const h=heroC(),w=46,x=round(h[0]-cx-w/2),y=round(h[1]-cy-42),k=min(1,G.ink/100);
+ g.fillStyle='#0c0a2c';g.fillRect(x-2,y-2,w+4,9);g.fillStyle=low&&G.T%30<15?'#6a2048':'#2a3a78';g.fillRect(x,y,w,5);g.fillStyle=low?'#ff7aa8':'#5fe6ff';g.fillRect(x,y,round(w*k),5);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(x,y,round(w*k),1)}

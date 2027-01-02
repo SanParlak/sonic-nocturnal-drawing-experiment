@@ -72,7 +72,7 @@ class Dragon extends Fighter{
  weak(){return[this.bx+this.fx+this.f*20,this.fy-10]}
  word(s){return s.mode==='guide'?'STEER IT':super.word(s)}
  // while it is coming, a line is a golden road and it has to take it
- mode(s){return['wind','charge'].includes(this.st)&&!this.guide&&s.kind!=='tap'&&!(s.flick==='jump'||s.flick==='bounce')&&s.L>70?'guide':null}
+ mode(s){return['wind','charge'].includes(this.st)&&!this.guide&&s.kind!=='tap'&&!((s.flick==='jump'||s.flick==='bounce')&&distTo(s.p,this.x,this.y)>this.r*1.3)&&s.L>70?'guide':null}
  shut(s){if(s.mode==='guide'){this.steer(s);return true}return false}
  go(st){this.st=st;this.t=0;this.open=st==='down'?1:0}
  // from where it is, along the line, and on in the same direction until something stops it
