@@ -2,18 +2,13 @@
 // ---------- HOW HIGH DID YOU GET: the whole result of an act is one number, and the camera goes up there to read it ----------
 // ten pixels to the metre. Each layer of sleep has a height and a grade; the sea is shallower and the stalk starts taller
 const LAYER=[['D','DROWSY'],['C','RESTLESS'],['B','DREAMER'],['A','LUCID'],['S','NOCTURNAL']],LAYC={S:'#ffe27a',A:'#8ff6ff',B:'#8dffcf',C:'#ff9ac0',D:'#c3ceff'};
-const layersOf=(id=G.chap)=>({deep:[0,50,100,160,230],bean:[0,200,384,470,570]}[id]||[0,60,130,220,320]);
+const layersOf=(id=G.chap)=>({deep:[0,50,100,160,230],bean:[0,200,384,470,570]}[id]||[0,60,130,210,300]);
 const layerAt=(m,id)=>{const L=layersOf(id);let i=0;while(i<4&&m>=L[i+1])i++;return i};
 const PW=96,metres=m=>m.toFixed(1)+' M';
 // the sky has no ceiling, but ink does not grow back by itself up there. To go higher, land, strike or catch something
 const thinAir=()=>{const m=(G.gap||0)/10,a=G.chap==='bean'?420:G.chap==='deep'?60:110;return clamp(1-(m-a)/50,0,1)};
 function measure(W,a){if(W.arena||W.real||G.mode!=='play'||G.busy||G.super)return;const m=max(0,round(G.gap)/10),i=floor(a.x/PW),l=Rec.lv(G.chap);G.prof[i]=max(G.prof[i]||0,m);if(m<=G.mh)return;const was=G.mh;G.mh=m;G.mhx=a.x;
  if(l.hi&&was<=l.hi&&m>l.hi){say('ABOVE YOUR BEST','');Snd.sfx('star',6);return}const k=layerAt(m);if(k>2&&layerAt(was)<k){say(LAYER[k][1],layersOf()[k]+' M UP');Snd.sfx('star',k)}}
-// two ladders of foes that climb on from the clouds, each rung further from the last
-function skyLadders(W){W.top=-9000;if(W.swim)return;const put=(k,x,y,o={})=>W.ents.push({k,x,y,hx:x,hy:y,ox:x,oy:y,t:hash(round(x),round(y))*200|0,sky:1,...o});
- const go=(x,y,n)=>{for(let k=0;k<n;k++){const X=x+(k&1?1:-1)*(22+k*7);if(k%5===4)put('jar',x,y-46);put('ray',X,y,{r:8+k});for(let i=0;i<2;i++)W.rings.push({x:lerp(X,x,.5)+(i?12:-12),y:y-52});y-=92+k*9}};
- if(W.tower){const d=W.ents.find(e=>e.k==='door');if(d)go(d.x-150,d.y-330,9);return}
- const c=W.surfaces.filter(s=>s.cloud&&s.x1-s.x0>190).sort((p,q)=>p.x0-q.x0);if(c.length<3)return;for(const u of[.28,.8]){const s=c[round((c.length-1)*u)],x=(s.x0+s.x1)/2;go(x,s.at(x)-230,14)}W.total=W.rings.length}
 // ---------- the climb ----------
 function heightTally(title,go){const a=G.hero,l=Rec.lv(G.chap),W=G.W,m=round(G.mh*10)/10,old=l.hi||0,k=layerAt(m),f=W.floorAt(a.x),F=f>VOID/2?G.lastF||W.start[1]:f;l.won=1;if(m>old)l.hi=m;l.rank=LAYER[layerAt(max(m,old))][0];Rec.save();
  G.tally={climb:1,t:0,title,go,show:0,stamp:0,m,old,k,F,L:layersOf(),n:0,lay:0,up:clamp(70+m*.95,90,330),pre:F-a.y>700?80:0,cy:G.cam.y,cur:0,v:0};Snd.sfx('magic')}

@@ -17,26 +17,24 @@ function slideTo(id){const p=G.pre,o=G.hero,W1=G.W,c={...G.cam},pc={...Pad.cam},
 function nextAct(a){const W=G.W,n=W.next;if(!n||G.busy)return;if(a.x>n.x-3200)prepare(n.id,n.x);bakeAhead();
  if(a.x>n.x-(n.at||400)&&a.ground&&!G.sk.run&&!Pad.pen&&!G.lift||a.x>n.x+300){G.sk.run=null;Pad.pen=null;tally(TITLE[G.chap],()=>{slideTo(n.id);G.hero.speed=5;if(n.then)n.then()})}}
 // what each place is called when he gets there
-const ZCARD={lull:['LULLABY HILLS','Act 1'],lull2:['LULLABY HILLS','Act 2'],ink:['INKWELL','Act 1. Where unread books dream'],ink2:['INKWELL','Act 2. The spill'],blot:['THE RUBOUT','The part of him that would rather forget'],tide:['TIDEPAPER COAST','Act 1. A sea you can skip across'],deep:['TIDEPAPER COAST','Act 2. What sank, and kept dancing'],storm:['STORMGLASS LIGHTHOUSE','The Sky, Act 1'],bean:['THE BEANSTALK','The Sky, Act 2. Up is the only way'],luna:['THE MOON','It saw everything. It is not telling'],blank:['THE UNFINISHED','Bonus. Nobody finished drawing it']};
+const ZCARD={lull:['LULLABY HILLS','Act 1'],lull2:['LULLABY HILLS','Act 2'],ink:['INKWELL','Act 1. Where unread books dream'],ink2:['INKWELL','Act 2. The spill'],tide:['TIDEPAPER COAST','Act 1. A sea you can skip across'],deep:['TIDEPAPER COAST','Act 2. What sank, and kept dancing'],storm:['STORMGLASS LIGHTHOUSE','The Sky, Act 1'],bean:['THE BEANSTALK','The Sky, Act 2. Up is the only way'],luna:['THE MOON','It saw everything. It is not telling'],blank:['THE UNFINISHED','Bonus. Nobody finished drawing it']};
 function arrive(id){$('hud').hidden=false;Snd.play(id==='luna'?'title':id);if(ZCARD[id])card(...ZCARD[id]);G.sk.run=null;save()}
 // ---------- two skies over one act ----------
 let mdC=null;function moodSky(g,w,h,o){const[a,b]=G.W.sky2,k=smooth(clamp(G.mood||0,0,1));if(k<.99)drawSky(g,w,h,a,{...o,solo:1});if(k<.01)return;if(k>=.99)return drawSky(g,w,h,b,{...o,solo:1});
  if(!mdC||mdC.width<w||mdC.height<h){mdC=mkCanvas(max(w,mdC?mdC.width:0),max(h,mdC?mdC.height:0));mdC.g=mdC.getContext('2d');mdC.g.imageSmoothingEnabled=false}mdC.g.globalAlpha=1;drawSky(mdC.g,w,h,b,{...o,solo:1});g.globalAlpha=k;g.drawImage(mdC,0,0,w,h,0,0,w,h);g.globalAlpha=1}
 // ---------- THE SKY ROUTE: cloud to cloud, and the way between them is a drawing ----------
-const WAYS=['loop','heart','wave','star','swoop','ribbon','loops','zig'];
 function skyWay(W,id){const L=W.secrets;
- // under water and on the stalk there is no sky to cross: the emerald sits at the far end of a side trip
- if(W.swim&&L||W.tower){W.trails=W.trails||[];const s=W.tower?{x:1104,y:W.start[1]-3560}:{x:L[1].x+140,y:L[1].y-190};W.gem={x:s.x,y:s.y,i:EMOF[id]};return}
+ if(W.swim||W.tower)return;
  if(!L||!L.length)return;const B=Object.create(Build.prototype);B.W=W;B.x=0;B.y=0;const end=(W.next?W.next.x-1000:W.w-900),fl=x=>{let f=1e9;for(let X=x-260;X<x+260;X+=24){const y=W.floorAt(X);if(y<VOID/2)f=min(f,y)}return f>1e8?W.start[1]:f},
   busy=x=>W.secrets.some(s=>x>s.x-560&&x<(s.kind==='stair'?s.x+1420:s.x+680)),cl=[];
- for(let x=1500,i=0;x<end;x+=860,i++){if(busy(x))continue;const y=fl(x)-900-(i%3)*60,n=27,s=new Surface(round((x-108)/8)*8,Array(n+1).fill(round(y)),{kind:'isle',cloud:1});W.surfaces.push(s);cl.push([s.x0+108,round(y)]);for(let k=0;k<4;k++)B.ring(s.x0+54+k*36,y-24)}
- let q=0;for(let i=1;i<cl.length;i++){const a=cl[i-1],b=cl[i];if(b[0]-a[0]>1000){ // no line here: a flight of rays instead
+ for(let x=1500,i=0;x<end;x+=860,i++){if(busy(x))continue;let y=fl(x)-900-(i%3)*60;if(cl.length)y=clamp(y,cl[cl.length-1][1]-150,cl[cl.length-1][1]+150);const n=27,s=new Surface(round((x-108)/8)*8,Array(n+1).fill(round(y)),{kind:'isle',cloud:1});W.surfaces.push(s);cl.push([s.x0+108,round(y)]);for(let k=0;k<4;k++)B.ring(s.x0+54+k*36,y-24)}
+ const DR=SKETCHES[id]||SKETCHES.lull;let q=0;for(let i=1;i<cl.length;i++){const a=cl[i-1],b=cl[i];if(b[0]-a[0]>1000){ // no line here: a flight of rays instead
     continue}
-  B.trail(WAYS[q++%WAYS.length],a[0]+70,a[1]-40,b[0]-50,b[1]-46,210,{soft:1,sky:1})}
+  const sh=DR[q++%DR.length];B.trail(sh,a[0]+70,a[1]-40,b[0]-50,b[1]-46,TRH[sh]||250,{soft:1,sky:1})}
  // a ladder up to the first cloud after every gap in the route, for anybody who would rather climb
- const up=new Set();cl.forEach((c,i)=>{if(!i||c[0]-cl[i-1][0]>1000)up.add(c)});for(const c of up){const f=W.floorAt(c[0]-150),F=f>VOID/2?fl(c[0]):f,n=ceil((F-c[1]-170)/86);for(let k=0;k<n;k++)B.ent('ray',c[0]-150+(k&1?22:-22),F-170-k*86,{r:6,sky:1})}
- // the emerald: one more line, straight up from a cloud in the middle of it all
- if(EMOF[id]!==undefined&&cl.length){const c=cl[round((cl.length-1)*.62)],gx=c[0]+250,gy=c[1]-470;B.trail('up',c[0]-30,c[1]-50,gx,gy+10,1,{pts:spline(tsin(7,t=>[lerp(c[0]-30,gx,smooth(t))+sin(t*TAU*1.5)*80*(1-t)*min(1,t*5),lerp(c[1]-50,gy+10,t)])),sky:1});B.gem(gx,gy,EMOF[id])}
+ const up=new Set();cl.forEach((c,i)=>{if(!i||c[0]-cl[i-1][0]>1000)up.add(c)});for(const c of up){const f=W.floorAt(c[0]-150),F=f>VOID/2?fl(c[0]):f,n=ceil((F-c[1]-170)/86);B.ent('jar',c[0]+60,c[1]-24);for(let k=0;k<=n;k++)B.ent('ray',c[0]-150+(k&1?22:-22),F-170-k*86,{r:6,sky:1})}
+ // the last cloud before a gap is somebody's landing place, not a dead end
+ cl.forEach((c,i)=>{if(i&&(i===cl.length-1||cl[i+1][0]-c[0]>1000)){B.ent('big',c[0]+20,c[1]-70);for(let k=0;k<6;k++)B.ring(c[0]+140+k*30,c[1]-20+k*k*9)}});
  for(const t of W.trig)if(t.k==='road'){const c=cl.filter(c=>c[0]>t.to-200&&c[0]<t.to+2600)[0];if(c)t.hi=c}
  W.top=min(W.top??-160,...cl.map(c=>c[1]-900));W.total=W.rings.length}
 // ---------- the clock tower at the end of the hills ----------
@@ -95,7 +93,7 @@ function tickAl(W,a){const q=W.al;q.t++;if(q.st==='sleep'){if(W.chapAl&&a.x>W.to
   if(q.t===52){q.st='fly';q.t=0;q.x=q.ox=W.tow.x;q.y=q.oy=W.tow.y-462+FH;W.moodT=1;Snd.sfx('boom');G.shake=16;G.flash=.35;for(let i=0;i<6;i++)spark(W.tow.x,W.tow.y-462+FH,8,['#ffc83d','#8c3a7c','#fff'],7,{g:.2,s:4,l:60});Snd.play('lull2');card('LULLABY HILLS','Act 2. He is awake now')}return}
  q.ox=q.x;q.oy=q.y;
  if(q.st==='fly'){q.x+=3+q.t*.16;q.y+=-5+q.t*.02+sin(q.t*.2)*3;if(q.t%4===0)spark(q.x-30,q.y,2,['#ffc83d','#fff'],2);if(q.t>110)q.st='away'}
- if(q.st==='away')for(const r of W.raids||[])if(!r.used&&a.x>r.x){r.used=1;q.st='raid';q.t=0;q.x=q.ox=a.x-520;q.y=q.oy=a.y-330;q.by=a.y-235;Snd.sfx('bell')}
+ if(q.st==='away')for(const r of W.raids||[])if(!r.used&&a.x>r.x&&!(G.gap>1100)){r.used=1;q.st='raid';q.t=0;q.x=q.ox=a.x-520;q.y=q.oy=a.y-330;q.by=a.y-235;Snd.sfx('bell')}
  if(q.st==='raid'){q.x=lerp(q.x,a.x+lerp(-60,330,smooth(q.t/260))+a.speed*10,.05)+a.speed*.9;q.y=lerp(q.y,min(q.by,a.y-190)+sin(q.t*.08)*18,.05);if(q.t>50&&q.t<270&&q.t%30===0){W.bombs.push({x:q.x,y:q.y+40,ox:q.x,oy:q.y+40,vx:a.speed*.55+(hash(q.t,3)-.5)*2,vy:-1,t:0});Snd.sfx('bell')}if(q.t>300){q.st='fly';q.t=30}}
  const h=heroC();for(const b of W.bombs){b.ox=b.x;b.oy=b.y;b.t++;b.vy+=b.back?0:.13;b.x+=b.vx;b.y+=b.vy;const f=W.floorAt(b.x);if(!b.back){for(const s of W.surfaces)if(s.rail&&!s.off&&s.has(b.x)&&abs(s.at(b.x)-b.y)<14){b.back=1;break}if(G.sk.run&&hypot(b.x-h[0],b.y-h[1])<40)b.back=1;if(b.back){Snd.sfx('spring');G.shake=4;spark(b.x,b.y,12,INKC,4)}
     else{if(hypot(b.x-h[0],b.y-h[1])<25&&hurt(b.x))b.dead=1;if(b.y>f-12){b.n=(b.n||0)+1;if(b.n>2)b.dead=1;b.y=f-12;b.vy=-3.6;Snd.sfx('hop');spark(b.x,f-4,8,['#ffc83d','#fff'],3)}}}

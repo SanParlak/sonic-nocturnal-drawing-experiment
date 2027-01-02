@@ -53,9 +53,9 @@ class Sketch extends MoonCastAbility{
   const old=W.surfaces.filter(f=>f.rail);if(old.length>2)old[0].life=min(old[0].life,20);W.surfaces.push(new Surface(X0,ys,{rail:1,way:d,life:660,age:0}))}
  lasso(s){let n=0;for(const e of G.W.ents)if(!e.dead&&FOES[e.k]&&inside(s.p,e.x,e.y)){e.pull=[(s.x0+s.x1)/2,(s.y0+s.y1)/2,14+n*4];n++}
   for(const r of G.W.rings)if(!r.got&&!r.tr&&inside(s.p,r.x,r.y))r.mag=1;for(const e of G.W.ents)if(e.k==='jar'&&!e.dead&&inside(s.p,e.x,e.y))e.mag=1;if(n>2)pop((s.x0+s.x1)/2,(s.y0+s.y1)/2-30,n+' IN ONE LINE','#8ff6ff')}
- tap(){if(G.W.fly)return flyTap();const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
+ tap(p){if(G.W.fly)return flyTap();const a=this.a;if(this.run){if(this.run.kind==='infinity'||this.run.kind==='spiral')return;this.end(true);return}
   if(a.ground||a.grace||a.winding||a.speed===0&&G.stick[1]>.5&&a.ground){G.tapQ=1;return}
-  const h=heroC();let best=null,bd=210;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d<bd&&(dx*a.dir>-30)&&dy>-120){bd=d;best=e}}
+  const h=heroC(),at=p&&p.length?p:null;let best=null,bd=230;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||!(FOES[e.k]||e.k==='pillow'||e.k==='boss'||e.k==='bud'&&!e.cd))continue;const dx=e.x-h[0],dy=e.y-h[1],d=hypot(dx,dy);if(d>=230||dx*a.dir<=(abs(dy)>abs(dx)?-90:-30)||dy<-170)continue;const sc=at&&hypot(e.x-at[0],e.y-at[1])<46?d*.2:d+(dy>24?70:0);if(sc<bd){bd=sc;best=e}}
   if(best){this.go('homing',[h,[best.x,best.y-(best.k==='pillow'?14:0)]],{max:15});if(this.run)this.run.target=best;return}
   if(!this.flut||G.W.swim){this.flut=true;a.vy=G.W.swim?-3.1*max(.12,1-max(0,(G.gap||0)-700)/600):-4.4;a.rolling=false;Snd.sfx('hop');spark(a.x,a.y,8,INKC,1.6,{vy:1})}}
  end(cut){const a=this.a,r=this.run;if(!r)return;this.run=null;const n=r.p.length,i=min(n-1,max(1,floor(r.d/3))),A=r.p[max(0,i-5)],B=r.p[i],l=hypot(B[0]-A[0],B[1]-A[1])||1,v=min(r.v*.86,G.super?16:12);let vx=(B[0]-A[0])/l*v,vy=(B[1]-A[1])/l*v;

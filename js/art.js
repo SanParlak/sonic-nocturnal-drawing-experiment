@@ -34,7 +34,7 @@ const SKY={
 function skyCanvas(cols,h=360){const p=new PX(64,h),c=cols.map(u32),n=c.length-1;p.shade((x,y)=>{const t=(y/(h-1))**1.25*n,i=min(n-1,floor(t));return bayer(x,y)<t-i?c[i+1]:c[i]});return p.canvas()}
 function tileFill(p,x,y,c){p.set(((x%p.w)+p.w)%p.w,y,c)}
 function cloudLayer(w,h,seed,cols,dens){const p=new PX(w,h),c=cols.map(u32);
- for(let i=0;i<w/dens;i++){const x=hash(i,seed)*w,y=h*.35+hash(i,seed+1)*h*.35,r=14+hash(i,seed+2)*26;for(let k=0;k<7;k++){const cx=x+(k-3)*r*.62,rr=r*(1-abs(k-3)*.2),cy=y+abs(k-3)*4;for(let yy=floor(cy-rr);yy<h;yy++)for(let xx=floor(cx-rr);xx<=cx+rr;xx++){const a=(xx-cx)/rr,b=min(0,(yy-cy)/rr),q=a*a+b*b;if(q<=1){const l=(-b*.9-a*.35)+bayer(xx,yy)*.35;if(yy>h-46&&bayer(xx,yy)<(yy-h+46)/46)continue;const f=(yy-cy)/60+bayer(xx,yy)*.4;tileFill(p,xx,yy,f>.75?c[3]:l>.95?c[0]:l>.55?c[1]:c[2])}}}}
+ for(let i=0;i<w/dens;i++){const x=hash(i,seed)*w,y=h*.35+hash(i,seed+1)*h*.35,r=14+hash(i,seed+2)*26;for(let k=0;k<7;k++){const cx=x+(k-3)*r*.62,rr=r*(1-abs(k-3)*.2),cy=y+abs(k-3)*4;for(let yy=floor(cy-rr);yy<h;yy++)for(let xx=floor(cx-rr);xx<=cx+rr;xx++){const a=(xx-cx)/rr,b=(yy-cy)/(yy<cy?rr:rr*1.5),q=a*a+b*b;if(q<=1){const l=(-b*.9-a*.35)+bayer(xx,yy)*.35;if(yy>h-46&&bayer(xx,yy)<(yy-h+46)/46)continue;const f=(yy-cy)/60+bayer(xx,yy)*.4;tileFill(p,xx,yy,f>.75?c[3]:l>.95?c[0]:l>.55?c[1]:c[2])}}}}
  return p.canvas()}
 function surreal(w,h,seed,cols,kind){const p=new PX(w,h),[a,b,li,gl]=cols.map(u32),gy=x=>h*.62+sin(x/w*TAU)*14+sin(x/w*TAU*3+seed)*9;
  const put=(x,y,c)=>tileFill(p,floor(x),floor(y),c),box=(x,y,ww,hh,c)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)put(x+i,y+j,c)};
