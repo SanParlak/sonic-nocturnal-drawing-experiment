@@ -23,7 +23,7 @@ class Fighter extends Brawler{
   // he runs along the line until it reaches the villain
   let n=p.findIndex(q=>hypot(q[0]-w[0],q[1]-w[1])<this.reach+18);if(n<0)n=p.length-1;const a=G.hero;G.sk.run=null;a.lane=null;a.loop=null;const from=p.slice(0,n+1).map(q=>[q[0]-w[0],q[1]-w[1]]);
   if(s){G.used.add(s.kind);G.words.push({kind:s.kind,p:s.p.map(q=>[q[0]-s.x0,q[1]-s.y0]),w:s.w,h:s.h});this.slash.push({p:resample(s.p,5).map(q=>[q[0]-w[0],q[1]-w[1]]),t:0,k})}
-  this.st0={k,t:0,ph:0,side,path:resample([[h[0]-w[0],h[1]-w[1]],...from],6),i:0,done:0,same:this.last===k};this.last=k;G.chance=0;Snd.sfx('go',this.links%6)}
+  this.st0={k,t:0,ph:0,side,path:resample([[h[0]-w[0],h[1]-w[1]],...from],6),i:0,done:0,same:this.last===k};this.last=k;Snd.sfx('go',this.links%6)}
  // every tick of him being a fighter instead of a runner. Returns true while he is one
  fists(){for(const s of this.slash)s.t++;this.slash=this.slash.filter(s=>s.t<26);if(this.hitT&&--this.hitT===0){this.hits=0;this.links=0;this.last=null}const q=this.st0;if(!q){G.move=null;return false}
   const a=G.hero,w=this.weak(),R=this.reach,F=FIST[q.k];q.t++;a.ground=false;a.vy=0;a.speed=0;a.rolling=false;a.hurt=0;a.lock=0;let x,y,ang=0,f='guard',fr=0;const put=(X,Y)=>{x=X;y=Y};
@@ -38,13 +38,13 @@ class Fighter extends Brawler{
    if(q.done>=F[1]&&u>beat+(F[1]-1)*g+7){q.ph=2;q.t=0;q.from=[x-w[0],y-w[1]]}}
   // he flips back out of reach and hangs there for a heartbeat, ready for the next line
   if(q.ph===2){const u=min(1,q.t/13),H=[q.side*(R+70),-34],g=q.from||H;put(w[0]+lerp(g[0],H[0],smooth(u)),w[1]+lerp(g[1],H[1],u)-sin(u*PI)*26+(u>=1?sin(q.t*.12)*4:0));if(u<1){f='ball'}
-   if(q.t===13&&this.open)G.chance=70;if(!this.open||q.t>58||this.ko){this.st0=null;G.move=null;a.launch(q.side*2.2,-4,true);a.hurt=40;a.x=clamp(x,...this.span());a.y=y+18;return false}}
+   if(!this.open||q.t>58||this.ko){this.st0=null;G.move=null;a.launch(q.side*2.2,-4,true);a.hurt=40;a.x=clamp(x,...this.span());a.y=y+18;return false}}
   a.dir=q.face&&q.ph===1?q.face:-q.side;a.x=x;a.y=y+18;G.move=f?{f,fr,a:ang}:null;return true}
  span(){return[30,G.W.w-30]}
  blow(q,x,y,last){const w=this.weak(),b=HITS[q.k],hx=lerp(x,w[0],.6),hy=lerp(y,w[1],.6);if(q.k==='wild'){Snd.sfx('deny');pop(w[0],w[1]-70,'WILD SWING','#c3ceff');this.hits=0;this.links=0;this.last=null;this.cool&&this.cool(40);return}
   this.hits++;this.hitT=170;G.bestHits=max(G.bestHits||0,this.hits);Snd.sfx('hit');Snd.sfx('star',this.hits%5);this.flinch=[-q.side*(last?16:5),q.k==='rise'?-10:q.k==='stomp'?10:-2];
   this.bang=this.bang||[];this.bang.push({x:hx-w[0]+(hash(this.hits,1)-.5)*30,y:hy-w[1]+(hash(this.hits,2)-.5)*26,t:0,r:last?1.5:.8,a:hash(this.hits,3)*6});spark(hx,hy,last?18:6,['#fff','#ffe27a','#ff7ab0'],last?7:4,{g:.02});G.shake=max(G.shake,last?11:4);G.freeze=last?7:2;
-  if(!last)return;const n=q.same?1:b[1];this.links++;G.score+=200*n*this.links;G.chain=this.links;const pr=PRAISE.find(p=>this.hits>=p[0]);say(b[0],q.same?'AGAIN? MIX IT UP':this.links>1?'×'+this.links:'');G.ink=min(100,G.ink+40);G.wave={x:w[0],y:w[1]+10,r:8};
+  if(!last)return;const n=q.same?1:b[1];this.links++;G.score+=200*n*this.links;G.chain=this.links;const pr=PRAISE.find(p=>this.hits>=p[0]);say(b[0],q.same?'AGAIN? MIX IT UP':this.links>1?'×'+this.links:'');addInk(40);G.wave={x:w[0],y:w[1]+10,r:8};
   for(let i=0;i<2;i++)G.W.rings.push({x:w[0],y:w[1]-20,vx:(i?1:-1)*2+this.drift,vy:-5,loose:260});if(this.links>=this.limit){Snd.sfx('boom');G.flash=max(G.flash,.5);pop(w[0],w[1]-110,'FINISH','#ffe27a',20)}this.took(n,this.links>=this.limit,pr?pr[1]:'')}
  // the villain's own little tremble
  jolt(){if(this.flinch){this.flinch[0]*=-.74;this.flinch[1]*=-.74;if(abs(this.flinch[0])<.6&&abs(this.flinch[1])<.6)this.flinch=null}return this.flinch||[0,0]}

@@ -26,9 +26,9 @@ class Brawler{
   this.cut(r,near);if(r.atk.ok&&near(...w)<this.wr+4)return this.land(r,w);
   if(!r.atk.ok&&near(this.x,this.y)<this.r*.62&&(r.d>60||hypot(h[0]-this.x,h[1]-this.y)<this.r*.62)){const k=sign(h[0]-this.x||1);G.sk.run=null;G.hero.launch(k*5.4,-4.6,true);G.hero.hurt=24;G.sk.flut=false;G.shake=6;Snd.sfx('deny');Snd.sfx('hit');spark(h[0],h[1],12,['#fff','#cfe8ff'],4);pop(this.x,this.y-this.r-22,this.clang(),'#cfe8ff');this.held=0}}
  cut(){}
- land(r,w){const a=G.hero,h=heroC(),k=sign(h[0]-this.x||a.dir);r.atk.done=1;G.sk.run=null;const n=r.atk.n;this.combo=(this.combo||0)+1;a.launch(k*3.6,-6.2,true);a.hurt=max(a.hurt,50);G.sk.flut=false;G.sk.hop=0;this.held=0;this.kick=[-k*9,-3];G.ink=min(100,G.ink+55);
+ land(r,w){const a=G.hero,h=heroC(),k=sign(h[0]-this.x||a.dir);r.atk.done=1;G.sk.run=null;const n=r.atk.n;this.combo=(this.combo||0)+1;a.launch(k*3.6,-6.2,true);a.hurt=max(a.hurt,50);G.sk.flut=false;G.sk.hop=0;this.held=0;this.kick=[-k*9,-3];addInk(55);
   for(let i=0;i<14;i++){const q=i/14*TAU;G.parts.push({x:w[0],y:w[1],vx:cos(q)*7,vy:sin(q)*7,g:0,l:16,c:i&1?'#fff':'#ffd45c',s:4})}G.wave={x:w[0],y:w[1]+10,r:8};G.flash=max(G.flash,.3);
-  G.pops=[];for(let i=0;i<2;i++)G.W.rings.push({x:w[0],y:w[1],vx:(i?1:-1)*2.2,vy:-5,loose:260});this.hit(n,r.atk.name+(this.combo>1?' ×'+this.combo:''));if(this.hp>0&&this.open)G.chance=78}
+  G.pops=[];for(let i=0;i<2;i++)G.W.rings.push({x:w[0],y:w[1],vx:(i?1:-1)*2.2,vy:-5,loose:260});this.hit(n,r.atk.name+(this.combo>1?' ×'+this.combo:''));}
  shove(){if(this.kick){this.x=clamp(this.x+this.kick[0],130,this.wide-130);this.y+=this.kick[1];this.kick[0]*=.8;this.kick[1]*=.8;if(abs(this.kick[0])<.4)this.kick=null}}
  // a little tutorial line from him to the soft spot, in from the side it can be reached
  route(){const h=heroC(),w=this.weak(),d=atan2(w[1]-this.y,w[0]-this.x),o=[w[0]+cos(d)*84,min(672,w[1]+sin(d)*84)],e=[lerp(w[0],this.x,.5),lerp(w[1],this.y,.5)],m=[lerp(h[0],o[0],.5)+(h[1]>o[1]?0:0),lerp(h[1],o[1],.5)];

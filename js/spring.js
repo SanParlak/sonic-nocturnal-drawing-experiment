@@ -2,7 +2,7 @@
 // ---------- SPRING PANELS: up out of the flat world, down into it again ----------
 // Every road is a lane in the sky. A panel throws him up to it, and when the lane runs out he drops back.
 const DROP=330;
-function liftOff(x,go){const a=G.hero;keepNo();G.sk.run=null;a.lane=null;a.loop=null;a.hurt=0;G.busy=true;Pad.pen=null;G.chance=G.teach=0;G.lift={k:'up',t:0,x,y:a.y,x0:a.x,v:clamp(abs(a.speed),5,9),go};a.dir=1;a.rolling=true;Snd.sfx('spin')}
+function liftOff(x,go){const a=G.hero;keepNo();G.sk.run=null;a.lane=null;a.loop=null;a.hurt=0;G.busy=true;Pad.pen=null;G.teach=0;G.lift={k:'up',t:0,x,y:a.y,x0:a.x,v:clamp(abs(a.speed),5,9),go};a.dir=1;a.rolling=true;Snd.sfx('spin')}
 const keepNo=()=>{Scr.fade=0};
 function springRoad(t){const a=G.hero,W=G.W,far=a.x>t.to+240,x1=far?a.x:t.to;t.at=a.x>t.x+34?a.x:t.x;t.wt=G.wt;
  // where the drop begins: high over the landing, already falling

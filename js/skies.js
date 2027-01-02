@@ -82,7 +82,7 @@ function skyLadders(W,id){bakeClimbers();W.top=-9000;W.rooms=[];W.trails=W.trail
  go(V[1],id==='lull'||id==='ink2'?['foes','puff','steps']:['foes','steps','puff'],1,V[3],undefined,3);W.total=W.rings.length}
 function tickRooms(W,a){
  // a ladder somebody fell off puts itself back together while he is standing somewhere
- if(!W.rungs)W.rungs=W.ents.filter(e=>e.sky&&['ray','moth','jar'].includes(e.k));
+ if(!W.rungs)W.rungs=W.ents.filter(e=>e.sky&&['ray','moth'].includes(e.k));
  if(G.wt%6===0)for(const e of W.rungs)if(e.dead&&(a.ground||a.y>e.hy+300)&&(e.back=(e.back||0)+1)>20){e.back=0;e.dead=false;e.pull=null;e.mag=0;e.x=e.ox=e.hx;e.y=e.oy=e.hy;if(!W.ents.includes(e))W.ents.push(e);if(abs(e.x-a.x)<400)spark(e.x,e.y,5,['#fff','#c8d2ff'],1.4,{g:0})}
  for(const r of W.rooms||[]){if(abs(a.x-r.x)>900||abs(a.y-r.y)>900)continue;r.t++;if(a.ground&&abs(a.x-r.x)<170&&abs(a.y-r.y)<30)r.st=(r.st||0)+1;if(!r.in&&r.em!==undefined&&abs(a.x-r.x)<230&&abs(a.y-r.y+40)<170){r.in=1;say(r.nm,'');Snd.sfx('secret')}
   // a falling star, and it is going his way

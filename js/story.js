@@ -21,30 +21,37 @@ function throughDoor(e,go){if(Rec.d.through)return go();Rec.d.through=1;Rec.save
   front(g,cx,cy,w,h,ev){const t=ev.t,X=round(e.x-cx),Y=round(F-cy),k=t<T0?t/T0*.35:t<IN?.55+.45*sin((t-T0)/(IN-T0)*PI):max(0,1-(t-IN)/24)*.55,r=60+k*190;g.globalCompositeOperation='lighter';g.globalAlpha=min(1,k*1.3);g.drawImage(A.glow.big,X-r,Y-44-r,r*2,r*2);for(let i=0;i<10;i++){const q=i/10*TAU+G.T*.02,l=70+k*150*(1+(i&1)*.5);g.fillStyle=`rgba(255,236,170,${k*.28})`;g.beginPath();g.moveTo(X,Y-44);g.lineTo(X+cos(q-.07)*l,Y-44+sin(q-.07)*l);g.lineTo(X+cos(q+.07)*l,Y-44+sin(q+.07)*l);g.fill()}g.globalAlpha=1;g.globalCompositeOperation='source-over';
    if(t>=T0-2&&t<IN+4){const z=t<IN?1:1-(t-IN)/4;g.fillStyle='#fffbe8';g.fillRect(X-15*z,Y-80,30*z,80)}}},()=>{G.hideHero=false;G.busy=false;$('hud').hidden=false;go()})}
 // ---------- the way out ----------
-// whatever he draws on the sleeping moon is the door, exactly as he drew it
-class WayOut{
- constructor(m){this.m=m;this.st='frame';this.t=0;this.p=null;this.o=0;say('NOTHING IN THE WAY','DRAW THE DOOR')}
- get guide(){const x=this.m.x,y=this.m.y+10;return[[x-52,y+92],[x-52,y-34],[x-40,y-70],[x,y-88],[x+40,y-70],[x+52,y-34],[x+52,y+92],[x-52,y+92]]}
- take(s){if(this.t<20)return;if(this.st==='frame'){const q=s.p,w=s.w,h=s.h;if(w<44||h<80){Snd.sfx('deny');say('BIGGER','HE HAS TO FIT THROUGH IT');return}
-   const p=resample(q,5).map(v=>v.slice());
-   // a door stands on something: a line that stops short is closed along the ground
-   const b=Math.max(...p.map(v=>v[1])),e0=p[0],e1=p[p.length-1];if(hypot(e0[0]-e1[0],e0[1]-e1[1])>30){p.push([e1[0],b]);p.push([e0[0],b])}
-   this.p=p;this.x0=Math.min(...p.map(v=>v[0]));this.x1=Math.max(...p.map(v=>v[0]));this.y0=Math.min(...p.map(v=>v[1]));this.y1=b;{const w1=max(1,this.x1-this.x0),h1=max(1,b-this.y0),n=max(1,ceil(p.length/40));Rec.d.door=p.filter((_,i)=>i%n===0).map(v=>[+((v[0]-this.x0)/w1).toFixed(2),+((v[1]-this.y0)/h1).toFixed(2)]);Rec.save()}this.st='knob';this.t=0;Snd.sfx('lamp');Snd.sfx('boom');G.shake=8;for(const v of p)if(hash(round(v[0]),round(v[1]))>.6)spark(v[0],v[1],1,['#fff','#ffe27a'],2,{g:0});say('NOW THE HANDLE','')}
-  else if(this.st==='knob')this.turn(s.p[s.p.length-1])}
- tap(){const l=G.lastPen;if(this.st==='knob'&&this.t>20)this.turn(l&&l.w.length?l.w[l.w.length-1]:[this.x1-16,(this.y0+this.y1)/2])}
- turn(q){this.k=[clamp(q[0],this.x0+10,this.x1-10),clamp(q[1],this.y0+14,this.y1-14)];this.hinge=this.k[0]>(this.x0+this.x1)/2?0:1;this.st='open';this.t=0;Snd.sfx('bell');Snd.sfx('star',4)}
- tick(){const t=++this.t,a=G.hero;if(this.st!=='open')return;G.sk.run=null;G.busy=true;if(t===24){Snd.sfx('charge');Snd.sfx('tear');Snd.play('dawn');say('GOOD MORNING','')}this.o=smooth((t-24)/80);if(t>24)G.shake=max(G.shake,1.5*(1-this.o));
-  if(t<4)gateBake(t-1);const X=(this.x0+this.x1)/2,Y=(this.y0+this.y1)/2+18;if(t>90&&t<215){const k=smooth((t-90)/110);if(t===91){this.from=[a.x,a.y];Snd.sfx('boost')}a.x=lerp(this.from[0],X,k);a.y=lerp(this.from[1],Y,k)-sin(k*PI)*50;a.dir=X>this.from[0]?1:-1;a.speed=0;a.vy=0;this.in=clamp((t-170)/44,0,1)}
-  if(t===190)Snd.sfx('magic');if(t===262){const m=this.m;Rec.lv('luna').won=1;Rec.save();m.dr.st='done';G.allWords.push(...G.words);G.flash=1.6;loadChap('gate')}}
- path(g,cx,cy){g.beginPath();this.p.forEach((v,i)=>i?g.lineTo(v[0]-cx,v[1]-cy):g.moveTo(v[0]-cx,v[1]-cy));g.closePath()}
- draw(g,cx,cy,w,h){if(!this.p)return;const T=G.T,o=this.o,hx=(this.hinge?this.x1:this.x0)-cx,mx=(this.x0+this.x1)/2-cx,my=(this.y0+this.y1)/2-cy;
-  if(o>0){ // morning, on the other side
-   g.globalCompositeOperation='lighter';const r=(150+sin(T*.07)*10)*(.4+o*1.5);g.drawImage(A.glow.gold,mx-r,my-r,r*2,r*2);for(let i=0;i<14;i++){const q=i/14*TAU+T*.002,l=(120+hash(i,4)*190)*o;g.fillStyle=`rgba(255,236,180,${.1+.06*(i&1)})`;g.beginPath();g.moveTo(mx,my);g.lineTo(mx+cos(q-.06)*l*1.6,my+sin(q-.06)*l*1.6);g.lineTo(mx+cos(q+.06)*l*1.6,my+sin(q+.06)*l*1.6);g.fill()}g.globalCompositeOperation='source-over';
-   g.save();this.path(g,cx,cy);g.clip();const x0=this.x0-cx,W1=this.x1-this.x0,y0=this.y0-cy,H1=this.y1-this.y0;for(let x=x0-4;x<x0+W1+4;x+=64)g.drawImage(A.sky.dawn,0,0,64,360,x,y0-4,64,H1+8);const sy=y0+H1*.55;g.drawImage(A.glow.gold,mx-60,sy-60,120,120);E(g,'#fffdf0',mx,sy,13);for(const[c,y,f]of[['#8a86c8',.66,.05],['#5f9a7c',.76,.04],['#3f7a5c',.88,.06]]){g.fillStyle=c;for(let x=0;x<W1+8;x+=2){const Y=y0+H1*y+sin(x*f+y*20)*5;g.fillRect(round(x0-4+x),round(Y),2,H1)}}g.restore()}
-  // the leaf: his own shape, swinging on whichever side has no handle
-  const sw=1-o*.82;g.save();g.translate(hx,0);g.transform(sw,(this.hinge?1:-1)*o*.16,0,1,0,0);g.translate(-hx,0);this.path(g,cx,cy);g.fillStyle=o>0?'#b87840':'rgba(184,120,64,.9)';g.fill();g.save();g.clip();g.fillStyle='#9a5c34';for(let x=this.x0;x<this.x1;x+=17)g.fillRect(round(x-cx),round(this.y0-cy),2,this.y1-this.y0);g.fillStyle='rgba(255,220,160,.28)';for(let x=this.x0+4;x<this.x1;x+=17)g.fillRect(round(x-cx),round(this.y0-cy),3,this.y1-this.y0);g.restore();g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#6a3a2c';g.stroke();g.lineWidth=3;g.strokeStyle='#ffd45c';g.stroke();
-  if(this.k){E(g,'#6a3a2c',this.k[0]-cx,this.k[1]-cy,8);E(g,'#ffe27a',this.k[0]-cx,this.k[1]-cy,6);E(g,'#fff',this.k[0]-cx-2,this.k[1]-cy-2,2)}g.restore();
-  this.path(g,cx,cy);g.lineWidth=5;g.strokeStyle='#fff6dc';g.stroke()}
- white(g,w,h){const q=clamp((this.t-205)/50,0,1);if(this.st!=='open'&&this.st!=='done'||q<=0)return;g.fillStyle=`rgba(255,248,226,${q})`;g.fillRect(0,0,w,h)}
- pad(g){if(!this.p)return;g.strokeStyle='#ffd45c';g.fillStyle='rgba(255,212,92,.16)';g.lineWidth=5;g.lineJoin='round';g.beginPath();this.p.forEach(v=>g.lineTo(...w2p(v[0],v[1])));g.closePath();g.fill();g.stroke();if(this.k){const q=w2p(...this.k);g.fillStyle='#ffe27a';g.beginPath();g.arc(q[0],q[1],6,0,TAU);g.fill()}}
- hint(){if(this.st==='frame')return{label:'DRAW A DOOR. ANY DOOR',pts:spline(this.guide),fast:1};if(this.st==='knob'){const x=this.x1-16,y=(this.y0+this.y1)/2;return{label:'TAP WHERE THE HANDLE GOES',pts:tsin(20,t=>[x+cos(t*TAU)*9,y+sin(t*TAU)*9])}}return{label:''}}}
+// the Moon is out cold, and nothing is holding the night shut any more. It opens by itself. Going in is up to him
+class DawnDoor{
+ constructor(m){Object.assign(this,{m,t:0,x:610,y:632,w:216,h:372,o:0,in:0,g:0,zoom:0});say('NOTHING IN THE WAY','');Snd.sfx('magic')}
+ get mid(){return[this.x,this.y-this.h*.42]}
+ get open(){return this.o>.6&&!this.g}
+ tick(){const t=++this.t,a=G.hero,[X,Y]=this.mid,h=heroC();this.zoom=smooth(t/110);if(t<4)gateBake(t-1);
+  if(t===10)Snd.sfx('bell');if(t===64){Snd.sfx('boom');Snd.sfx('charge');G.shake=12;Snd.play('dawn')}if(t>64&&t<170)G.shake=max(G.shake,1.6);this.o=smooth((t-64)/106);if(t===170){say('GOOD MORNING','FLY INTO THE LIGHT');Snd.sfx('secret')}
+  if(this.o>.1&&t%4===0){const q=Math.random();spark(X+(Math.random()-.5)*this.w*this.o,this.y-q*this.h*.9,1,['#fff6c0','#ffd45c','#fff'],1,{vx:(Math.random()-.7)*3,vy:-.6,g:-.01,l:60})}
+  if(this.g){const u=++this.g;G.sk.run=null;a.x=lerp(this.from[0],X,smooth(u/40));a.y=lerp(this.from[1],Y+18,smooth(u/40));a.speed=a.vy=0;a.dir=X>this.from[0]?1:-1;this.in=clamp(u/50,0,1);
+   if(u===62){Rec.lv('luna').won=1;Rec.save();G.allWords.push(...G.words);G.flash=1.8;G.move=null;loadChap('gate')}return}
+  if(!this.open)return;const d=hypot(h[0]-X,(h[1]-Y)*.8);if(d<200&&!G.sk.run){a.x+=(X-h[0])/d*1.6;a.y+=(Y-h[1])/d*1.6}if(d<74){this.g=1;this.from=[a.x,a.y];Pad.pen=null;G.busy=true;G.sk.run=null;Snd.sfx('boost');Snd.sfx('magic')}}
+ arch(g,x,y,w,h){const s=h-w*.62;g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,y-s);g.ellipse(x,y-s,w/2,w*.62,0,PI,TAU);g.lineTo(x+w/2,y);g.closePath()}
+ draw(g,cx,cy){const T=G.T,t=this.t,o=this.o,X=round(this.x-cx),Y=round(this.y-cy),W=this.w,H=this.h,MY=Y-H*.45,lit=(k,r,a,x=X,y=MY)=>{g.globalCompositeOperation='lighter';g.globalAlpha=a;g.drawImage(A.glow[k],round(x-r),round(y-r),round(r*2),round(r*2));g.globalAlpha=1;g.globalCompositeOperation='source-over'};
+  // first only a crack, with a day behind it
+  const c=smooth(t/40);lit('gold',150+c*120+o*260,min(1,.5*c+o*.5));
+  if(o>0){g.globalCompositeOperation='lighter';for(let i=0;i<18;i++){const a=i/18*TAU+T*.0022,l=(240+hash(i,4)*360)*(.3+o),z=.035+.03*hash(i,6);g.fillStyle=`rgba(255,${226+(i&1)*14},170,${(.07+.06*(i&1))*o})`;g.beginPath();g.moveTo(X,MY);g.lineTo(X+cos(a-z)*l,MY+sin(a-z)*l);g.lineTo(X+cos(a+z)*l,MY+sin(a+z)*l);g.fill()}g.globalCompositeOperation='source-over'}
+  const f=clamp((t-22)/40,0,1);if(f>0){ // the frame: stone, gold, and a keystone with a small moon in it
+   g.save();g.globalAlpha=f;this.arch(g,X,Y+6,W+54,H+36);g.fillStyle='#0c0a2c';g.fill();this.arch(g,X,Y+4,W+46,H+31);g.fillStyle='#4a4192';g.fill();this.arch(g,X-3,Y+4,W+36,H+27);g.fillStyle='#6f66c4';g.fill();g.save();this.arch(g,X,Y+4,W+46,H+31);g.clip();g.fillStyle='rgba(12,10,44,.55)';for(let y=Y;y>Y-H*.68;y-=34){g.fillRect(X-W/2-24,y,26,3);g.fillRect(X+W/2-2,y-16,26,3)}for(let i=1;i<9;i++){const a=PI+i/9*PI;g.save();g.translate(X,Y-H+W*.62);g.rotate(a);g.fillRect(W*.48,-1.5,60,3);g.restore()}g.restore();
+   this.arch(g,X,Y+2,W+12,H+8);g.fillStyle='#ffd45c';g.fill();this.arch(g,X,Y+2,W+3,H+3);g.fillStyle='#0c0a2c';g.fill();
+   g.fillStyle='#0c0a2c';g.fillRect(X-21,Y-H-35,42,42);g.fillStyle='#8f86e0';g.fillRect(X-18,Y-H-32,36,36);E(g,'#fff6dc',X,Y-H-14,11);E(g,'#8f86e0',X+5,Y-H-17,9);
+   for(const[i,y,z]of[[0,4,70],[1,16,86]]){g.fillStyle='#0c0a2c';g.fillRect(X-W/2-z/2-2,Y+y-2,W+z+4,16);g.fillStyle=i?'#5a50a8':'#7a70cc';g.fillRect(X-W/2-z/2,Y+y,W+z,12);g.fillStyle='rgba(255,226,150,'+(.25+.5*o)+')';g.fillRect(X-W/2*o,Y+y,W*o,4)}g.restore();
+   g.save();this.arch(g,X,Y,W,H);g.clip();
+   // morning
+   const sky=['#5a8fe0','#86b8f0','#b8dcf4','#ffe6c0','#ffd09a','#ffc080'];for(let i=0;i<24;i++){g.fillStyle=sky[min(5,floor(i/24*6))];g.fillRect(X-W/2,round(Y-H+i*H/24),W,ceil(H/24)+1)}const sy=Y-H*.4;lit('gold',150,1,X,sy);lit('big',90,1,X,sy);E(g,'#fffdf0',X,sy,26);
+   for(let i=0;i<5;i++){const x=((i*67+T*.16)%(W+80))-W/2-40,y=Y-H*(.56+hash(i,3)*.28);for(const[a,b,r]of[[0,0,13],[14,-5,16],[30,0,12]])E(g,'rgba(255,255,255,.85)',X+x+a,y+b,r)}
+   for(const[col,y,q,s]of[['#a3b6e8',.33,.035,10],['#74b0a0',.25,.05,8],['#4f9a72',.16,.07,6]]){g.fillStyle=col;for(let x=0;x<W;x+=3)g.fillRect(round(X-W/2+x),round(Y-H*y+sin(x*q+y*30)*s),3,H)}g.fillStyle='#f6e2b4';g.beginPath();g.moveTo(X-44,Y);g.lineTo(X+44,Y);g.lineTo(X+5,Y-H*.18);g.lineTo(X-5,Y-H*.18);g.fill();
+   g.fillStyle=`rgba(255,250,226,${.55-.3*o+.08*sin(T*.06)})`;g.fillRect(X-W/2,Y-H,W,H);
+   // two leaves, cut out of the night itself
+   const sw=1-o*.86;for(const s of[-1,1]){g.save();g.translate(X+s*W/2,Y);g.transform(sw,0,0,1,0,0);g.beginPath();g.rect(s<0?0:-W/2,-H,W/2,H);g.clip();const L=s<0?0:-W/2;g.save();g.translate(-s*W/2,0);this.arch(g,0,0,W,H);g.fillStyle='#221a5c';g.fill();g.restore();g.fillStyle='#2f2678';g.fillRect(L+12,-H*.44,W/2-24,H*.38);g.fillRect(L+12,-H*.86,W/2-24,H*.36);g.fillStyle='#171048';g.fillRect(L+12,-H*.44,W/2-24,4);g.fillRect(L+12,-H*.86,W/2-24,4);for(let i=0;i<26;i++){g.fillStyle=(i+(T>>4))%6?'#aab4f4':'#fff';const z=i%7?2:3;g.fillRect(round(L+6+hash(i,s+5)*(W/2-14)),round(-10-hash(i,s+9)*(H-60)),z,z)}g.fillStyle='#ffd45c';g.fillRect(s<0?W/2-4:-W/2,-H,4,H);E(g,'#9a5a1c',s<0?W/2-17:-W/2+17,-H*.47,7);E(g,'#ffe27a',s<0?W/2-17:-W/2+17,-H*.47-1,5);g.fillStyle=`rgba(6,4,28,${o*.35})`;g.fillRect(L,-H,W/2,H);g.restore()}g.restore()}
+  // the light in the crack, before it opens
+  if(o<.5){const l=H*.5*c,z=max(2,round(2+5*c*(1+.3*sin(T*.3))));g.globalAlpha=1-o*2;g.fillStyle='rgba(255,214,92,.5)';g.fillRect(X-z*1.5,MY-l+20,z*3,l*1.9);g.fillStyle='#fffbe8';g.fillRect(round(X-z/2),MY-l+20,z,l*1.9);g.globalAlpha=1}}
+ white(g,w,h){const q=smooth(clamp((this.g-18)/38,0,1));if(q<=0)return;g.fillStyle=`rgba(255,250,232,${q})`;g.fillRect(0,0,w,h)}
+ pad(g){const s=Pad.s,q=w2p(this.x,this.y),k=clamp(this.t/50,0,1);g.save();g.globalAlpha=k;this.arch(g,q[0],q[1],this.w*s,this.h*s);g.fillStyle=`rgba(255,214,92,${.06+.3*this.o})`;g.fill();g.strokeStyle='#ffd45c';g.lineWidth=4;g.stroke();for(const e of[-1,1]){const x=q[0]+e*this.w*s*.5*this.o;g.beginPath();g.moveTo(x,q[1]);g.lineTo(x,q[1]-this.h*s*(1-.3*this.o));g.lineWidth=2.4;g.stroke()}if(this.open){const m=w2p(...this.mid);for(let i=0;i<10;i++){const a=i/10*TAU+G.T*.01,r=(34+(G.T*.5+i*7)%22)*max(.6,s*1.4);g.beginPath();g.moveTo(m[0]+cos(a)*r*.6,m[1]+sin(a)*r*.6);g.lineTo(m[0]+cos(a)*r,m[1]+sin(a)*r);g.stroke()}}g.restore()}
+ hint(){if(!this.open)return{label:''};const h=heroC(),m=this.mid;return{label:'FLY INTO THE LIGHT',pts:Array.from({length:12},(_,i)=>[lerp(h[0],m[0],i/11),lerp(h[1],m[1],i/11)]),fast:1}}}

@@ -96,7 +96,7 @@ class Dragon extends Fighter{
   const a=this.pts[0];this.ride([[this.fx,this.fy],[lerp(this.fx,a[0],.5),min(this.fy,a[1])-70],a],8.6);this.plan=resample(spline(this.pts),7);this.go('wind');this.wt=0;Snd.sfx('charge')}
  took(n,fin){const lo=(3-this.ph0)*10;this.hp=max(lo,this.hp-n);this.flash=14;if(this.hp<=0)return this.beat();if(fin||this.hp<=lo){this.ko=1;this.hold=26}else this.t=min(this.t,150)}
  cool(n){this.t+=n}
- beat(){this.hp=0;this.ko=1;this.pins=[];this.bells=[];this.plan=null;this.go('end');G.flash=1;G.freeze=14;Snd.play(null);Snd.sfx('shatter');say('GOOD NIGHT','');G.chance=0}
+ beat(){this.hp=0;this.ko=1;this.pins=[];this.bells=[];this.plan=null;this.go('end');G.flash=1;G.freeze=14;Snd.play(null);Snd.sfx('shatter');say('GOOD NIGHT','');}
  up(){this.ko=0;this.links=0;this.hits=0;this.last=null;this.n0++;this.go('rise');Snd.sfx('deny');G.shake=10;this.ride([[this.fx,this.fy],[this.fx+this.f*90,this.fy-130],[this.f*120,190],[0,150]],8);if(this.ph!==this.ph0){this.ph0=this.ph;this.seq=-1;say(this.ph===2?'NOW IT COMES FROM BEHIND':'TWO PINCUSHIONS. ONE LINE','')}}
  crash(){const q=this.pins.find(p=>p.hit)||this.pins[0];this.path=null;this.guide=null;this.fall=1;this.vy=-3;this.go('down');this.links=0;this.hits=0;this.last=null;this.pins=this.pins.filter(p=>!p.hit);G.shake=22;G.freeze=8;G.flash=.5;G.ink=100;Snd.sfx('boom');Snd.sfx('shatter');Snd.sfx('hurt');say('RIGHT INTO THE PINS','HIT IT')}
  update(){const a=G.hero,h0=heroC(),W=G.W;if(!this.ph0)this.ph0=this.ph;this.ofx=this.fx;this.ofy=this.fy;this.obx=this.bx;if(this.flash)this.flash--;const pen=Pad.pen&&!this.st0,T=G.wt;this.jolt();

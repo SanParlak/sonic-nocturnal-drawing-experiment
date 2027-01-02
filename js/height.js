@@ -6,7 +6,6 @@ const layersOf=(id=G.chap)=>({deep:[0,50,100,160,230],bean:[0,200,384,470,570]}[
 const layerAt=(m,id)=>{const L=layersOf(id);let i=0;while(i<4&&m>=L[i+1])i++;return i};
 const PW=96,metres=m=>m.toFixed(1)+' M';
 // the sky has no ceiling, but ink does not grow back by itself up there. To go higher, land, strike or catch something
-const thinAir=()=>{const m=(G.gap||0)/10,a=G.chap==='bean'?420:G.chap==='deep'?60:110;return clamp(1-(m-a)/50,0,1)};
 function measure(W,a){if(W.arena||W.real||G.mode!=='play'||G.busy||G.super)return;const m=max(0,round(G.gap)/10),i=floor(a.x/PW),l=Rec.lv(G.chap);G.prof[i]=max(G.prof[i]||0,m);if(m<=G.mh)return;const was=G.mh;G.mh=m;G.mhx=a.x;
  if(l.hi&&was<=l.hi&&m>l.hi){say('ABOVE YOUR BEST','');Snd.sfx('star',6);return}const k=layerAt(m);if(k>2&&layerAt(was)<k){say(LAYER[k][1],layersOf()[k]+' M UP');Snd.sfx('star',k)}}
 // ---------- the climb ----------

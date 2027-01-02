@@ -9,12 +9,12 @@ function readFlick(s,quick){if(s.L>175||!['rise','stomp','dash','free','arc'].in
 function aimAt(dx,dy){const h=heroC(),an=atan2(dy,dx);let best=null,bd=1e9;for(const e of[...G.W.ents,...(G.boss?G.boss.targets():[])]){if(e.dead||e.cd>0||!HOOKS(e))continue;const X=e.x-h[0],Y=e.y-h[1],d=hypot(X,Y);if(d>340||d<14)continue;const q=atan2(Y,X)-an,off=abs(atan2(sin(q),cos(q)));if(off>.62)continue;const sc=d*(1+off*1.6);if(sc<bd){bd=sc;best=e}}return best}
 Object.assign(Sketch.prototype,{
  flick(s){const a=this.a,h=heroC(),k=s.flick,swim=G.W.swim?.55:1;
-  if(k==='jump'){if(!a.ground&&!a.grace&&!G.W.swim&&!G.super&&!G.over){if(this.hop){Snd.sfx('deny');pop(a.x,a.y-44,'LAND OR STRIKE FIRST','#c3ceff');G.ink=min(100,G.ink+10);return}this.hop=1}this.run=null;this.drop=false;const v=clamp(6.4+s.L/36,7.4,10.4)*swim;a.launch(a.speed*.9+G.stick[0]*.6,-v,true);this.flut=false;Snd.sfx('jump');Snd.sfx('go',2);spark(a.x,a.y,12,INKC,2.6,{vy:1.4})}
+  if(k==='jump'){if(!a.ground&&!a.grace&&!G.W.swim&&!G.super&&!G.over){if(this.hop){Snd.sfx('deny');pop(a.x,a.y-44,'LAND OR STRIKE FIRST','#c3ceff');addInk(7);return}this.hop=1}this.run=null;this.drop=false;const v=clamp(6.4+s.L/36,7.4,10.4)*swim;a.launch(a.speed*.9+G.stick[0]*.6,-v,true);this.flut=false;Snd.sfx('jump');Snd.sfx('go',2);spark(a.x,a.y,12,INKC,2.6,{vy:1.4})}
   else if(k==='strike'){const e=s.aim;this.run=null;this.drop=false;this.go('homing',[h,[e.x,e.y-(e.k==='pillow'?14:0)]],{max:17});if(this.run)this.run.target=e}
   else{this.run=null;if(a.ground&&a.lane&&a.lane.trap){breakTrap(a.lane);a.leave();this.drop=true}else if(a.ground){a.vy=0;this.impact(a)}else{this.drop=true;a.rolling=true;a.speed=0;a.vy=12;Snd.sfx('go',0)}}
   this.note(k,MOVES[k])},
  // hit something from above and come back up higher each time
- impact(a){this.drop=false;this.hop=0;const sk=a.lane&&a.lane.drum,n=this.bn=min(3,(this.bn||0)+1),v=(sk?13.8:[8.8,10.2,11.6][n-1])*(G.W.swim?.55:1);Snd.sfx('boom');if(sk){Snd.sfx('spring');a.lane.sq=16;G.ink=min(100,G.ink+30)}G.shake=max(G.shake,7+n*2);spark(a.x,a.y,18+n*5,['#fff','#ffe27a','#8ff6ff'],4+n,{vy:-1.5});G.wave={x:a.x,y:a.y,r:4};
+ impact(a){this.drop=false;this.hop=0;const sk=a.lane&&a.lane.drum,n=this.bn=min(3,(this.bn||0)+1),v=(sk?13.8:[8.8,10.2,11.6][n-1])*(G.W.swim?.55:1);Snd.sfx('boom');if(sk){Snd.sfx('spring');a.lane.sq=16;addInk(8)}G.shake=max(G.shake,7+n*2);spark(a.x,a.y,18+n*5,['#fff','#ffe27a','#8ff6ff'],4+n,{vy:-1.5});G.wave={x:a.x,y:a.y,r:4};
   for(const e of G.W.ents)if(FOES[e.k]&&!e.dead&&hypot(e.x-a.x,e.y-a.y)<100)killFoe(e);if(G.boss&&G.boss.onStomp)G.boss.onStomp(a);a.launch(G.stick[0]*3.4,-v,true);this.flut=false;if(n>1)pop(a.x,a.y-40,'BOUNCE ×'+n,'#ffe27a')}
 });
 Object.assign(Build.prototype,{
@@ -28,9 +28,8 @@ Object.assign(Build.prototype,{
 const flickPts=(f)=>{const h=heroC();return Array.from({length:12},(_,i)=>[h[0]+f[0]*i/11,h[1]+f[1]*i/11])};
 function updateClimb(W,a,h,run){
  for(const s of W.surfaces){if(s.sq)s.sq--;if(!s.fall)continue;if(s.off&&s.fall){if(++s.ft>190){s.off=false;s.ft=0;s.dy=0;s.fv=0}continue}if(a.lane===s||s.ft)s.ft=(s.ft||0)+1;if(s.ft>52){s.fv=(s.fv||0)+.16;s.dy+=s.fv;if(a.lane===s)a.y+=s.fv;if(s.dy>150){s.off=true;if(a.lane===s)a.leave()}}else if(s.ft===1)Snd.sfx('scratch')}
- for(const e of W.ents)if(e.k==='bud'){if(e.cd>0)e.cd--;if(abs(e.x-a.x)>700)continue;e.y=e.hy+sin(G.wt*.04+e.hx)*4;if(!e.cd&&run&&hypot(h[0]-e.x,h[1]-e.y)<30){const d=run.target===e?a.dir:sign(a.speed||a.dir);G.sk.run=null;G.sk.hop=0;a.launch(d*2.4,W.swim?-5:-8.6,true);G.sk.flut=false;e.cd=100;G.ink=min(100,G.ink+22);G.hit++;G.hitT=80;Snd.sfx('spring');Snd.sfx('star',G.hit);G.score+=100;spark(e.x,e.y,18,['#fff','#ff9ac0','#ffe27a'],3.6)}}
- // miss a jump and time gives you one moment to draw your way out
- const z=W.tower||(W.climbs||[]).some(c=>a.x>c[0]&&a.x<c[1])||W.rooms&&G.gap>(W.swim?700:1250),c=W.fall=W.fall||{y:a.y,used:0};if(run&&run.target)G.sk.hop=0;if(a.ground){G.sk.hop=0;c.y=a.y;c.used=0;if(!G.sk.drop)G.sk.bn=0}else if(z&&!c.used&&!run&&!G.sk.drop&&a.vy>4&&a.y>c.y+120&&(groundUnder(a.x,a.y+4)-a.y>120)){c.used=1;G.sk.hop=0;G.chance=100;G.ink=100;G.sk.flut=false;say('SECOND CHANCE','DRAW');Snd.sfx('slow');for(let i=0;i<14;i++)spark(a.x,a.y-18,1,['#ffd45c','#fff'],3,{g:0})}}
+ for(const e of W.ents)if(e.k==='bud'){if(e.cd>0)e.cd--;if(abs(e.x-a.x)>700)continue;e.y=e.hy+sin(G.wt*.04+e.hx)*4;if(!e.cd&&run&&hypot(h[0]-e.x,h[1]-e.y)<30){const d=run.target===e?a.dir:sign(a.speed||a.dir);G.sk.run=null;G.sk.hop=0;a.launch(d*2.4,W.swim?-5:-8.6,true);G.sk.flut=false;e.cd=100;addInk(10);G.hit++;G.hitT=80;Snd.sfx('spring');Snd.sfx('star',G.hit);G.score+=100;spark(e.x,e.y,18,['#fff','#ff9ac0','#ffe27a'],3.6)}}
+ if(run&&run.target)G.sk.hop=0;if(a.ground){G.sk.hop=0;if(!G.sk.drop)G.sk.bn=0}}
 
 // ---------- THE BEANSTALK ----------
 SKYBASE.bean='#4f9a6a';MATOF.bean='leaf';
