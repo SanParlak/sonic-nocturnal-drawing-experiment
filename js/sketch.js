@@ -121,7 +121,7 @@ function updateEnts(){const W=G.W,a=G.hero,h=heroC(),run=G.sk.run,atk=run||a.rol
   case'pillow':if(e.sq)e.sq--;if(abs(a.x-e.x)<26&&a.y>e.y-16&&a.y<e.y+10&&(a.vy>=0||a.ground)&&!(run&&run.kind!=='homing'&&run.kind!=='stomp')){G.sk.run=null;G.sk.drop=false;a.launch(a.speed*.8,-(e.p||12),false);G.sk.flut=false;e.sq=14;Snd.sfx('spring');spark(e.x,e.y-10,14,['#fff','#ffc4dc'],3,{vy:-1,g:.03})}break;
   case'boost':{const y=W.floorAt(e.x);e.y=y;if(a.ground&&abs(a.x-e.x)<20&&abs(a.y-y)<8&&!e.cd){a.speed=12;a.cap=13.5;a.dir=1;e.cd=40;Snd.sfx('boost');G.shake=4;spark(a.x,a.y-8,16,INKC,3,{vx:-3})}if(e.cd)e.cd--;break}
   case'jar':if(e.mag){e.x+=dx*.16;e.y+=dy*.16}if(d<30){e.dead=true;G.ink=100;G.score+=200;Snd.sfx('magic');pop(e.x,e.y-14,'INK','#8ff6ff');spark(e.x,e.y,18,INKC,3)}break;
-  case'door':if(a.x>e.x-20&&abs(a.y-e.y)<60&&!e.used&&!run){e.used=1;finishAct(e.go)}break}
+  case'door':if(a.x>e.x-20&&abs(a.y-e.y)<60&&!e.used&&!run){e.used=1;throughDoor(e,()=>finishAct(e.go))}break}
   if(FOES[e.k]&&!e.dead){const y=e.k==='owl'?e.y-20:e.y;if(hypot(h[0]-e.x,h[1]-y)<(run?36:26)){const top=e.k==='snail'&&!run&&!G.over&&!G.super&&a.vy>0;if(atk&&!top){killFoe(e);if(run&&run.kind==='homing'){G.sk.run=null;a.launch(a.dir*(e.k==='ray'?1.2:3.4),(W.swim?-4:-6.2-min(1.4,(G.sky||0)*.12)),true);G.sk.flut=false}else if(G.sk.drop)G.sk.impact(a);else if(!run&&!a.ground)a.vy=-max(4.5,abs(a.vy)*.8)}else hurt(e.x)}}}
  updateSea(W,a,h,run);updateSky(W,a);updateClimb(W,a,h,run);if(W.real)updateCity(W,a);if(W.step)W.step(a);if(W.trails)updateTrails(W,a);
  if(W.ents.length>10&&G.wt%60===0)W.ents=W.ents.filter(e=>!(e.dead));

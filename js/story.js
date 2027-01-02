@@ -1,5 +1,5 @@
 'use strict';
-// ---------- WHAT HAPPENED TO HIM: thoughts on the way, a torn photograph after every zone, and the door he draws himself ----------
+// ---------- WHAT HAPPENED TO HIM: thoughts on the way, the first door he runs through, and the door he draws himself ----------
 // short lines, in his own head, each said once per visit. He knows it is a dream: that is why the ink works
 const THINK={lull:[[900,'THIS IS A DREAM','SO THE INK IS MINE'],[4700,'HOW DID I FALL ASLEEP?',''],[11200,'THE MOON WAS THERE','IT SAW WHAT HAPPENED']],
  lull2:[[1500,'GET TO THE MOON','ASK IT'],[10300,'I KNOW THAT ROAR','FROM BEFORE']],
@@ -13,30 +13,13 @@ function thinkTick(){const L=THINK[G.chap],W=G.W,a=G.hero;if(!L||G.boss||G.tally
  if(G.time<40||a.x<t[0]||W.thAt&&G.time-W.thAt<240)return;
  // started from a lamp further on: only the newest thought is worth having
  while(L[W.thought+1]&&a.x>=L[W.thought+1][0])W.thought++;const q=L[W.thought++];W.thAt=G.time;say(q[1],q[2])}
-// ---------- the photographs ----------
-const MEMORY={bell:['ONE NIGHT','HE COULD NOT SLEEP. HE WENT FOR A RUN'],blot:['THEN A LIGHT','SOMETHING FELL FROM BESIDE THE MOON'],deep:['HE RAN TOWARDS IT','HE ALWAYS DOES'],bean:['IT WAS A DOOR','AND IT WAS OPEN']};
-const MW=200,MH=132;
-function bakeMemory(id){A.mem=A.mem||{};if(A.mem[id])return A.mem[id];const k={bell:0,blot:1,deep:2,bean:3}[id],c=mkCanvas(MW,MH),g=c.getContext('2d');g.imageSmoothingEnabled=false;
- const sky=[['#101438','#1c2358','#343a80','#5a58a0'],['#101438','#1c2358','#343a80','#7a68a8'],['#0c1030','#1a2050','#3c3a7c','#c08890'],['#0a0c28','#151a44','#2c2c68','#6a5a90']][k];
- for(let y=0;y<MH;y+=2)for(let x=0;x<MW;x+=2){const u=y/MH*3.4+((x+y)/2&1?.25:-.1);g.fillStyle=sky[clamp(floor(u),0,3)];g.fillRect(x,y,2,2)}
- for(let i=0;i<60;i++){g.fillStyle=i%6?'#8a94d0':'#fff6dc';g.fillRect(hash(i,71)*MW|0,hash(i,72)*78|0,i%9?1:2,i%9?1:2)}
- const moon=(x,y,r)=>{E(g,'#c8c0dc',x+1,y+1,r);E(g,'#fff2cc',x,y,r);E(g,'#ead6b0',x-r*.35,y-r*.2,r*.2);E(g,'#ead6b0',x+r*.3,y+r*.35,r*.26);E(g,'#ead6b0',x+r*.1,y-r*.5,r*.14)};
- const hill=(y,a,f,c,p=0)=>{g.fillStyle=c;for(let x=0;x<MW;x++){const Y=round(y+sin(x*f+p)*a);g.fillRect(x,Y,1,MH-Y)}};
- const glow=(x,y,r)=>{g.globalCompositeOperation='lighter';g.drawImage(A.glow.gold,x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over'};
- const him=(f,x,y,s=1,d=1)=>{g.save();g.translate(x,y);g.scale(d*s,s);g.drawImage(f,-31,-52);g.restore()};
- const pole=(x,y,l)=>{g.fillStyle='#0a0c24';g.fillRect(x,y-l,2,l);g.fillRect(x-7,y-l+4,16,2)};
- if(k===0){moon(150,34,19);hill(84,6,.03,'#232860');hill(98,3,.05,'#171b46',2);for(let i=0;i<4;i++)pole(18+i*54,106,52);g.strokeStyle='#0a0c24';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.moveTo(19+i*54,58);g.quadraticCurveTo(46+i*54,68,73+i*54,58);g.stroke()}g.fillStyle='#2b2f5e';g.fillRect(0,106,MW,MH);g.fillStyle='#8c90c0';for(let x=6;x<MW;x+=34)g.fillRect(x,118,18,2);him(A.H.run[2],76,114)}
- if(k===1){moon(146,30,19);hill(92,5,.03,'#232860');hill(106,3,.05,'#12163c',2);g.globalCompositeOperation='lighter';for(let i=0;i<46;i++){const q=i/46;g.fillStyle=`rgba(255,${200+q*50|0},${120+q*120|0},${q*.8})`;const z=1+q*4|0;g.fillRect(round(lerp(132,62,q)),round(lerp(26,80,q)),z,z)}g.globalCompositeOperation='source-over';glow(64,82,34);E(g,'#fff',64,82,4);him(A.H.lookUp[3],158,120,1,-1)}
- if(k===2){hill(70,14,.018,'#2c2c68',1);glow(150,58,70);glow(150,58,34);hill(92,9,.022,'#161a44',.6);E(g,'#fff8dc',150,62,5,7);hill(112,4,.04,'#0a0c26',1);for(let i=0;i<26;i++){g.fillStyle='#0a0c26';const x=i*8;g.fillRect(x,106+(hash(i,5)*6|0),1,10)}him(A.H.run[8],58,118)}
- if(k===3){glow(132,70,86);hill(112,3,.03,'#0c0e2a');glow(132,70,44);P(g,'#fffbe8',g=>{g.moveTo(112,114);g.lineTo(112,58);g.arc(132,58,20,PI,0);g.lineTo(152,114)});g.strokeStyle='#ffd45c';g.lineWidth=3;g.stroke();P(g,'#c88a4c',g=>{g.moveTo(152,114);g.lineTo(152,56);g.lineTo(170,46);g.lineTo(170,122)});E(g,'#ffe27a',166,86,2);g.fillStyle='rgba(255,240,190,.28)';for(let y=114;y<MH;y++)g.fillRect(112-(y-114)*3,y,40+(y-114)*3,1);him(A.H.idle[0],72,121)}
- // printed a long time ago, and torn in the middle of the night
- const o=mkCanvas(MW+16,MH+30),q=o.getContext('2d');q.fillStyle='#fff6dc';q.fillRect(0,0,MW+16,MH+30);q.drawImage(c,8,8);q.globalCompositeOperation='destination-out';for(let x=0;x<MW+16;x+=3){const d=3+hash(x,k+9)*7+(k&1?x*.05:(MW-x)*.05);q.fillRect(x,MH+30-d,3,d)}for(let y=0;y<MH+30;y+=3)q.fillRect(MW+16-hash(y,k+4)*4,y,5,3);q.globalCompositeOperation='source-over';return A.mem[id]=o}
-function remember(id,go){const a=G.hero,X=a.x,Y=a.y,gr=a.ground,im=bakeMemory(id),M=MEMORY[id];$('hud').hidden=true;
- play({d:250,tick(e,a,t){a.place(X,Y);a.ground=gr||!G.W.fly;if(t===8)Snd.sfx('magic');if(t===40)Snd.sfx('lamp');if(t===64)say(M[0],M[1]);if(t===232)Snd.sfx('tear')},
-  front(g,cx,cy,w,h,e){const t=e.t,k=smooth(clamp(t/26,0,1))*(1-clamp((t-234)/16,0,1)),s=min(w*.84/im.width,h*.6/im.height),dv=clamp((t-20)/60,0,1),y=h*.42+(1-smooth(clamp(t/40,0,1)))*h*.7-clamp((t-234)/16,0,1)**2*h;g.fillStyle=`rgba(6,7,30,${.84*k})`;g.fillRect(0,0,w,h);
-   g.save();g.translate(round(w/2),round(y));g.rotate(-.05+sin(t*.03)*.012);g.imageSmoothingEnabled=false;g.scale(s,s);g.drawImage(im,-im.width/2,-im.height/2);if(dv<1){g.fillStyle=`rgba(250,240,214,${1-dv})`;g.fillRect(-MW/2,-im.height/2+8,MW,MH)}g.restore();
-   // which of the four this is
-   for(let i=0;i<4;i++){const on=i<=Object.keys(MEMORY).indexOf(id);g.fillStyle=on?'#ffd45c':'rgba(255,255,255,.25)';g.globalAlpha=k;g.fillRect(round(w/2-34+i*18),round(h*.06),12,9);g.globalAlpha=1}}},()=>{$('hud').hidden=false;go()})}
+// ---------- through the door: seen once, the first time he finds one ----------
+function throughDoor(e,go){if(Rec.d.through)return go();Rec.d.through=1;Rec.save();const a=G.hero,F=e.y,x0=a.x,x1=e.x+84,v=clamp(abs(a.speed),5,9),T0=max(1,ceil((e.x-x0)/v)),IN=T0+34;$('hud').hidden=true;Snd.sfx('magic');
+ play({d:IN+40,tick(ev,a,t){let x=t<T0?x0+v*t:t<IN?e.x:lerp(e.x,x1,1-(1-min(1,(t-IN)/26))**2);G.hideHero=t>=T0&&t<IN;a.place(x,F);a.ox=x-(t<T0?v:t<IN?0:5);a.ground=true;a.dir=1;a.rolling=false;a.speed=t<T0?v:t<IN||t>IN+24?0:5;
+   if(t===T0){Snd.sfx('boost');Snd.sfx('boom');G.shake=8;spark(e.x,F-40,26,['#fff','#ffe27a','#ffd45c'],6,{g:0})}if(t===IN){Snd.sfx('release');G.shake=5;spark(e.x+10,F-36,22,['#fff','#ffe27a','#8ff6ff'],6,{g:.05})}},
+  // the light takes him, holds its breath, and lets him out on the other side
+  front(g,cx,cy,w,h,ev){const t=ev.t,X=round(e.x-cx),Y=round(F-cy),k=t<T0?t/T0*.35:t<IN?.55+.45*sin((t-T0)/(IN-T0)*PI):max(0,1-(t-IN)/24)*.55,r=60+k*190;g.globalCompositeOperation='lighter';g.globalAlpha=min(1,k*1.3);g.drawImage(A.glow.big,X-r,Y-44-r,r*2,r*2);for(let i=0;i<10;i++){const q=i/10*TAU+G.T*.02,l=70+k*150*(1+(i&1)*.5);g.fillStyle=`rgba(255,236,170,${k*.28})`;g.beginPath();g.moveTo(X,Y-44);g.lineTo(X+cos(q-.07)*l,Y-44+sin(q-.07)*l);g.lineTo(X+cos(q+.07)*l,Y-44+sin(q+.07)*l);g.fill()}g.globalAlpha=1;g.globalCompositeOperation='source-over';
+   if(t>=T0-2&&t<IN+4){const z=t<IN?1:1-(t-IN)/4;g.fillStyle='#fffbe8';g.fillRect(X-15*z,Y-80,30*z,80)}}},()=>{G.hideHero=false;G.busy=false;$('hud').hidden=false;go()})}
 // ---------- the way out ----------
 // whatever he draws on the sleeping moon is the door, exactly as he drew it
 class WayOut{

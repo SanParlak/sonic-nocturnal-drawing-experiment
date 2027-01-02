@@ -58,13 +58,3 @@ class Fighter extends Brawler{
  // the ghost hand always suggests something you have not just done
  lesson(){const w=this.weak(),h=heroC(),k=NEXT[(this.links+(this.n0||0))%NEXT.length],s=h[0]<w[0]?1:-1;return{label:'DRAW ON IT: '+HITS[k][0],pts:shapeAt(k,w[0],w[1],s),fix:1,fast:1}}
 }
-
-// the same fists, on something the size of the sky
-class MoonFist extends Fighter{
- constructor(m){super();this.m=m;this.n0=1}
- get reach(){return 96}get limit(){return 6}
- weak(){return[this.m.x,this.m.y]}
- span(){return[LUN.x0,LUN.x1]}
- cool(n){this.m.t+=n}
- took(n,fin){const m=this.m;m.flash=16;m.dealt+=n;if(m.dealt>=(m.mend?12:9)){this.open=0;this.st0=null;G.move=null;const a=G.hero;a.speed=(a.x<m.x?-1:1)*8;if(!m.mend){m.mend=1;m.hp=2;m.dmg('IT CRACKS')}else{m.hp=1;m.dmg('DAYBREAK')}}else m.t=min(m.t,150)}
-}
