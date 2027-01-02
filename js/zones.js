@@ -1,7 +1,7 @@
 'use strict';
 // ---------- ZONES: two acts and a boss, and nobody ever turns the lights off in between ----------
 // The next act is built out of sight with the same ground and the same tower in it. When he runs past, the worlds change places under his feet.
-const ZONES=[['Lullaby Hills',['lull','lull2','bell']],['Inkwell',['ink','ink2','blot']],['Tidepaper Coast',['tide','deep']],['The Sky',['storm','bean','luna']]];
+const ZONES=[['Lullaby Hills',['lull','lull2','bell']],['Inkwell',['ink','ink2','blot']],['Tidepaper Coast',['tide','deep']],['The Sky',['storm','bean','luna','gate']]];
 const joinShift=(W1,W2,X1)=>[W2.join.x-X1,W2.join.y-W1.floorAt(X1)];
 function prepare(id,X1){if(G.pre&&G.pre.from===G.W)return;const W=LEVELS[id](),[dx,dy]=joinShift(G.W,W,X1),o=G.W;W.mx=(o.mx||0)-dx;W.my=(o.my||0)-dy;if(W.mat==='alarm')AL.d0=1750+W.mx;
  // the ground both acts share keeps the very same flowers

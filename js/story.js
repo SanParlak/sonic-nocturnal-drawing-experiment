@@ -40,19 +40,19 @@ function remember(id,go){const a=G.hero,X=a.x,Y=a.y,gr=a.ground,im=bakeMemory(id
 // ---------- the way out ----------
 // whatever he draws on the sleeping moon is the door, exactly as he drew it
 class WayOut{
- constructor(m){this.m=m;this.st='frame';this.t=0;this.p=null;this.o=0;say('IT LETS YOU GO','DRAW THE DOOR')}
+ constructor(m){this.m=m;this.st='frame';this.t=0;this.p=null;this.o=0;say('NOTHING IN THE WAY','DRAW THE DOOR')}
  get guide(){const x=this.m.x,y=this.m.y+10;return[[x-52,y+92],[x-52,y-34],[x-40,y-70],[x,y-88],[x+40,y-70],[x+52,y-34],[x+52,y+92],[x-52,y+92]]}
  take(s){if(this.t<20)return;if(this.st==='frame'){const q=s.p,w=s.w,h=s.h;if(w<44||h<80){Snd.sfx('deny');say('BIGGER','HE HAS TO FIT THROUGH IT');return}
    const p=resample(q,5).map(v=>v.slice());
    // a door stands on something: a line that stops short is closed along the ground
    const b=Math.max(...p.map(v=>v[1])),e0=p[0],e1=p[p.length-1];if(hypot(e0[0]-e1[0],e0[1]-e1[1])>30){p.push([e1[0],b]);p.push([e0[0],b])}
-   this.p=p;this.x0=Math.min(...p.map(v=>v[0]));this.x1=Math.max(...p.map(v=>v[0]));this.y0=Math.min(...p.map(v=>v[1]));this.y1=b;this.st='knob';this.t=0;Snd.sfx('lamp');Snd.sfx('boom');G.shake=8;for(const v of p)if(hash(round(v[0]),round(v[1]))>.6)spark(v[0],v[1],1,['#fff','#ffe27a'],2,{g:0});say('NOW THE HANDLE','')}
+   this.p=p;this.x0=Math.min(...p.map(v=>v[0]));this.x1=Math.max(...p.map(v=>v[0]));this.y0=Math.min(...p.map(v=>v[1]));this.y1=b;{const w1=max(1,this.x1-this.x0),h1=max(1,b-this.y0),n=max(1,ceil(p.length/40));Rec.d.door=p.filter((_,i)=>i%n===0).map(v=>[+((v[0]-this.x0)/w1).toFixed(2),+((v[1]-this.y0)/h1).toFixed(2)]);Rec.save()}this.st='knob';this.t=0;Snd.sfx('lamp');Snd.sfx('boom');G.shake=8;for(const v of p)if(hash(round(v[0]),round(v[1]))>.6)spark(v[0],v[1],1,['#fff','#ffe27a'],2,{g:0});say('NOW THE HANDLE','')}
   else if(this.st==='knob')this.turn(s.p[s.p.length-1])}
  tap(){const l=G.lastPen;if(this.st==='knob'&&this.t>20)this.turn(l&&l.w.length?l.w[l.w.length-1]:[this.x1-16,(this.y0+this.y1)/2])}
  turn(q){this.k=[clamp(q[0],this.x0+10,this.x1-10),clamp(q[1],this.y0+14,this.y1-14)];this.hinge=this.k[0]>(this.x0+this.x1)/2?0:1;this.st='open';this.t=0;Snd.sfx('bell');Snd.sfx('star',4)}
  tick(){const t=++this.t,a=G.hero;if(this.st!=='open')return;G.sk.run=null;G.busy=true;if(t===24){Snd.sfx('charge');Snd.sfx('tear');Snd.play('dawn');say('GOOD MORNING','')}this.o=smooth((t-24)/80);if(t>24)G.shake=max(G.shake,1.5*(1-this.o));
-  const X=(this.x0+this.x1)/2,Y=(this.y0+this.y1)/2+18;if(t>90&&t<215){const k=smooth((t-90)/110);if(t===91){this.from=[a.x,a.y];Snd.sfx('boost')}a.x=lerp(this.from[0],X,k);a.y=lerp(this.from[1],Y,k)-sin(k*PI)*50;a.dir=X>this.from[0]?1:-1;a.speed=0;a.vy=0;this.in=clamp((t-170)/44,0,1)}
-  if(t===190)Snd.sfx('magic');if(t===262){const m=this.m;Rec.lv('luna').won=1;Rec.save();keepFrame();m.dr.st='done';openGallery('YOU DREW THE WAY OUT',null,true);$('end').textContent='Wake up';$('more').textContent='Bonus drawing';$('more').hidden=false;document.body.classList.add('two')}}
+  if(t<4)gateBake(t-1);const X=(this.x0+this.x1)/2,Y=(this.y0+this.y1)/2+18;if(t>90&&t<215){const k=smooth((t-90)/110);if(t===91){this.from=[a.x,a.y];Snd.sfx('boost')}a.x=lerp(this.from[0],X,k);a.y=lerp(this.from[1],Y,k)-sin(k*PI)*50;a.dir=X>this.from[0]?1:-1;a.speed=0;a.vy=0;this.in=clamp((t-170)/44,0,1)}
+  if(t===190)Snd.sfx('magic');if(t===262){const m=this.m;Rec.lv('luna').won=1;Rec.save();m.dr.st='done';G.allWords.push(...G.words);G.flash=1.6;loadChap('gate')}}
  path(g,cx,cy){g.beginPath();this.p.forEach((v,i)=>i?g.lineTo(v[0]-cx,v[1]-cy):g.moveTo(v[0]-cx,v[1]-cy));g.closePath()}
  draw(g,cx,cy,w,h){if(!this.p)return;const T=G.T,o=this.o,hx=(this.hinge?this.x1:this.x0)-cx,mx=(this.x0+this.x1)/2-cx,my=(this.y0+this.y1)/2-cy;
   if(o>0){ // morning, on the other side
