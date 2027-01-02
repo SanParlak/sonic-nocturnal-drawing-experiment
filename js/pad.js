@@ -3,7 +3,7 @@
 const Pad={el:null,g:null,w:0,h:0,dpr:1,cam:{x:0,y:0},s:1,pen:null,stick:null,ghosts:[],paper:null,label:'',col:'#fff',done:new Set()};
 const jit=(i,s=0)=>(hash(i|0,(G.T>>3)%4+s*7)-.5)*1.6;
 const w2p=(x,y)=>[(x-Pad.cam.x)*Pad.s+Pad.w/2,(y-Pad.cam.y)*Pad.s+Pad.h*Pad.cy],p2w=(x,y)=>[(x-Pad.w/2)/Pad.s+Pad.cam.x,(y-Pad.h*Pad.cy)/Pad.s+Pad.cam.y];
-function layoutPad(){const r=Pad.el.getBoundingClientRect(),d=min(2,devicePixelRatio||1);Pad.w=r.width;Pad.h=r.height;Pad.dpr=d;Pad.el.width=round(r.width*d);Pad.el.height=round(r.height*d);Pad.s=min(r.width/540,r.height/400);Pad.s0=Pad.s=max(Pad.s,.55);Pad.bs=min(r.width/640,(r.height-(Pad.stickTop?60:150))/400);Pad.cy=.45;Pad.ss=min(r.width*.9/300,(r.height-(Pad.stickTop?50:150))*.94/225);
+function layoutPad(){const r=Pad.el.getBoundingClientRect(),d=min(2,devicePixelRatio||1);Pad.w=r.width;Pad.sb=max(0,(parseFloat(getComputedStyle($('go')).bottom)||20)-20);Pad.h=r.height;Pad.dpr=d;Pad.el.width=round(r.width*d);Pad.el.height=round(r.height*d);Pad.s=min(r.width/540,r.height/400);Pad.s0=Pad.s=max(Pad.s,.55);Pad.bs=min(r.width/640,(r.height-(Pad.stickTop?60:150))/400);Pad.cy=.45;Pad.ss=min(r.width*.9/300,(r.height-(Pad.stickTop?50:150))*.94/225);
  const c=Pad.paper=mkCanvas(Pad.el.width,Pad.el.height),g=c.getContext('2d');g.scale(d,d);g.fillStyle='#111d4a';g.fillRect(0,0,Pad.w,Pad.h);
  const v=g.createRadialGradient(Pad.w/2,Pad.h*.45,20,Pad.w/2,Pad.h/2,max(Pad.w,Pad.h)*.75);v.addColorStop(0,'rgba(66,96,190,.42)');v.addColorStop(1,'rgba(4,6,26,.6)');g.fillStyle=v;g.fillRect(0,0,Pad.w,Pad.h);
  for(let i=0;i<Pad.w*Pad.h/420;i++){g.fillStyle=i&1?'rgba(255,255,255,.035)':'rgba(0,0,0,.09)';const x=hash(i,1)*Pad.w,y=hash(i,2)*Pad.h;g.fillRect(x,y,1+hash(i,3)*9,1)}

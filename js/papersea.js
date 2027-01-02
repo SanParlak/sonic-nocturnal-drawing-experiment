@@ -79,7 +79,10 @@ Object.assign(LEVELS,{
 });
 
 function splash(x,y,n=12){spark(x,y,n,G.W.theme==='storm'?['#c8e0dc','#6a8a94','#fff']:['#fff','#8fe0cc','#ffe9cf'],3.2,{vy:-2.4,g:.16});Snd.sfx('splash')}
-function landWater(a,v){const W=G.W;if(abs(a.speed)>4.6&&v>1){G.skips=(G.skips||0)+1;const s=a.speed*.985;a.launch(s,-min(5.6,v*.55+2.6),false);G.sk.flut=false;splash(a.x,a.y,10);Snd.sfx('star',G.skips);if(G.skips>1)pop(a.x,a.y-46,'SKIP ×'+G.skips,'#fff6dc');G.score+=50*G.skips;G.ink=min(100,G.ink+8);return}G.skips=0;if(v>2)splash(a.x,a.y,8)}
+// the sea is not a floor. Fast and flat, it throws him back up twice. After that he draws, or he goes under
+const SKIM=5.4;
+function landWater(a,v){if(G.super)return;if(abs(a.speed)>SKIM&&(a.hops||0)<2){a.hops=(a.hops||0)+1;G.skips=(G.skips||0)+1;a.launch(a.speed*.92,-min(5.6,max(0,v)*.55+2.6),false);G.sk.flut=false;splash(a.x,a.y,10);Snd.sfx('star',G.skips);if(G.skips>1)pop(a.x,a.y-46,'SKIP ×'+G.skips,'#fff6dc');G.score+=50*G.skips;G.ink=min(100,G.ink+8);return}
+ G.skips=0;splash(a.x,a.y,16);Snd.sfx('splash');a.launch(a.speed*.5,2.2,false);a.y+=9}
 function lightCircuit(c){c.done=true;c.flash=60;G.flash=.45;G.shake=9;Snd.sfx('power');G.score+=1000;if(c.gate)openSeal(c.gate);say(c.big?'THE CARNIVAL WAKES':'LET THERE BE LIGHT','');for(const q of c.nodes)spark(q[0],q[1],14,['#fff3a8','#ff7ac8','#4ff0e0'],3.4,{g:.02})}
 // every finished stroke passes through here before he moves
 function castSea(s){const W=G.W;let used=null;
@@ -95,8 +98,14 @@ function updateSea(W,a,h,run){
  for(const s of W.surfaces)if(s.orb){const[cx,cy,r,sp,ph]=s.orb,t=G.wt*sp+ph,ox=s.x0,oy=s.dy,L=s.x1-s.x0;s.x0=cx+cos(t)*r-L/2;s.x1=s.x0+L;s.dy=sin(t)*r;if(a.lane===s){a.x+=s.x0-ox;a.y+=s.dy-oy}}
  if(W.swim){const i=floor(a.x/8);let m=1e9;for(let k=max(0,i-40);k<min(W.fl.length,i+40);k++)m=min(m,W.fl[k]);if(a.y<m-2400){a.y=max(a.y,m-2440);a.vy=max(a.vy,.5);if(run)G.sk.end(true)}}
  a.wade=0;let under=null;for(const s of W.water||[])if(a.x>=s.x0&&a.x<=s.x1)under=s;
- if(under&&!run){const y=under.at(a.x);if(a.lane===under){const v=abs(a.speed);if(v<4.4){a.wade=1;a.speed=clamp(a.speed,-3.1,3.1);G.skips=0;if(G.wt%22===0&&v>.4)splash(a.x,a.y,2)}else if(G.wt%3===0)spark(a.x-a.dir*6,a.y,2,['#fff','#bff0e4'],2.2,{vy:-1.6,vx:-a.speed*.2,g:.14})}
-  else if(a.y>y+8){if(a.ground){a.launch(a.speed*.5,-4,false)}a.vy=toward(a.vy,-5.4,1.1);a.speed*=.97;if(a.y+a.vy<y+8){a.y=y;a.vy=0;a.ground=true;a.lane=under;a.speed*=.6;splash(a.x,y,14)}else if(G.wt%5===0)spark(a.x,a.y-20,1,['#fff'],.6,{g:-.05})}}
+ if(under&&W.real){const y=under.at(a.x);if(!run&&a.y>y+8){if(a.ground)a.launch(a.speed*.5,-4,false);a.vy=toward(a.vy,-5.4,1.1);a.speed*=.97;if(a.y+a.vy<y+8){a.y=y;a.vy=0;a.ground=true;a.lane=under;a.speed*=.6;splash(a.x,y,14)}}}
+ else if(under&&!run){const y=under.at(a.x);
+  if(a.lane===under&&!G.super)landWater(a,0);
+  // under the paper: a breath to draw himself out, then it puts him back on the shore
+  else if(a.y>y+7){a.sunk=(a.sunk||0)+1;if(a.ground){a.ground=false;a.lane=null}a.rolling=false;a.vy=toward(a.vy,1.5,.5);a.speed*=.93;if(a.y>y+120)a.y=y+120;if(G.wt%6===0)spark(a.x,a.y-24,1,['#fff','#bff4ff'],.8,{g:-.06});if(a.sunk===1)say('DRAW YOUR WAY ACROSS','');
+   if(a.sunk>75){a.sunk=0;Snd.sfx('slow');const n=min(5,G.rings);G.rings-=n;a.place(G.safe[0]-10,G.safe[1]-60);a.speed=0;a.hurt=60;G.ink=100;spark(a.x,a.y,20,INKC,3);snapCam()}}
+  else a.sunk=0}
+ else a.sunk=0;
  for(const e of W.ents)if(e.k==='wheel'){if(e.on)e.on--;e.a=(e.a||0)+(e.on?.5:.03);if(e.on&&abs(e.x-a.x)<700){if(G.wt%3===0)G.parts.push({x:e.x+(Math.random()-.5)*80,y:e.y-Math.random()*e.up,vx:0,vy:-5,g:0,l:20,c:'#fff',s:1,tall:1});
    if(!run&&abs(a.x-e.x)<48&&a.y<e.y+90&&a.y>e.y-e.up){if(a.ground){if(a.lane||a.y-e.y>0){a.launch(a.speed*.5,-3,false);Snd.sfx('spring')}}a.vy=toward(a.vy,-6.4,.75);a.rolling=false;G.sk.flut=false;const low=a.y>e.y-e.up+70;if(low)a.speed=clamp(a.speed,-1.1,1.1);if(abs(G.stick[0])<.15)a.speed+=(e.x-a.x)*.006-a.speed*.06}}}
  for(const c of W.circuits||[]){if(c.flash)c.flash--;c.nodes.forEach((_,i)=>{if(c['h'+i]&&!c.done)c['h'+i]--})}

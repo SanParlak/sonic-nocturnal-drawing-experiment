@@ -44,7 +44,7 @@ class Sketch extends MoonCastAbility{
   this.note(kind==='circle'?'circle':s.mode==='rail'?'rail':kind,typeof used==='string'?used:word)}
  note(kind,word){const fresh=!G.used.has(kind);G.used.add(kind);G.chain++;G.best=max(G.best||0,G.chain);G.chainT=150;const pts=100*G.chain+(fresh?500:0);G.score+=pts;say(word,G.chain>1?'×'+G.chain:fresh?'NEW WORD':'')}
  go(kind,p,o={}){const a=this.a,pts=resample(p.filter(q=>q),3);if(pts.length<4)return;this.run={kind,p:pts,d:0,v:clamp(abs(a.speed)*.8+3,6,G.super?16:11),max:(o.max||13.5)*(G.super?1.75:1),exit:o.exit,t:0,seen:0};
-  a.ground=false;a.lane=null;a.loop=null;a.winding=0;a.hurt=0;a.lock=0;Snd.sfx('go',G.chain%6);const h=heroC();spark(h[0],h[1],12,INKC,3.5)}
+  a.hops=0;a.ground=false;a.lane=null;a.loop=null;a.winding=0;a.hurt=0;a.lock=0;Snd.sfx('go',G.chain%6);const h=heroC();spark(h[0],h[1],12,INKC,3.5)}
  rail(s){const W=G.W,d=sign(s.dx)||1,q=[];let m=-1e9;for(const p of s.p){const k=p[0]*d;if(k>m+2){m=k;q.push(p)}}if(d<0)q.reverse();const x0=round(q[0][0]/8)*8,n=max(3,round((q[q.length-1][0]-x0)/8)),ys=[];let j=0;
   for(let i=0;i<=n;i++){const x=x0+i*8;while(j<q.length-2&&q[j+1][0]<x)j++;const A=q[j],B=q[j+1]||A,t=clamp((x-A[0])/((B[0]-A[0])||1),0,1);ys.push(lerp(A[1],B[1],t))}
   let X0=x0;const reach=(x,y,d)=>{if(W.floorAt(x)-y<40)return 0;for(let i=1;i<14;i++){const f=W.floorAt(x+d*i*8);if(abs(f-y)<46)return i+1;if(f<y-46)return 0}return 0}; // a line that starts just past the edge still counts as starting on it
@@ -61,12 +61,12 @@ class Sketch extends MoonCastAbility{
  end(cut){const a=this.a,r=this.run;if(!r)return;this.run=null;const n=r.p.length,i=min(n-1,max(1,floor(r.d/3))),A=r.p[max(0,i-5)],B=r.p[i],l=hypot(B[0]-A[0],B[1]-A[1])||1,v=min(r.v*.86,G.super?16:12);let vx=(B[0]-A[0])/l*v,vy=(B[1]-A[1])/l*v;
   if(r.exit&&!cut){[vx,vy]=r.exit}if(r.kind==='infinity'&&!cut){if(canSuper())goSuper();G.over=330;Snd.sfx('boost');G.flash=.5;G.shake=8;a.cap=15}a.cap=max(a.cap,min(15,abs(vx)+.5));
   // if the line ends on a ledge, he sticks the landing
-  if(!cut&&!r.exit&&!['stomp','homing','rings'].includes(r.kind)){let best=null,by=a.y+40;for(const s of G.W.surfaces)if(s.has(a.x)&&s.at(a.x)>=a.y-12&&s.at(a.x)<by){by=s.at(a.x);best=s}const f=G.W.floorAt(a.x);if(f<by&&f>=a.y-12){by=f;best=null}
+  if(!cut&&!r.exit&&!['stomp','homing','rings'].includes(r.kind)){let best=null,by=a.y+40;for(const s of G.W.surfaces)if(!s.water&&s.has(a.x)&&s.at(a.x)>=a.y-12&&s.at(a.x)<by){by=s.at(a.x);best=s}const f=G.W.floorAt(a.x);if(f<by&&f>=a.y-12){by=f;best=null}
    if(by<a.y+40&&vy>-7.5){a.y=by;a.ground=true;a.lane=best;a.vy=0;a.angle=0;a.rolling=false;a.speed=vx*(best&&!best.rail?.12:.75);this.flut=false;spark(a.x,a.y,8,INKC,2,{vy:-1});return}}
   if(r.kind==='rings')G.ink=min(100,G.ink+25);
   a.launch(vx,max(-10,vy),['arc','zigzag','homing','circle','spiral'].includes(r.kind));this.flut=false;
   if(r.kind==='stomp'&&!cut){a.speed=0;a.vy=12;a.rolling=true;this.drop=true}else if(G.W.floorAt(a.x)-a.y<5&&vy>-1){a.vy=max(a.vy,.5)}}
- _ground_contact(a,v){this.flut=false;if(a.lane&&a.lane.water){this.drop=false;return landWater(a,v)}G.skips=0;G.sky=0;if(this.drop)return this.impact(a);if(v>4){spark(a.x,a.y,6,['#cdbdf5','#8d7bd0'],1.6,{vy:-.6})}
+ _ground_contact(a,v){this.flut=false;if(a.lane&&a.lane.water){this.drop=false;return landWater(a,v)}G.skips=0;a.hops=0;G.sky=0;if(this.drop)return this.impact(a);if(v>4){spark(a.x,a.y,6,['#cdbdf5','#8d7bd0'],1.6,{vy:-.6})}
   if(a.lane&&a.lane.trap&&v>=11.9)breakTrap(a.lane)}
  _jump(){Snd.sfx('jump')} _wind(a){Snd.sfx('spin',a.winding/13)} _release(){Snd.sfx('release')} _loop(){G.score+=50} _rail(a,b){if(b.rail){Snd.sfx('ring',3)}}
  _wall_contact(a){}

@@ -118,7 +118,7 @@ function drawGatePhoto(g,w,h){const W=GW,t=W.out-50,im=W.shot,k=smooth(clamp(t/4
  g.strokeStyle='#fffdf4';g.lineWidth=2;g.beginPath();for(let y=-MH/2;y<=MH/2;y+=6)g.lineTo(sin(y*1.3)*2.4,y);g.stroke();g.beginPath();for(let x=-MW/2;x<=MW/2;x+=6)g.lineTo(x,sin(x*1.7)*2.4);g.stroke();g.restore()}
 // ---- the top screen
 let gp3=null,gc3=null;
-function drawGate(g,w,h){const W=GW,T=G.T;if(W.out>50&&W.shot)return drawGatePhoto(g,w,h);const slow=smooth(G.slow),sh=G.shake>0?G.shake*.5:0;
+function drawWay(g,w,h){const W=GW,T=G.T;if(W.out>50&&W.shot)return drawGatePhoto(g,w,h);const slow=smooth(G.slow),sh=G.shake>0?G.shake*.5:0;
  W.cu=lerp(W.cu,W.u*.9,.14);W.ch=lerp(W.ch,max(W.h,-80),W.run?.16:.2);const up=W.F.some(f=>!f.dead&&f.z>W.z&&f.z<W.z+1100)||W.run?1:0;W.look=lerp(W.look,up,.05);
  const D=205-(W.run||W.boostT?26:0)+slow*40,hy=lerp(.42,.55,W.look*(1-slow)),pt=lerp(.17,.05,W.look)+slow*.22,cp=cos(pt),sp=sin(pt),F=h*.86+w*.08,cam=[gX(W.z)*.55+gX(W.z+260)*.45+W.cu,gY(W.z)+W.ch+lerp(104,76,W.look)+slow*105,W.z-D],ox=(Math.random()-.5)*sh,oy=(Math.random()-.5)*sh,N=16;
  const view=(x,y,z)=>{x-=cam[0];y-=cam[1];z-=cam[2];return[x,y*cp+z*sp,z*cp-y*sp]},proj=v=>[w/2+v[0]*F/v[2]+ox,h*hy-v[1]*F/v[2]+oy],pr=(x,y,z)=>{const v=view(x,y,z);return v[2]<N?null:[...proj(v),F/v[2]]},at=(z,u,hh)=>pr(gX(z)+u,gY(z)+hh,z);
