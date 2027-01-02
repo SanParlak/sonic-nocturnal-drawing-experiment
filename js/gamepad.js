@@ -24,7 +24,7 @@ function gpPoll(dt){let list=[];try{list=navigator.getGamepads?[...navigator.get
  if(G.mode==='select'){if(step1)pickLevel(SEL.i+(nx||ny));if(gpBtn(0))playLevel();if(gpBtn(1))click('back');if(gpBtn(4)||gpBtn(3))setPart(1);if(gpBtn(5))setPart(2);return}
  if(G.mode==='cine'){if(gpBtn(0)||gpBtn(9))cineSkip();return}
  if(G.mode==='album'||G.mode==='reveal'||G.mode==='gallery'){if(gpBtn(0)){if(!$('end').hidden)click('end');else if(G.mode==='gallery'&&G.gal.t>50)galleryNext()}if(gpBtn(3))click('more');return}
- if(G.mode==='title'&&!Gp.pen){if(gpBtn(9)||gpBtn(8)||gpBtn(3)){click('lvls');return}if(gpBtn(1)){click('cont');return}}
+ if(G.fallen){if(gpBtn(0)||gpBtn(9))G.fallen.t>190&&fallenEnd();return}if(G.mode==='title'&&!Gp.pen){if(gpBtn(9)||gpBtn(8)||gpBtn(3)){click('lvls');return}if(gpBtn(1)){click('cont');return}}
  gpTouch(p);
  const P1=Gp.pen;
  if(P1&&P1.src!=='tp'){const s=P1.src==='r'?Rr:L,l=hypot(...s);
